@@ -40,6 +40,11 @@ let mappingIndex = { exact: new Map(), wildcards: [] };
 
 let client = null;
 
+// Other modules (KNX: <topic>/set and <topic>/read) that react to messages. Kept here, not on the
+// client, because the client object is replaced on every reconnect with new settings.
+const messageListeners = new Set();
+function addMessageListener(fn) { messageListeners.add(fn); return () => messageListeners.delete(fn); }
+
 // The gateway registering its OWN Last Will and Testament — the exact MQTT-native "I went away
 // ungracefully" signal Shelly/Zigbee2MQTT/Tasmota etc. already give every device they run, which
 // LoxSuite itself never had. The broker (not this process) is what actually publishes `offline`
@@ -271,6 +276,9 @@ function attachHandlers(c) {
     if (topic.startsWith('$')) return; // internal broker/control traffic, not an application message
 
     recordMessage(topic, payload, packet && packet.retain);
+    for (const listener of messageListeners) {
+      try { listener(topic, payload, packet); } catch (err) { console.error('MQTT message listener failed:', err.message); }
+    }
 
     const matching = selectMappings(topic, mappingIndex);
 
@@ -440,6 +448,7 @@ function stopMqttClient() {
 
 module.exports = {
   getClient,
+  addMessageListener,
   state,
   startMqttClient,
   stopMqttClient,
