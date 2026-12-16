@@ -6,7 +6,7 @@ const { nanoid } = require('nanoid');
 // blocked by the browser's CORS preflight (this server sends no Access-Control-Allow-Origin).
 // Multipart (file upload) requests are exempt here too, since express.urlencoded/json never
 // parses them — multer parses the body later, at the route itself, where the token is instead
-// checked directly (see routes/backup.js's /restore route).
+// checked with verifyMultipartCsrf (routes/backup.js /restore, routes/knx.js uploads).
 function attachCsrfToken(req, res, next) {
   if (!req.session.csrfToken) req.session.csrfToken = nanoid();
   res.locals.csrfToken = req.session.csrfToken;
@@ -24,4 +24,15 @@ function verifyCsrfToken(req, res, next) {
   res.status(403).send('Forbidden: missing or invalid CSRF token. Go back, refresh the page, and try again.');
 }
 
-module.exports = { attachCsrfToken, verifyCsrfToken };
+// For routes that parse a multipart body with multer: put it AFTER multer, so req.body holds the text
+// fields (the forms get their `_csrf` field from foot.ejs's stampCsrfTokens). Unlike verifyCsrfToken
+// there is no content-type exemption: a multipart POST is exactly what a cross-site
+// <form enctype="multipart/form-data"> can forge, and exempting it left these routes open.
+function verifyMultipartCsrf(req, res, next) {
+  if (req.body && typeof req.body._csrf === 'string' && req.session && req.body._csrf === req.session.csrfToken) {
+    return next();
+  }
+  res.status(403).send('Forbidden: missing or invalid CSRF token. Go back, refresh the page, and try again.');
+}
+
+module.exports = { attachCsrfToken, verifyCsrfToken, verifyMultipartCsrf };

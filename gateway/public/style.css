@@ -2251,6 +2251,21 @@ input[type="file"], input[type="date"], input[type="datetime-local"], select, te
    popover), not any wider page context this shared rule normally serves. */
 input.test-value-input, select.test-value-input { font-size: 0.78rem; }
 
+/* Eye button inside a password field (public/password-reveal.js). The wrapper takes the field's place:
+   block when the field filled its row, inline otherwise, so layouts do not shift. */
+.pw-reveal { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+.pw-reveal.pw-reveal-block { display: block; }
+.pw-reveal.pw-reveal-block > input { width: 100%; box-sizing: border-box; }
+.pw-reveal > input { padding-right: 2.2rem; }
+.pw-reveal-btn {
+  position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7rem; height: 1.7rem; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.pw-reveal-btn:hover { color: var(--text); background: var(--surface-2, rgba(127, 127, 127, 0.12)); }
+.pw-reveal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus,
 input[type="email"]:focus, input[type="file"]:focus, input[type="date"]:focus,
 input[type="datetime-local"]:focus, select:focus, textarea:focus {

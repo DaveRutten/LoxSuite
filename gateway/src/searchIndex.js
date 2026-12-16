@@ -30,6 +30,7 @@ const PAGES = [
   { view: 'agenda', href: '/agenda', where: ['Car & charging', 'Agenda & trips'], module: 'charging', show: (c) => c.canView('charging') },
   { view: 'vehicles', href: '/vehicles', where: ['Car & charging', 'Vehicles'], module: 'vehicles', show: (c) => c.canView('vehicles') },
   { view: 'driving', href: '/driving', where: ['Car & charging', 'Driving & costs'], module: 'vehicles', show: (c) => c.canView('vehicles') },
+  { view: 'knx', href: '/knx', where: ['KNX', 'KNX gateways'], module: 'knx', show: (c) => c.canView('knx') },
   { view: 'ocpp-bridges', href: '/ocpp', where: ['Car & charging', 'Charging allowance (OCPP)'], module: 'ocpp', show: (c) => c.canView('ocpp') },
   { view: 'energy-manager-modules', href: '/energy-manager/modules/heatpump', where: ['Energy', 'Heat pump'], module: 'energy_manager', show: (c) => c.canView('energy_manager') },
 ];

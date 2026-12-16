@@ -54,6 +54,12 @@ const SECTIONS = [
     ],
   },
   {
+    key: 'knx', label: 'KNX',
+    items: [
+      { key: 'knx', label: 'KNX gateways', href: '/knx', module: 'knx', show: (c) => c.canView('knx'), keywords: 'knx bus groepsadressen gateway busmonitor tunnel ets' },
+    ],
+  },
+  {
     key: 'mqtt', label: 'MQTT', foldedByDefault: true,
     items: [
       { key: 'mappings', label: 'Mappings', href: (c) => c.mappingsHref, match: ['/mappings', '/transformations'], module: 'mqtt', show: (c) => !!c.mappingsHref, keywords: 'koppelingen transformaties commando' },

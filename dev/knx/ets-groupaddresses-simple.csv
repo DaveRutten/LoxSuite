@@ -1,0 +1,5 @@
+Name,Address,DPT
+Hallway motion,4/0/1,1.001
+Hallway lux,4/0/2,9.004
+Garage door,4/0/3,DPST-1-9
+Outside temperature,4/0/4,9.001

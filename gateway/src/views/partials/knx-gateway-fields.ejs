@@ -1,0 +1,39 @@
+<%
+  // The gateway form fields (add + edit). Secrets are write-only: never rendered, an empty field keeps what is
+  // stored (gw.has_* only says that something is stored).
+%>
+<div class="form-grid">
+  <div><label><%= t('Name') %></label><input type="text" name="name" value="<%= gw.name %>" required placeholder="<%= t('e.g. Villa') %>"></div>
+  <div>
+    <label><%= t('Connection type') %></label>
+    <select name="mode">
+      <option value="tunnel_udp" <%= gw.mode === 'tunnel_udp' ? 'selected' : '' %>><%= t('Tunnelling (UDP)') %></option>
+      <option value="tunnel_tcp" <%= gw.mode === 'tunnel_tcp' ? 'selected' : '' %>><%= t('Tunnelling (TCP, also KNX Secure)') %></option>
+      <option value="routing" <%= gw.mode === 'routing' ? 'selected' : '' %>><%= t('Routing (multicast)') %></option>
+    </select>
+  </div>
+  <div><label><%= t('IP address') %></label><input type="text" name="host" value="<%= gw.host %>" placeholder="192.168.1.50"></div>
+  <div><label><%= t('Port') %></label><input type="text" name="port" value="<%= gw.port %>" placeholder="3671"></div>
+  <div><label><%= t('Individual address') %></label><input type="text" name="physical_address" value="<%= gw.physical_address || '' %>" placeholder="1.1.250"><span class="hint"><%= t('Tunnelling: the gateway assigns a free tunnel, so this is only a preference (KNX Secure: it selects the tunnel from the keyring). Routing: the sender address LoxSuite uses on the line.') %></span></div>
+  <div><label><%= t('Enabled') %></label><%- toggleSwitch('enabled', !!gw.enabled) %></div>
+</div>
+<p class="hint"><%= t('Tunnelling uses one of the tunnels of the gateway (a KNX IP interface has only a few). Routing needs an individual address for LoxSuite that is free on your line, and a router that passes multicast; in Docker that needs host networking or a macvlan network (the default bridge network does not pass multicast). Tunnelling works from a bridge network.') %></p>
+
+<details style="margin-top:0.6rem;" <%= (gw.has_keyring || gw.has_tunnel_password) ? 'open' : '' %>>
+  <summary><strong><%= t('KNX Secure (optional)') %></strong></summary>
+  <p class="hint"><%= t('Secure tunnelling needs the TCP connection type. Use either the ETS keyring (.knxkeys) with its password, or the tunnel\'s user ID and password. Stored encrypted; never shown again. Leave empty to keep what is stored.') %></p>
+  <div class="form-grid">
+    <div>
+      <label><%= t('Keyring file (.knxkeys)') %></label>
+      <input type="file" name="keyring" accept=".knxkeys,.xml">
+      <% if (gw.has_keyring) { %><span class="hint"><%= t('A keyring is stored') %><%= gw.keyring_name ? ' (' + gw.keyring_name + ')' : '' %>.</span><% } %>
+    </div>
+    <div><label><%= t('Keyring password') %></label><input type="password" name="keyring_password" autocomplete="new-password" placeholder="<%= gw.has_keyring_password ? t('stored') : '' %>"></div>
+    <div><label><%= t('Tunnel user ID') %></label><input type="text" name="tunnel_user_id" autocomplete="off" placeholder="<%= gw.has_tunnel_user ? t('stored') : '' %>"></div>
+    <div><label><%= t('Tunnel password') %></label><input type="password" name="tunnel_password" autocomplete="new-password" placeholder="<%= gw.has_tunnel_password ? t('stored') : '' %>"></div>
+  </div>
+  <% if (!isNew && (gw.has_keyring || gw.has_tunnel_password || gw.has_keyring_password || gw.has_tunnel_user)) { %>
+    <label style="display:block; margin-top:0.5rem;"><input type="checkbox" name="clear_secrets" value="1"> <%= t('Remove the stored secure settings') %></label>
+    <p class="hint"><%= t('Changing the connection type, IP address or port also removes the stored secure settings: enter them again for the new address.') %></p>
+  <% } %>
+</details>

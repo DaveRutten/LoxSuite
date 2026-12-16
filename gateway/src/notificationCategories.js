@@ -5,6 +5,7 @@ const CATEGORIES = [
   { key: 'quality', label: 'Set-up & data', icon: 'gauge', types: ['energy_config'] },
   { key: 'charging', label: 'Car & charging', icon: 'car', types: ['car_reminder', 'charging_plan', 'car_climate', 'vehicle_source_status'] },
   { key: 'loxone', label: 'Loxone', icon: 'server', types: ['miniserver_status', 'firmware_changed', 'gateway_client_firmware_mismatch', 'battery_weak', 'device_firmware_changed', 'device_offline'] },
+  { key: 'knx', label: 'KNX', icon: 'server', types: ['knx_gateway_status'] },
   { key: 'monitor', label: 'Monitor', icon: 'chart', types: ['monitor_threshold', 'threshold_ladder', 'mqtt_client_status'] },
   { key: 'system', label: 'LoxSuite', icon: 'shield', types: ['system_check', 'backup_failed', 'backup_succeeded', 'loxsuite_update_available', 'ai_ollama_pull'] },
 ];

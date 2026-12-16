@@ -29,6 +29,7 @@ function notificationSourceLink(eventType, sourceId, canView, sourceRef) {
     return sourceRef ? `${base}&device=${encodeURIComponent(sourceRef)}` : base;
   }
   if (eventType === 'vehicle_source_status' && canView('vehicles')) return `/vehicles/${sourceId}`;
+  if (eventType === 'knx_gateway_status' && canView('knx')) return `/knx/${sourceId}`;
   return null;
 }
 
