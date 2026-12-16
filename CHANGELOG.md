@@ -13,6 +13,16 @@ All notable changes to this project are documented in this file.
   for example everything behind a failing Tree Extension. The Loxone log keeps one line per device. A custom
   message template for these notifications can show the list with `{{Devices}}`.
 
+## [0.69.1-alpha.1] - 2026-12-16
+
+### Changed
+- **Notification bell: Read and Clear are separate.** The bell's footer now has *View all*, **✓ Read** and
+  **Clear**. *✓ Read* marks everything as read — the badge goes, the notifications stay in the list — while *Clear*
+  empties the list (what the old *Mark all read* button actually did). New notifications are marked in the bell with
+  a dot and a light tint until they are read.
+- *Mark all read* on the Notifications page no longer removes every notification from the bell; they stay there,
+  no longer marked as new.
+
 ## [0.69.0-alpha.1] - 2026-12-16
 
 ### Added
