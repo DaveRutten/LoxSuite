@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.69.2-alpha.1] - 2026-12-16
+
 ### Fixed
 - **Loxone hardware notifications are bundled per Miniserver**: a Loxone update changes the firmware of the
   Miniserver's Tree, Air and Audio devices in the same poll, and each device sent its own notification (about 19
