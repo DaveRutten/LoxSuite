@@ -5,7 +5,7 @@ const backup = require('../backup');
 const db = require('../db');
 const { notifyBackupFailed, notifyBackupSucceeded } = require('../notifications');
 const { logSystemEvent } = require('../auditLog');
-const { verifyCsrfToken } = require('../middleware/csrf');
+const { verifyMultipartCsrf } = require('../middleware/csrf');
 const asyncHandler = require('../middleware/asyncHandler');
 
 const router = express.Router();
@@ -129,11 +129,11 @@ router.post('/:filename/delete', asyncHandler(async (req, res) => {
   }
 }));
 
-// verifyCsrfToken runs here, after multer, rather than as global app-wide middleware — the
+// verifyMultipartCsrf runs here, after multer, rather than as global app-wide middleware — the
 // global one (server.js) skips multipart bodies entirely since express.urlencoded/json never
 // parses them, leaving req.body empty until multer runs. Same token, just checked once the body
 // carrying it actually exists.
-router.post('/restore', upload.single('file'), verifyCsrfToken, asyncHandler(async (req, res) => {
+router.post('/restore', upload.single('file'), verifyMultipartCsrf, asyncHandler(async (req, res) => {
   if (!req.file) return renderPage(res, { error: 'Choose a backup .zip file to upload first.' });
 
   try {

@@ -31,7 +31,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/DaveRutten/LoxSuite/issues</Support>
   <Project>https://github.com/DaveRutten/LoxSuite</Project>
-  <Overview>LoxSuite is an MQTT gateway, logging, monitoring, and backup/restore tool for Loxone Miniservers. Bundles a Mosquitto MQTT broker and a web UI in a single container - map the ports/paths below, set the required variables (especially the passwords), then open the WebUI once it's healthy.&#10;&#10;First boot creates: the web UI admin account (ADMIN_USERNAME/ADMIN_PASSWORD), the gateway's own MQTT account (MQTT_USERNAME/MQTT_PASSWORD), and a break-glass MQTT admin account (MQTT_ADMIN_USERNAME/MQTT_ADMIN_PASSWORD) used once to bootstrap the broker's dynamic-security store.</Overview>
+  <Overview>LoxSuite is an MQTT gateway, logging, monitoring, and backup/restore tool for Loxone Miniservers. Bundles a Mosquitto MQTT broker and a web UI in a single container - map the ports/paths below, set the required variables (especially the passwords), then open the WebUI once it's healthy.&#10;&#10;First boot creates: the web UI admin account (ADMIN_USERNAME/ADMIN_PASSWORD), the gateway's own MQTT account (MQTT_USERNAME/MQTT_PASSWORD), and a break-glass MQTT admin account (MQTT_ADMIN_USERNAME/MQTT_ADMIN_PASSWORD) used once to bootstrap the broker's dynamic-security store.&#10;&#10;KNX (optional module, beta): tunnelling to a KNX IP gateway works on this default bridge network; KNX routing (multicast) needs the network type Host.</Overview>
   <Category>Network:Other HomeAutomation:</Category>
   <WebUI>http://[IP]:[PORT:5582]/</WebUI>
   <TemplateURL/>

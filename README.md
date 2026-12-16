@@ -26,6 +26,8 @@ It provides:
 - **Energy manager**: hot water, the heat pump, the solar inverter and appliances planned together with the car on
   prices, the solar forecast and what it learns — with **modules** for a heat pump and a solar inverter that are
   found in Loxone like Home Connect appliances.
+- **KNX (beta)**: KNX bus ↔ MQTT through a KNX IP gateway (tunnelling, routing, KNX IP Secure), with ETS import
+  and a bus monitor — off by default.
 - **OCPP bridge**: report a Loxone Wallbox to an OCPP 1.6 backend (e.g. Laadloon) as a charge point,
   plus a quarterly Excel/CSV export of all charging sessions with MID meter readings.
 - A web interface (with login) to manage all of the above — no manual JSON or config-file editing. Quiet and
@@ -318,6 +320,11 @@ it directly into `/boot/config/plugins/dockerMan/templates-user/` on the Unraid 
 same passwords/secrets the `.env` steps above ask for, and set the three path mappings to real
 appdata locations — the config one especially, since MQTT Users/Roles management and MQTT-config
 backups need it to actually persist.
+
+**Network and KNX**: the template uses the default bridge network. That is enough for everything, including KNX
+tunnelling (an outbound connection from the container to the gateway on port 3671, UDP or TCP). KNX **routing**
+needs multicast `224.0.23.12:3671`, which does not pass a bridge: set the container's network type to **Host**
+(or use a macvlan/custom network with its own IP) and keep the gateway in the same network/VLAN.
 
 ### Running on a Raspberry Pi / DietPi
 
@@ -1102,6 +1109,54 @@ online there.
 The bridge identifies itself as `Loxone / WallboxTree-LoxSuite`, so the backend can see the data
 comes through LoxSuite — check with your provider that they accept this kind of connection.
 
+### KNX (beta)
+
+Connects one or more KNX installations to MQTT through a KNX IP gateway or router (library
+[knxultimate](https://github.com/Supergiovane/KNX-Ultimate), in Node, no extra process): group address
+telegrams on the bus are decoded and published to MQTT, and a message on a `/set` topic becomes a telegram on the
+bus. From there the usual LoxSuite parts apply — Monitor, dashboards, notifications and the MQTT → Loxone
+mappings (so also a Gen 2 Miniserver without KNX of its own). The module is **off by default**, needs the **MQTT**
+module and is marked **beta** in Administration → Modules.
+
+- **Connection types**: *Tunnelling (UDP)*, *Tunnelling (TCP)*, *Routing* (multicast) and **KNX IP Secure**: a
+  Tunnelling (TCP) connection with a tunnel user ID + password, or an ETS keyring (`.knxkeys`) + its password (the
+  keyring wins; Data Secure goes through the keyring). The tunnel password, the keyring and its password are stored
+  encrypted and never appear in an export, the technical report or the logs; changing the type, address or port
+  clears the stored secrets, so they can't be sent to another host.
+- **Individual address**: for tunnelling the gateway assigns a free tunnel, so the field is a preference (with a
+  keyring it selects the tunnel) and the status shows the address actually assigned; for routing it is LoxSuite's
+  own sender address on the bus.
+- **Pages**: the overview (*KNX gateways*) works like Miniservers — a table with live status, a **Test** button
+  (a short temporary connection, nothing saved) and a collapsible *add gateway* panel; each gateway has a settings
+  page (connection, KNX Secure, on/off, remove) and a gateway page with the group addresses and the **bus monitor**
+  (the last 1000 telegrams, in memory only), where an unknown address has an **Add** button (name + DPT).
+- **ETS import**: the group address export of ETS as XML or CSV (with or without a header row; formats 1/1 and 3/1).
+  Importing again is a sync: new addresses are added, existing ones updated. The DPT is needed to decode a value;
+  addresses without one are counted in the result. Imported addresses start with direction *read*.
+  **Create monitor for the selected addresses** adds monitors (and so dashboard panels) for the ticked addresses.
+- **MQTT topics**: `loxsuite/knx/<gateway>/<main>/<middle>/<sub>` holds the decoded value (retained, plain payload:
+  `21.5`, DPT 1 as `1`/`0`). `…/set` writes a value (plain or JSON `{"value": …}`) and only works for addresses with
+  direction *write* or *both*; a retained `/set` message is ignored and a refused one is logged. `…/read` sends a
+  GroupValueRead. An address can have its **own topic** instead (it must be under `loxsuite/knx/`).
+  `loxsuite/knx/<gateway>/status` is `online`/`offline` (retained). Unknown addresses are never published.
+- **Reading and limits**: addresses marked *Read on start* are read after connecting, paced at 10 per second. One
+  GroupValueRead per address at a time, and at most 20 `/set` writes per second per gateway (the rest is dropped).
+- **Write access**: the shared `client` role can publish everywhere, so also to the KNX `/set` topics. For a
+  restricted MQTT client the optional role **`knx_write`** (button on the KNX page) gives publish rights on the KNX
+  `/set` topics only; assign it in *MQTT Users* to an account without the `client` role.
+- **Offline**: a gateway that drops reconnects with a growing wait (5 s up to 5 min). The notification trigger
+  *KNX gateway offline for more than 5 minutes / back online* works with the Notification Center rules.
+- **Persistence**: only the configuration is in the database; telegrams and last values live in memory and as the
+  retained MQTT messages.
+- **Troubleshooting**: *Invalid Connection Type* (`E_CONNECTION_TYPE`) means the gateway's tunnels accept only
+  KNX Secure — use Tunnelling (TCP) with a keyring or tunnel user ID + password. *Secure session authentication
+  failed* means a wrong tunnel password/keyring password. A secure tunnel user allows **one connection at a time**: if
+  ETS or another connection holds it the gateway stays silent and you get a time-out. After a reset or a firmware
+  update of the gateway, program it again from ETS first.
+- **Network**: tunnelling is an outbound connection from the container to the gateway on port 3671 (UDP or TCP)
+  and works on the default Docker bridge network. Routing needs multicast `224.0.23.12:3671`, so **host networking**
+  (or macvlan) and the gateway in the same network/VLAN — see Quick start.
+
 ### MQTT → Loxone
 
 Subscribe to a topic (wildcards `+`/`#` supported) and forward each message to a Virtual Input on
@@ -1295,7 +1350,7 @@ changes, ordered so a failed add never leaves a role with neither the old nor th
 ### Modules
 
 Administration → Modules: switch whole parts of LoxSuite on or off — the MQTT bridge (the broker itself stops),
-Monitor & dashboards, Loxone logs, the AI assistant, Energy, Vehicles, Smart charging, OCPP & charging costs and
+Monitor & dashboards, Loxone logs, the AI assistant, Energy, Vehicles, Smart charging, OCPP & charging costs, KNX (beta) and
 the Energy manager. What is off disappears from the menu, its notification triggers and access-role areas; its
 data stays. Per module: a status with a setup checklist, an export (zip) and *Remove data*.
 
@@ -1508,6 +1563,12 @@ whatever channel(s) they already send to.
 - MQTT device accounts share one `client` role with access to every topic by default; per-device
   topic restriction is opt-in (**Per-device MQTT roles** in Settings, see Users (MQTT accounts)
   above), not automatic for accounts already created before turning it on.
+- **KNX module (beta)**: KNX *routing* has not been verified on real hardware yet (it needs host networking and an
+  IP router that forwards group telegrams to IP). Against a real gateway (MDT IP Router Secure) KNX IP Secure over a
+  TCP tunnel is verified, with a tunnel user ID + password and with a keyring; plain (non-secure) UDP and TCP
+  tunnelling only against a simulated gateway, and not through a Docker bridge. Data Secure group addresses have
+  not been tested, and they do not work over a UDP tunnel. There is no direct ETS sync — export the group addresses
+  from ETS and import them.
 
 ## Data and persistence
 
@@ -1537,6 +1598,9 @@ whatever channel(s) they already send to.
     via an online file copy, Postgres via `pg_dump`/`pg_restore`, MySQL/MariaDB via
     `mysqldump`/`mysql`; a backup made under one backend can't be restored into an install running
     a different one (use the transfer tool instead).
+- The KNX module adds the tables `knx_gateways` and `knx_group_addresses` — configuration only. Telegrams (the bus
+  monitor) and last values live in memory and as retained MQTT messages; nothing is written to the database per
+  telegram.
 - Common Commands/Data device templates (built-in examples plus any of your own) live as plain
   `.json`/`.xml` files under `./device-templates` — see that folder's own `README.md`.
 

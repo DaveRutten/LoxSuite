@@ -11,7 +11,7 @@
 const AdmZip = require('adm-zip');
 const db = require('./db');
 
-const SECRET = /pass(word)?|secret|token|api_?key|ics_?url|credential|private/i;
+const SECRET = /pass(word)?|secret|token|api_?key|ics_?url|credential|private|keyring|tunnel_user/i;
 const MAX_ROWS = 100000;
 
 const count = async (sql, ...p) => { try { return Number((await db.prepare(sql).get(...p))?.n || 0); } catch { return 0; } };
@@ -65,6 +65,10 @@ const DATA = {
     { table: 'ocpp_bridges', label: 'OCPP bridges' },
     { table: 'ocpp_bridge_sessions', label: 'Reported sessions' },
     { table: 'ocpp_tariffs', label: 'Reimbursement tariffs' },
+  ],
+  knx: [
+    { table: 'knx_gateways', label: 'KNX gateways' },
+    { table: 'knx_group_addresses', label: 'Group addresses' },
   ],
   energy_manager: [
     { table: 'energy_loads', label: 'Consumers' },
@@ -127,6 +131,16 @@ const CHECKLIST = {
     { label: 'Bridge reporting live', done: await exists("SELECT COUNT(*) AS n FROM ocpp_bridges WHERE enabled = 1 AND mode = 'live'"), href: '/ocpp' },
     { label: 'Reimbursement tariff set', done: await exists('SELECT COUNT(*) AS n FROM ocpp_tariffs'), href: '/ocpp', optional: true },
   ],
+  knx: async () => {
+    const knx = require('./knx');
+    const online = (await db.prepare('SELECT id FROM knx_gateways WHERE enabled = 1').all().catch(() => [])).filter((g) => knx.getStatus(g.id)?.state === 'online').length;
+    return [
+      { label: 'A KNX gateway added', done: await exists('SELECT COUNT(*) AS n FROM knx_gateways'), href: '/knx' },
+      { label: 'A gateway connected', done: online > 0, href: '/knx' },
+      { label: 'Group addresses added or imported from ETS', done: await exists('SELECT COUNT(*) AS n FROM knx_group_addresses'), href: '/knx' },
+      { label: 'Access for a role (Access Roles → KNX)', done: true, href: '/admin/roles', optional: true },
+    ];
+  },
   energy_manager: async () => [
     { label: 'A consumer added', done: await exists('SELECT COUNT(*) AS n FROM energy_loads'), href: '/energy-manager' },
     { label: 'Its meter linked', done: await exists('SELECT COUNT(*) AS n FROM energy_loads WHERE meter_uuid IS NOT NULL'), href: '/energy-manager' },

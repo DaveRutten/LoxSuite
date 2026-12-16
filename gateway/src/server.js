@@ -84,6 +84,7 @@ const navPrefsRoutes = require('./routes/navPrefs');
 const monitorRoutes = require('./routes/monitor');
 const hardwareRoutes = require('./routes/hardware');
 const ocppRoutes = require('./routes/ocpp');
+const knxRoutes = require('./routes/knx');
 const vehicleRoutes = require('./routes/vehicles');
 const energyRoutes = require('./routes/energy');
 const plannerRoutes = require('./routes/planner');
@@ -361,6 +362,7 @@ async function main() {
   app.use('/monitor', requireAuth, requirePermission('monitor', 'view'), monitorRoutes);
   app.use('/hardware', requireAuth, requirePermission('hardware', 'view'), hardwareRoutes);
   app.use('/ocpp', requireAuth, requirePermission('ocpp', 'view'), ocppRoutes);
+  app.use('/knx', requireAuth, requirePermission('knx', 'view'), knxRoutes);
   app.use('/vehicles', requireAuth, requirePermission('vehicles', 'view'), vehicleRoutes);
   app.use('/energy', requireAuth, requirePermission('energy', 'view'), energyRoutes);
   app.use('/planner', requireAuth, requirePermission('charging', 'view'), plannerRoutes);
@@ -524,9 +526,12 @@ process.on('SIGTERM', () => {
   setTimeout(proceed, 3000);
   // OCPP bridges save their state and close their backend connection cleanly (normal 1000 close)
   // alongside the MQTT offline publish, inside the same 3s cap.
-  let pending = 2;
+  let pending = 3;
   const done = () => { pending -= 1; if (pending === 0) proceed(); };
   shutdownOcppBridges(2000).catch(() => {}).finally(done);
+  // KNX gateways publish their retained status "offline" and close their connections (a moment is left
+  // for those publishes to leave before the MQTT connection is closed).
+  Promise.resolve(require('./knx').stopKnx()).then(() => new Promise((r) => { setTimeout(r, 300); })).catch(() => {}).finally(done);
   mqttClient.publishOffline(done);
 });
 

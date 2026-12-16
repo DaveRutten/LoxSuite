@@ -20,6 +20,7 @@ const TRIGGER_TYPES = [
   { key: 'device_firmware_changed', label: 'Loxone device firmware changed' },
   { key: 'device_offline', label: 'Loxone device online/offline' },
   { key: 'vehicle_source_status', label: 'Vehicle data source failing/recovered', module: 'vehicles' },
+  { key: 'knx_gateway_status', label: 'KNX gateway offline for more than 5 minutes / back online', module: 'knx' },
   { key: 'energy_meter_status', label: 'Energy meter (grid/PV/Wallbox) failing/recovered', module: 'energy' },
   { key: 'car_reminder', label: 'Car: plug in / swap reminders', module: 'charging' },
   { key: 'charging_plan', label: 'Car: charging plan warnings (won\'t be ready, trip longer than the battery)', module: 'charging' },
@@ -154,6 +155,12 @@ const TEMPLATE_PREVIEW_SAMPLES = {
     message: 'The Solar (PV) meter has stopped reporting: no value from the Miniserver for over 10 minutes.',
     severity: 'warning',
     fields: [{ label: 'Meter', value: 'Solar (PV)' }, { label: 'Status', value: 'failing' }],
+  },
+  knx_gateway_status: {
+    title: 'KNX gateway Villa: offline',
+    message: 'The KNX gateway "Villa" has been offline for more than 5 minutes: The gateway did not answer.',
+    severity: 'warning',
+    fields: [{ label: 'Gateway', value: 'Villa' }, { label: 'Status', value: 'offline' }, { label: 'Detail', value: 'The gateway did not answer.' }],
   },
   vehicle_source_status: {
     title: 'Skoda: data source failing',
@@ -1066,6 +1073,33 @@ async function checkVehicleSourceStatus(vehicle, status, detail, sourceLabel) {
   }
 }
 
+// Called by knx.js: a KNX gateway has been offline for more than 5 minutes ('failing') or is connected
+// again ('ok', only after a 'failing' was reported). Same transition rules as checkVehicleSourceStatus.
+async function checkKnxGatewayStatus(gateway, status, detail) {
+  for (const rule of await getRulesByTrigger('knx_gateway_status')) {
+    const cfg = JSON.parse(rule.config || '{}');
+    if (cfg.gateway_id && Number(cfg.gateway_id) !== Number(gateway.id)) continue;
+    const state = JSON.parse(rule.last_state || '{}');
+    const key = String(gateway.id);
+    const previous = state[key];
+    if (previous === status) continue;
+    await updateRuleState(rule.id, { ...state, [key]: status });
+    if (previous === undefined && status === 'ok') continue;
+    const failing = status !== 'ok';
+    await fireRule(rule, {
+      title: `KNX gateway ${gateway.name}: ${failing ? 'offline' : 'back online'}`,
+      message: failing
+        ? `The KNX gateway "${gateway.name}" has been offline for more than 5 minutes${detail ? `: ${detail}` : ''}.`
+        : `The KNX gateway "${gateway.name}" is connected again.`,
+      severity: failing ? 'warning' : 'info',
+      fields: [{ label: 'Gateway', value: gateway.name }, { label: 'Status', value: failing ? 'offline' : 'online' }, ...(failing && detail ? [{ label: 'Detail', value: detail }] : [])],
+      sourceId: gateway.id,
+      sourceLabel: gateway.name,
+      timestamp: new Date().toISOString(),
+    });
+  }
+}
+
 // Called by energyMeters.js when a meter role's live data stops or comes back. Same transition
 // rules as checkVehicleSourceStatus.
 async function checkEnergyMeterStatus(role, label, status, detail) {
@@ -1160,6 +1194,7 @@ module.exports = {
   checkDeviceOffline,
   checkVehicleSourceStatus,
   checkEnergyMeterStatus,
+  checkKnxGatewayStatus,
   fireCarEvent,
   subscriberTargets,
   notifyBackupFailed,

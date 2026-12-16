@@ -13,6 +13,36 @@ All notable changes to this project are documented in this file.
   for example everything behind a failing Tree Extension. The Loxone log keeps one line per device. A custom
   message template for these notifications can show the list with `{{Devices}}`.
 
+## [0.69.0-alpha.1] - 2026-12-16
+
+### Added
+- **KNX module (beta)**: connects one or more KNX installations to MQTT through a KNX IP gateway or router. Off by
+  default, needs the MQTT module. Group address telegrams are decoded (DPT) and published as retained plain values
+  on `loxsuite/knx/<gateway>/<main>/<middle>/<sub>`; `…/set` (plain or JSON) writes to the bus, `…/read` sends a
+  read, `loxsuite/knx/<gateway>/status` is online/offline. Not verified on real hardware yet: routing and Data Secure.
+  - **Connection types**: tunnelling over UDP or TCP, routing (multicast; needs host networking or macvlan in
+    Docker) and KNX IP Secure (TCP tunnel with tunnel user ID + password, or an ETS keyring `.knxkeys`, which also
+    gives Data Secure). Secrets are stored encrypted, never in an export, the technical report or the logs, and are
+    cleared when the type, address or port changes.
+  - **Pages**: an overview like Miniservers (live status, Test, add panel), a settings page per gateway, and a
+    gateway page with the group addresses and a bus monitor (last 1000 telegrams, in memory) with *Add* for
+    unknown addresses. ETS import of XML or CSV (with or without header row); importing again is a sync.
+    *Create monitor* turns selected addresses into monitors for dashboards.
+  - **Safety**: `/set` only for addresses with direction write/both (retained `/set` is ignored, refused ones are
+    logged), at most 20 writes per second per gateway, one pending read per address, read on start paced at 10 per
+    second. The shared `client` role can publish to `/set`; the optional role `knx_write` (button on the KNX page)
+    grants only that for restricted MQTT clients.
+  - **Reconnect and notification**: backoff 5 s up to 5 min; a notification trigger *KNX gateway offline for more
+    than 5 minutes / back online*.
+  - Only configuration is in the database (`knx_gateways`, `knx_group_addresses`); telegrams and last values stay in
+    memory and as retained MQTT messages.
+- **An eye button in every password field** to show what you type.
+
+### Fixed
+- **File uploads were not CSRF-checked**: the CSRF middleware exempted multipart requests, so the backup restore
+  (and the new KNX uploads) could be triggered from another page on the same site (the session cookie is
+  SameSite=Lax). Uploads now carry and verify the CSRF token.
+
 ## [0.68.0-alpha.1] - 2026-11-24
 
 ### Changed
