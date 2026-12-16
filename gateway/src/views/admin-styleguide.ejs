@@ -11,7 +11,7 @@
   ];
   const buttonColours = [[t('Add'), 'btn-add'], [t('Change / save'), 'btn-change'], [t('Delete'), 'btn-delete'], [t('Test'), 'btn-test'], [t('Neutral / view'), 'btn-neutral']];
   const domains = [[t('Energy (amber)'), 'domain-energy'], [t('Loxone (green)'), 'domain-loxone'], [t('MQTT (blue)'), 'domain-mqtt'], [t('Car (purple)'), 'domain-car']];
-  const swatch = (label, key) => `<div class="ds-swatch"><div class="ds-swatch-chip ds-bg-${key}"></div><strong>${esc(label)}</strong><code>--ds-${key}</code></div>`;
+  const swatch = (label, key) => `<div class="ds-swatch"><div class="ds-swatch-chip ds-bg-${key}"></div><span class="ds-swatch-text"><strong>${esc(label)}</strong><code>--ds-${key}</code></span></div>`;
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 %>
 

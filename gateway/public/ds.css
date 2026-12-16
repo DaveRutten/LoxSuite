@@ -264,13 +264,19 @@ dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out
   --ds-info: #2563b8; --ds-domain-energy: #eda100; --ds-domain-loxone: #5CA83F; --ds-domain-mqtt: #0e7fb0; --ds-domain-car: #6d5bd0;
 }
 .ds-sg-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--ds-sp-3); }
-.ds-sg-themes h3 { margin-top: 0; }
+/* sub-headings inside a theme panel get room above them; only the panel title sits flush at the top */
+.ds-sg-themes h3 { margin: var(--ds-sp-5) 0 var(--ds-sp-2); font-size: var(--ds-fs-3); }
+.ds-sg-themes h3:first-child { margin-top: 0; font-size: var(--ds-fs-4); }
 
 .ds-sg-section { margin-top: var(--ds-sp-5); }
-.ds-sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--ds-sp-3); }
-.ds-swatch { display: flex; flex-direction: column; gap: var(--ds-sp-1); font-size: var(--ds-fs-1); }
-.ds-swatch-chip { height: 3rem; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); }
-.ds-swatch code, .ds-sg-token { font-size: var(--ds-fs-1); color: var(--ds-text-muted); }
+/* Swatches stay small and quiet: a round sample with name and token beside it, so the page reads as a reference
+   list rather than a wall of colour blocks. */
+.ds-sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--ds-sp-2) var(--ds-sp-4); }
+.ds-swatch { display: flex; align-items: center; gap: var(--ds-sp-2); font-size: var(--ds-fs-1); min-width: 0; }
+.ds-swatch-chip { flex: none; width: 1.6rem; height: 1.6rem; border-radius: var(--ds-radius-pill); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-text) 15%, transparent); }
+.ds-swatch-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ds-swatch-text strong { font-weight: 600; }
+.ds-swatch code, .ds-sg-token { font-size: var(--ds-fs-1); color: var(--ds-text-muted); background: none; border: 0; padding: 0; }
 .ds-sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-3); }
 .ds-sg-space { height: 0.75rem; background: var(--ds-brand); border-radius: 2px; }
 .ds-sg-space-1 { width: var(--ds-sp-1); } .ds-sg-space-2 { width: var(--ds-sp-2); } .ds-sg-space-3 { width: var(--ds-sp-3); }
