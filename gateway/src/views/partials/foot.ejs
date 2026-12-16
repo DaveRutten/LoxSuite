@@ -802,6 +802,8 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    // ds.js (design system) asks in one shared dialog instead; this bar stays only as the fallback without it.
+    if (window.lsDialog) return;
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
       var submitBtn = form.querySelector('button[type="submit"]');
       if (!submitBtn) return;

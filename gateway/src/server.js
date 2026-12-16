@@ -215,6 +215,9 @@ async function main() {
   app.locals.thresholdField = chartFieldHelpers.thresholdField;
   app.locals.annotationField = chartFieldHelpers.annotationField;
   app.locals.rangeField = chartFieldHelpers.rangeField;
+  // Design system helpers (src/ds.js): field(), button(), tabs(), badge(), statusDot().
+  const ds = require('./ds');
+  Object.assign(app.locals, { field: ds.field, button: ds.button, tabs: ds.tabs, badge: ds.badge, statusDot: ds.statusDot });
   // Exposed as a global for the client-side chart (public/monitor-chart.js) — everything
   // server-rendered uses formatDateTime() directly and never needs this.
   app.use((req, res, next) => { res.locals.displayTimezone = getDisplayTimezone(); next(); });
@@ -387,6 +390,8 @@ async function main() {
   // Mounted before the general '/admin' router below so their routes take precedence without
   // relying on that router falling through for a path it doesn't recognize.
   app.use('/admin/modules', requireAuth, requireAdmin, modulesRoutes);
+  // The design system reference: tokens and every component (admin only, sample data only).
+  app.get('/admin/styleguide', requireAuth, requireAdmin, (req, res) => res.render('admin-styleguide'));
   app.use('/admin/languages', requireAuth, requireAdmin, require('./routes/languages'));
   app.use('/translations', requireAuth, requirePermission('translations', 'view'), require('./routes/translations'));
   app.use('/admin/backup', requireAuth, requireAdmin, backupRoutes);

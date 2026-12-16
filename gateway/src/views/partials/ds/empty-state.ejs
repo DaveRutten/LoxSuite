@@ -1,0 +1,15 @@
+<%
+  // An empty page or table: a title, one line of text, one action and a slot for an illustration (G3 puts the
+  // robot, plug or Miniserver there). partials/empty-state.ejs (older, 5 views) stays as it is.
+  // locals: title, text, action ({ label, href } or { label, open: '<css selector of a <details> to open>' }),
+  //         art (inline SVG or <img> HTML, already escaped).
+%>
+<div class="ds-empty">
+  <% if (typeof art !== 'undefined' && art) { %><div class="ds-empty-art" aria-hidden="true"><%- art %></div><% } %>
+  <strong class="ds-empty-title"><%= title %></strong>
+  <% if (typeof text !== 'undefined' && text) { %><p class="ds-empty-text"><%= text %></p><% } %>
+  <% if (typeof action !== 'undefined' && action) { %>
+    <% if (action.open) { %><%- button({ label: action.label, role: 'add', variant: 'filled', icon: 'plus', attrs: { 'data-empty-open': action.open } }) %>
+    <% } else { %><%- button({ label: action.label, role: 'add', variant: 'filled', icon: 'plus', href: action.href }) %><% } %>
+  <% } %>
+</div>

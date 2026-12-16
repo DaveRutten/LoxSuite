@@ -1,0 +1,11 @@
+<%
+  // The one shared confirm dialog, rendered once per page by partials/head.ejs. public/ds.js fills it and opens it
+  // for every form[data-confirm] / button[data-confirm]; the text always comes from that attribute (textContent).
+%>
+<dialog id="ds-dialog" class="ds-dialog" aria-labelledby="ds-dialog-text" data-label-confirm="<%= t('Confirm') %>" data-label-cancel="<%= t('Cancel') %>" data-label-close="<%= t('Close') %>">
+  <p class="ds-dialog-text" id="ds-dialog-text"></p>
+  <div class="ds-dialog-actions">
+    <button type="button" class="ds-btn ds-btn-neutral ds-btn-text btn-soft" data-ds-cancel><%= t('Cancel') %></button>
+    <button type="button" class="ds-btn ds-btn-delete ds-btn-filled danger" data-ds-ok><%= t('Confirm') %></button>
+  </div>
+</dialog>

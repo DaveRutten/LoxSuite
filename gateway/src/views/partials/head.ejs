@@ -14,6 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LoxSuite">
   <link rel="stylesheet" href="/style.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/ds.css?v=<%= assetVersion %>">
   <% if (typeof lang !== 'undefined' && lang !== 'en') { %>
   <script src="/i18n/<%= lang %>.js?v=<%= typeof i18nVersion !== 'undefined' ? i18nVersion : assetVersion %>"></script>
   <script src="/i18n.js?v=<%= assetVersion %>"></script>
@@ -21,6 +22,7 @@
   <script src="/monitor-picks.js?v=<%= assetVersion %>"></script>
   <script src="/ls-chart.js?v=<%= assetVersion %>"></script>
   <script src="/show-if.js?v=<%= assetVersion %>" defer></script>
+  <script src="/ds.js?v=<%= assetVersion %>" defer></script>
   <script src="/section-nav.js?v=<%= assetVersion %>" defer></script>
   <script src="/mini-map.js?v=<%= assetVersion %>"></script>
   <script>
@@ -349,4 +351,5 @@
         <% } %>
       </div>
     </header>
+    <%- include("ds/dialog") %>
     <main>

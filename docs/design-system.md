@@ -1,0 +1,81 @@
+# Design system
+
+One set of tokens and a small set of components that every page is built from. The live reference is
+**Administration › Style guide** (`/admin/styleguide`, administrators only, sample data only). It follows the
+light/dark switch, so check both themes there.
+
+Files:
+
+| File | What it is |
+| --- | --- |
+| `gateway/public/ds.css` | Tokens, component CSS (all classes prefixed `ds-`) and small utilities. Loaded after `style.css`. |
+| `gateway/public/ds.js` | Snackbar and confirm dialog (no dependencies). |
+| `gateway/src/ds.js` | View helpers `field()`, `button()`, `tabs()`, `badge()`, `statusDot()` (registered on `app.locals`). |
+| `gateway/src/views/partials/ds/` | `page-header.ejs`, `card.ejs`, `empty-state.ejs`, `dialog.ejs`. |
+| `gateway/test/designSystem.test.js` | The guard test (see below). |
+
+## Tokens
+
+All tokens are CSS custom properties with a `--ds-` prefix. They alias the older names in `style.css`
+(`--accent`, `--fs-caption`, `--shadow-md` ...), so the look did not change and both themes (the OS preference
+and the explicit `[data-theme]` choice) follow automatically. The old names keep working; do not delete them yet.
+
+- **Colour roles**: `--ds-brand`, `--ds-surface-0..3`, `--ds-text`, `--ds-text-muted`, `--ds-border`,
+  `--ds-success`, `--ds-warning`, `--ds-danger`, `--ds-info`, `--ds-test` (purple), each with a `-soft` variant where it exists.
+- **Button roles**: `--ds-btn-add` (green), `--ds-btn-change` (yellow), `--ds-btn-delete` (red), `--ds-btn-test` (purple), `--ds-btn-neutral` (grey).
+- **Domain colours** (reserved, not applied anywhere yet): `--ds-domain-energy` (amber), `-loxone` (green), `-mqtt` (blue), `-car` (purple).
+- **Type scale**, 6 steps: `--ds-fs-1` `0.834rem` ... `--ds-fs-6` `1.75rem`. `html` is 90 %, so 1rem = 14.4 px and the smallest step is 12 px, the minimum. Never use a smaller size.
+- **Spacing** on a 4/8 px grid: `--ds-sp-1..6` (aliases of `--sp-*`).
+- **Radius**: `--ds-radius-sm|md|lg|pill`. **Elevation** 0-4: `--ds-elev-0..4` (in dark a higher level is also a lighter surface).
+- **Motion**: `--ds-dur-fast|dur|dur-slow`, `--ds-ease`. With `prefers-reduced-motion: reduce` the durations drop to nearly zero and the `ds-` animations are off.
+
+## Components
+
+Helpers return HTML strings and escape everything, so use `<%- %>` and pass **already translated** texts:
+
+```ejs
+<%- field({ name: 'username', label: t('Username'), required: true, hint: t('Letters and numbers only.') }) %>
+<%- field({ type: 'select', name: 'rolename', label: t('Role'), value: 'client', options: roles }) %>
+<%- button({ label: t('Add'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
+<%- button({ label: t('Delete'), role: 'delete', icon: 'trash', type: 'submit' }) %>
+<%- tabs({ label: t('Sections'), items: [{ label: t('Overview'), href: '/x', active: true }, { label: t('Log'), href: '/x/log' }] }) %>
+<%- badge({ label: t('on'), tone: 'success' }) %>
+<%- statusDot({ tone: 'done', label: t('Connected') }) %>
+```
+
+- **`field(o)`**: `name, label, type, value, hint, error, required, options, id, attrs, width ('sm'|'md'|'lg'), layout ('inline'), hideLabel, placeholder, rows, checked, disabled, multiple via attrs`. It always ties `label for` to the control `id` (a stable id is made from the name; pass `id` yourself in loops, rows or when a name repeats on a page), sets `aria-describedby` to the hint and error ids, `aria-invalid` on an error and `required`. Use `hideLabel: true` for a control in a table cell: the label stays for screen readers.
+- **`button(o)`**: `label, role ('add'|'change'|'delete'|'test'|'neutral'|'primary'), variant ('filled'|'outlined'|'text'), type, href, icon, class, attrs`. With `href` it renders a link that looks like a button. It never stretches (no full-width class exists). It also emits the legacy class (`primary`, `btn-edit`, `danger`, `btn-test`, `btn-soft`) so table and row-action code that looks for those keeps working. Use `variant: 'filled'` for the one action that submits a form.
+- **`tabs(o)`**: a `<nav>` of links, the current one with `aria-current="page"`.
+- **`badge(o)`**: `tone` neutral, success, warning, danger, info, test, brand.
+- **`statusDot(o)`**: `tone` done, current, skipped, error, idle. The same markup is the wizard stepper bullet; the symbol inside comes from CSS so colour is not the only signal.
+- **Partials**: `<%- include('partials/ds/page-header', { title, intro, actions }) %>` (actions is HTML built with `button()`), `card` (`title, body, on`), `empty-state` (`title, text, action, art`; `art` is the slot for an illustration). `dialog.ejs` is included once by `partials/head.ejs`.
+- **Snackbar** (`ds.js`): after a redirect with `?saved=` or `?error=` the line a route renders at the top of `<main>` (`<p class="error">`, `<p class="hint" style="color: var(--success)">`, or `<p class="ds-flash ds-flash-success|danger">`) is shown as a snackbar in an `aria-live` region. Success hides after 5 s, an error stays until closed. Without JS the line stays where it is. From a script: `window.lsSnackbar.show({ text, tone, actionLabel, onAction })` (an "undo" action).
+- **Dialog** (`ds.js`): `<form data-confirm="Delete this?">` or `<button data-confirm="...">` asks in the shared `<dialog>` (text set with `textContent`; Escape or Cancel closes, focus starts on Cancel). Never call `confirm()` in a new view. From a script: `window.lsDialog.confirm({ text, role, onConfirm })`. Without `<dialog>` support it falls back to `confirm()`.
+
+### The button colour rule
+
+Green adds, yellow changes or saves existing data, red deletes, purple tests, grey is neutral (view, open, cancel).
+**Switching something on or off, and "continue", use green (add) or grey, never yellow.**
+
+## Rules for new UI
+
+1. No `style="..."` attribute in a view. Use a component, a `ds-` utility (`ds-stack`, `ds-cluster`, `ds-mt-*`, `ds-muted`, `ds-w-*` ...) or a new class in `ds.css`. For a style a script sets, use a class too.
+2. Colours, sizes, spacing, radius and shadows come from tokens. No hex colour, and no `font-size` that is not a `--ds-fs-*` token.
+3. Every form control comes from `field()`, so it has a linked label. A button or link-button comes from `button()`.
+4. Pick the button role from the colour rule above; a destructive action carries `data-confirm`.
+5. Text is English in the code, wrapped in `t()`, and added to `src/locales/nl.json`.
+6. Check the page in light and dark and on a narrow screen.
+
+## Adding a component
+
+1. Add the CSS to `ds.css` with the `ds-` prefix, from tokens only (a `[hidden]` rule if it sets `display`).
+2. If it is a small piece of markup with logic, add a helper to `src/ds.js` (escape everything, add a unit test); if it is a larger block, add a partial in `views/partials/ds/`.
+3. Register a helper in `server.js` next to the others.
+4. Show it in every state on the style guide (`views/admin-styleguide.ejs`).
+5. Document it here.
+
+## Guard test
+
+`gateway/test/designSystem.test.js` checks: the helpers (label/id, `aria-describedby`, `aria-invalid`, escaping, no full-width button); the migrated pages have no inline styles; no view has more inline styles than `gateway/test/fixtures/inline-style-baseline.json` (a view not in the file must have none; after migrating a view, lower its number in the file); `ds.css` has balanced braces and only token font sizes; the style guide renders for an admin.
+
+The first migrated pages: MQTT users, Miniservers, My Dashboards and Administration › Modules.

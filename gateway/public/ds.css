@@ -1,0 +1,290 @@
+/* LoxSuite design system layer (loaded after style.css, see partials/head.ejs).
+   Everything here is prefixed --ds- / .ds- so nothing in style.css is overridden by accident.
+   Old token names (--accent, --fs-caption, --shadow-md ...) keep working: the --ds- tokens alias them,
+   so the look does not change, and both themes follow for free. Rules for new UI: docs/design-system.md.
+   The live reference is Administration > Style guide. */
+
+/* ---- 1. Tokens ----------------------------------------------------------------------------------- */
+
+/* Colours that style.css does not have yet (info and the domain colours). Light first; dark twice, as in
+   style.css: the OS preference, and the explicit [data-theme] choice, which always wins. */
+:root {
+  --ds-info: #2563b8; --ds-info-soft: #e6effa;
+  --ds-domain-energy: #eda100;   /* amber: energy, prices, solar */
+  --ds-domain-loxone: #5CA83F;   /* green: Loxone / Miniserver */
+  --ds-domain-mqtt: #0e7fb0;     /* blue: MQTT broker */
+  --ds-domain-car: #6d5bd0;      /* purple: car and charging */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-info: #5aa0f0; --ds-info-soft: #17283d;
+    --ds-domain-energy: #c98500; --ds-domain-loxone: #74C365; --ds-domain-mqtt: #4db3e0; --ds-domain-car: #9b8cf0;
+  }
+}
+:root[data-theme="dark"] {
+  --ds-info: #5aa0f0; --ds-info-soft: #17283d;
+  --ds-domain-energy: #c98500; --ds-domain-loxone: #74C365; --ds-domain-mqtt: #4db3e0; --ds-domain-car: #9b8cf0;
+}
+:root[data-theme="light"] {
+  --ds-info: #2563b8; --ds-info-soft: #e6effa;
+  --ds-domain-energy: #eda100; --ds-domain-loxone: #5CA83F; --ds-domain-mqtt: #0e7fb0; --ds-domain-car: #6d5bd0;
+}
+
+:root {
+  /* colour roles: aliases of the existing palette, so they follow the theme */
+  --ds-brand: var(--accent); --ds-brand-hover: var(--accent-hover); --ds-brand-soft: var(--accent-soft);
+  --ds-surface-0: var(--bg); --ds-surface-1: var(--surface); --ds-surface-2: var(--surface-alt); --ds-surface-3: var(--surface-3);
+  --ds-text: var(--text); --ds-text-muted: var(--text-muted); --ds-border: var(--border);
+  --ds-success: var(--success); --ds-success-soft: var(--success-soft);
+  --ds-warning: var(--warning); --ds-warning-soft: var(--warning-soft);
+  --ds-danger: var(--danger); --ds-danger-soft: var(--danger-soft);
+  --ds-test: var(--purple); --ds-test-soft: var(--purple-soft);
+  --ds-on-fill: var(--on-fill);
+
+  /* Button roles (house convention). green = add, yellow = change/save, red = delete, purple = test,
+     grey = neutral/view. Rule: switching something on or off, and "continue", use green (add) or
+     neutral, never yellow; yellow is only for changing or saving existing data. */
+  --ds-btn-add: var(--accent); --ds-btn-change: var(--warning); --ds-btn-delete: var(--danger);
+  --ds-btn-test: var(--purple); --ds-btn-neutral: var(--text-muted); --ds-btn-primary: var(--accent);
+
+  /* type scale, 6 steps. html is 90 %, so 1rem = 14.4 px and the smallest step 0.834rem = 12 px (the minimum). */
+  --ds-fs-1: 0.834rem; --ds-fs-2: 0.9rem; --ds-fs-3: 1rem; --ds-fs-4: 1.125rem; --ds-fs-5: 1.4rem; --ds-fs-6: 1.75rem;
+
+  /* spacing on a 4/8 px grid (aliases of --sp-*) */
+  --ds-sp-1: var(--sp-1); --ds-sp-2: var(--sp-2); --ds-sp-3: var(--sp-3); --ds-sp-4: var(--sp-4); --ds-sp-5: var(--sp-5); --ds-sp-6: var(--sp-6);
+
+  /* radius */
+  --ds-radius-sm: 8px; --ds-radius-md: var(--radius); --ds-radius-lg: var(--radius-lg); --ds-radius-pill: 999px;
+
+  /* elevation 0-4 (in dark a higher level is also a lighter surface, see --surface-3) */
+  --ds-elev-0: none; --ds-elev-1: var(--elev-1); --ds-elev-2: var(--elev-2); --ds-elev-3: var(--elev-3); --ds-elev-4: var(--elev-4);
+
+  /* motion */
+  --ds-dur-fast: 120ms; --ds-dur: 200ms; --ds-dur-slow: 320ms;
+  --ds-ease: var(--ease); --ds-ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ds-dur-fast: 0.01ms; --ds-dur: 0.01ms; --ds-dur-slow: 0.01ms; }
+}
+
+/* ---- 2. Utilities (small, token based; they replace the common inline styles) ---------------------- */
+
+.ds-stack { display: flex; flex-direction: column; gap: var(--ds-sp-3); }
+.ds-stack-sm { gap: var(--ds-sp-2); }
+.ds-stack-lg { gap: var(--ds-sp-5); }
+.ds-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
+.ds-cluster-lg { gap: var(--ds-sp-4); }
+.ds-cluster-end { justify-content: flex-end; }
+.ds-cluster-between { justify-content: space-between; align-items: flex-start; }
+.ds-cluster-top { align-items: flex-start; }
+.ds-grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--ds-sp-4); }
+.ds-grid-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--ds-sp-3); align-items: start; }
+.ds-m-0 { margin: 0; }
+.ds-mt-0 { margin-top: 0; }
+.ds-mt-1 { margin-top: var(--ds-sp-1); }
+.ds-mt-2 { margin-top: var(--ds-sp-2); }
+.ds-mt-3 { margin-top: var(--ds-sp-3); }
+.ds-mt-4 { margin-top: var(--ds-sp-4); }
+.ds-mt-5 { margin-top: var(--ds-sp-5); }
+.ds-mb-0 { margin-bottom: 0; }
+.ds-mb-2 { margin-bottom: var(--ds-sp-2); }
+.ds-mb-3 { margin-bottom: var(--ds-sp-3); }
+.ds-muted { color: var(--ds-text-muted); }
+.ds-text-success { color: var(--ds-success); }
+.ds-text-danger { color: var(--ds-danger); }
+.ds-nowrap { white-space: nowrap; }
+.ds-flex-1 { flex: 1 1 0; min-width: 0; }
+.ds-w-sm { width: 100%; max-width: 11rem; }
+.ds-w-md { width: 100%; max-width: 16rem; }
+.ds-w-lg { width: 100%; max-width: 28rem; }
+.ds-fs-1 { font-size: var(--ds-fs-1); }
+.ds-fs-2 { font-size: var(--ds-fs-2); }
+.ds-fs-3 { font-size: var(--ds-fs-3); }
+.ds-fs-4 { font-size: var(--ds-fs-4); }
+.ds-fs-5 { font-size: var(--ds-fs-5); }
+.ds-fs-6 { font-size: var(--ds-fs-6); }
+.ds-fw-normal { font-weight: 400; }
+.ds-fw-strong { font-weight: 600; }
+.ds-list { margin: var(--ds-sp-1) 0 0; padding-left: 1.1rem; }
+.ds-plain-list { list-style: none; margin: 0; padding: 0; }
+.ds-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ds-card-on { border-color: var(--ds-brand); }
+.ds-table-sm { font-size: var(--ds-fs-1); }
+
+/* ---- 3. Field: label, control, hint and error as one unit ------------------------------------------ */
+
+.ds-field { display: flex; flex-direction: column; gap: var(--ds-sp-1); min-width: 0; }
+.ds-field > label { margin: 0; font-size: var(--ds-fs-2); font-weight: 600; color: var(--ds-text); }
+.ds-field-required { color: var(--ds-danger); margin-left: 0.2em; }
+.ds-field > input:not([type="checkbox"]):not([type="radio"]), .ds-field > select, .ds-field > textarea { width: 100%; }
+.ds-field-hint { margin: 0; font-size: var(--ds-fs-1); color: var(--ds-text-muted); }
+.ds-field-error { margin: 0; font-size: var(--ds-fs-1); color: var(--ds-danger); font-weight: 600; }
+.ds-field [aria-invalid="true"] { border-color: var(--ds-danger); }
+.ds-field-check { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--ds-sp-2); }
+.ds-field-check > label { font-weight: 400; order: 2; }
+.ds-field-check .ds-field-hint, .ds-field-check .ds-field-error { order: 3; flex-basis: 100%; }
+.ds-field-inline { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--ds-sp-2); }
+.ds-field-inline > label { color: var(--ds-text-muted); font-weight: 400; }
+.ds-field-inline > input, .ds-field-inline > select { width: auto; }
+
+/* ---- 4. Button: role (colour) x variant (filled, outlined, text). Never stretches. -------------------
+   style.css styles buttons by class (.primary, .btn-edit ...) and by high-specificity selectors; the
+   helper emits those classes too, so tables and row actions keep working. The variant rules use
+   !important only to win over those legacy selectors; drop it when style.css buttons are migrated. */
+
+.ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-sp-1); width: auto; flex: none; justify-self: start; align-self: flex-start; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.ds-btn-add, .ds-btn-primary { --b: var(--ds-btn-add); }
+.ds-btn-change { --b: var(--ds-btn-change); }
+.ds-btn-delete { --b: var(--ds-btn-delete); }
+.ds-btn-test { --b: var(--ds-btn-test); }
+.ds-btn-neutral { --b: var(--ds-btn-neutral); }
+.ds-btn-outlined { background: color-mix(in srgb, var(--b) 7%, transparent) !important; color: var(--b) !important; border: 1px solid color-mix(in srgb, var(--b) 55%, transparent) !important; box-shadow: none !important; }
+.ds-btn-outlined:hover { background: color-mix(in srgb, var(--b) 15%, transparent) !important; border-color: var(--b) !important; }
+.ds-btn-filled { background: var(--b) !important; color: var(--ds-on-fill) !important; border: 1px solid var(--b) !important; box-shadow: var(--ds-elev-1) !important; }
+.ds-btn-filled:hover { background: color-mix(in srgb, var(--b) 88%, var(--ds-text)) !important; border-color: transparent !important; box-shadow: var(--ds-elev-2) !important; }
+.ds-btn-text { background: transparent !important; color: var(--b) !important; border: 1px solid transparent !important; box-shadow: none !important; }
+.ds-btn-text:hover { background: color-mix(in srgb, var(--b) 10%, transparent) !important; }
+.ds-btn:disabled, .ds-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ds-btn { transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease); }
+/* a button (or its form) in a grid or flex row keeps its own width */
+.ds-form-end { justify-self: start; align-self: end; }
+form.ds-inline { display: inline-flex; margin: 0; }
+
+/* ---- 5. Tabs: one pattern, links with aria-current --------------------------------------------------- */
+
+.ds-tabs { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%; padding: 3px; margin-bottom: var(--ds-sp-4); border-radius: 10px; background: color-mix(in srgb, var(--ds-text) 6%, var(--ds-surface-0)); }
+.ds-tab { padding: 0.4rem 0.9rem; border-radius: var(--ds-radius-sm); color: var(--ds-text-muted); font-size: var(--ds-fs-2); font-weight: 500; text-decoration: none; transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease); }
+.ds-tab:hover { color: var(--ds-text); }
+.ds-tab[aria-current="page"] { background: var(--ds-surface-1); color: var(--ds-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+/* ---- 6. Badge and status dot ------------------------------------------------------------------------- */
+
+.ds-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem; border-radius: var(--ds-radius-pill); font-size: var(--ds-fs-1); font-weight: 600; white-space: nowrap; background: var(--ds-surface-2); color: var(--ds-text-muted); }
+.ds-badge-success { background: var(--ds-success-soft); color: var(--ds-success); }
+.ds-badge-warning { background: var(--ds-warning-soft); color: var(--ds-warning); }
+.ds-badge-danger { background: var(--ds-danger-soft); color: var(--ds-danger); }
+.ds-badge-info { background: var(--ds-info-soft); color: var(--ds-info); }
+.ds-badge-test { background: var(--ds-test-soft); color: var(--ds-test); }
+.ds-badge-brand { background: var(--ds-brand-soft); color: var(--ds-brand); }
+
+/* The dot is also the wizard stepper bullet: done, current, skipped, error, idle. Colour is never the only
+   signal: a done dot has a check, an error dot an exclamation mark, a skipped dot a dash. */
+.ds-status { display: inline-flex; align-items: center; gap: var(--ds-sp-2); font-size: var(--ds-fs-2); }
+.ds-dot { --d: var(--ds-text-muted); display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--d); color: var(--ds-on-fill); font-size: var(--ds-fs-1); font-weight: 700; line-height: 1; }
+.ds-dot-done { --d: var(--ds-success); background: var(--d); }
+.ds-dot-done::before { content: "\2713"; }
+.ds-dot-current { --d: var(--ds-brand); background: radial-gradient(circle, var(--d) 38%, transparent 42%); }
+.ds-dot-skipped { --d: var(--ds-text-muted); }
+.ds-dot-skipped::before { content: "\2013"; color: var(--d); }
+.ds-dot-error { --d: var(--ds-danger); background: var(--d); }
+.ds-dot-error::before { content: "!"; }
+.ds-dot-idle { --d: var(--ds-border); }
+
+/* ---- 7. Page header, card, empty state --------------------------------------------------------------- */
+
+.ds-page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-sp-3) var(--ds-sp-4); margin: 0 0 var(--ds-sp-4); }
+.ds-page-header-text { flex: 1 1 24rem; min-width: 0; }
+.ds-page-title { margin: 0; font-size: var(--ds-fs-5); }
+.ds-page-intro { margin: var(--ds-sp-1) 0 0; color: var(--ds-text-muted); font-size: var(--ds-fs-2); max-width: 70ch; }
+.ds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); }
+
+.ds-card { background: var(--ds-surface-1); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); box-shadow: var(--ds-elev-1); padding: var(--ds-sp-4); min-width: 0; }
+.ds-card-title { margin: 0 0 var(--ds-sp-2); font-size: var(--ds-fs-3); }
+
+.ds-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ds-sp-2); padding: var(--ds-sp-5) var(--ds-sp-3); text-align: center; white-space: normal; }
+.ds-empty-title { font-size: var(--ds-fs-3); color: var(--ds-text); }
+.ds-empty-text { margin: 0; max-width: 46ch; font-size: var(--ds-fs-2); color: var(--ds-text-muted); }
+.ds-empty-art { max-width: 9rem; color: var(--ds-text-muted); }
+
+/* ---- 8. Snackbar (saved and error messages, built by ds.js) -------------------------------------------- */
+
+.ds-snackbar-region { position: fixed; left: 50%; bottom: var(--ds-sp-5); transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: var(--ds-sp-2); width: min(34rem, calc(100vw - 2rem)); pointer-events: none; }
+@media (max-width: 768px) { .ds-snackbar-region { bottom: calc(58px + var(--ds-sp-4) + env(safe-area-inset-bottom, 0px)); } }
+.ds-snackbar { --s: var(--ds-text-muted); display: flex; align-items: center; gap: var(--ds-sp-3); width: 100%; box-sizing: border-box; padding: var(--ds-sp-3) var(--ds-sp-4); background: var(--ds-surface-3); color: var(--ds-text); border: 1px solid var(--ds-border); border-left: 4px solid var(--s); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-elev-3); font-size: var(--ds-fs-2); pointer-events: auto; animation: ds-snack-in var(--ds-dur) var(--ds-ease-out); }
+.ds-snackbar-success { --s: var(--ds-success); }
+.ds-snackbar-danger { --s: var(--ds-danger); }
+.ds-snackbar-warning { --s: var(--ds-warning); }
+.ds-snackbar-info { --s: var(--ds-info); }
+.ds-snackbar-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ds-snackbar-text a { color: var(--ds-brand); }
+.ds-snackbar button { flex: none; height: auto; padding: var(--ds-sp-1) var(--ds-sp-2); background: transparent; border: 0; border-radius: var(--ds-radius-sm); color: var(--ds-brand); font-size: var(--ds-fs-2); font-weight: 600; cursor: pointer; }
+.ds-snackbar button:hover { background: color-mix(in srgb, var(--ds-text) 8%, transparent); }
+.ds-snackbar .ds-snackbar-close { color: var(--ds-text-muted); font-size: var(--ds-fs-4); line-height: 1; }
+@keyframes ds-snack-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-snackbar { animation: none; } }
+/* the line it replaces stays in the page without JS; once ds.js has taken it over it is hidden */
+.ds-taken { display: none !important; }
+
+/* ---- 9. Dialog (one shared <dialog>, used by data-confirm) ----------------------------------------------- */
+
+dialog.ds-dialog { width: min(30rem, calc(100vw - 2rem)); padding: var(--ds-sp-5); background: var(--ds-surface-3); color: var(--ds-text); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-elev-4); }
+dialog.ds-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out); }
+.ds-dialog-title { margin: 0 0 var(--ds-sp-2); font-size: var(--ds-fs-4); }
+.ds-dialog-text { margin: 0 0 var(--ds-sp-4); white-space: pre-line; overflow-wrap: anywhere; }
+.ds-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-sp-2); }
+@keyframes ds-dialog-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.ds-dialog[open] { animation: none; } }
+
+/* ---- 10. Style guide page (Administration > Style guide) ------------------------------------------------ */
+
+.ds-sg-section { margin-top: var(--ds-sp-5); }
+.ds-sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--ds-sp-3); }
+.ds-swatch { display: flex; flex-direction: column; gap: var(--ds-sp-1); font-size: var(--ds-fs-1); }
+.ds-swatch-chip { height: 3rem; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); }
+.ds-swatch code, .ds-sg-token { font-size: var(--ds-fs-1); color: var(--ds-text-muted); }
+.ds-sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-3); }
+.ds-sg-space { height: 0.75rem; background: var(--ds-brand); border-radius: 2px; }
+.ds-sg-space-1 { width: var(--ds-sp-1); } .ds-sg-space-2 { width: var(--ds-sp-2); } .ds-sg-space-3 { width: var(--ds-sp-3); }
+.ds-sg-space-4 { width: var(--ds-sp-4); } .ds-sg-space-5 { width: var(--ds-sp-5); } .ds-sg-space-6 { width: var(--ds-sp-6); }
+.ds-sg-box { width: 6rem; height: 4rem; display: flex; align-items: center; justify-content: center; background: var(--ds-surface-1); border: 1px solid var(--ds-border); font-size: var(--ds-fs-1); }
+.ds-sg-radius-sm { border-radius: var(--ds-radius-sm); } .ds-sg-radius-md { border-radius: var(--ds-radius-md); }
+.ds-sg-radius-lg { border-radius: var(--ds-radius-lg); } .ds-sg-radius-pill { border-radius: var(--ds-radius-pill); }
+.ds-sg-elev-0 { box-shadow: var(--ds-elev-0); } .ds-sg-elev-1 { box-shadow: var(--ds-elev-1); } .ds-sg-elev-2 { box-shadow: var(--ds-elev-2); }
+.ds-sg-elev-3 { box-shadow: var(--ds-elev-3); } .ds-sg-elev-4 { box-shadow: var(--ds-elev-4); }
+.ds-sg-motion { display: inline-block; padding: var(--ds-sp-2) var(--ds-sp-3); background: var(--ds-brand-soft); color: var(--ds-brand); border-radius: var(--ds-radius-sm); transition: transform var(--ds-dur) var(--ds-ease); }
+.ds-sg-motion:hover { transform: translateX(0.5rem); }
+.ds-bg-brand { background: var(--ds-brand); } .ds-bg-brand-soft { background: var(--ds-brand-soft); }
+.ds-bg-surface-0 { background: var(--ds-surface-0); } .ds-bg-surface-1 { background: var(--ds-surface-1); }
+.ds-bg-surface-2 { background: var(--ds-surface-2); } .ds-bg-surface-3 { background: var(--ds-surface-3); }
+.ds-bg-text { background: var(--ds-text); } .ds-bg-text-muted { background: var(--ds-text-muted); } .ds-bg-border { background: var(--ds-border); }
+.ds-bg-success { background: var(--ds-success); } .ds-bg-warning { background: var(--ds-warning); }
+.ds-bg-danger { background: var(--ds-danger); } .ds-bg-info { background: var(--ds-info); } .ds-bg-test { background: var(--ds-test); }
+.ds-bg-btn-add { background: var(--ds-btn-add); } .ds-bg-btn-change { background: var(--ds-btn-change); }
+.ds-bg-btn-delete { background: var(--ds-btn-delete); } .ds-bg-btn-test { background: var(--ds-btn-test); } .ds-bg-btn-neutral { background: var(--ds-btn-neutral); }
+.ds-bg-domain-energy { background: var(--ds-domain-energy); } .ds-bg-domain-loxone { background: var(--ds-domain-loxone); }
+.ds-bg-domain-mqtt { background: var(--ds-domain-mqtt); } .ds-bg-domain-car { background: var(--ds-domain-car); }
+
+/* ---- 11. More utilities and the message line (used by the migrated pages) ------------------------------- */
+
+.ds-my-2 { margin-block: var(--ds-sp-2); }
+.ds-pointer { cursor: pointer; }
+.ds-cluster-bottom { align-items: flex-end; }
+.ds-plain-list > li { margin: 0.15rem 0; }
+.ds-sub { font-size: var(--ds-fs-1); margin-top: var(--ds-sp-2); margin-bottom: 0; }
+/* The saved / error line that routes render after a redirect; ds.js turns it into a snackbar, without JS it stays. */
+.ds-flash { margin: 0 0 var(--ds-sp-4); font-size: var(--ds-fs-2); }
+.ds-flash-success { color: var(--ds-success); }
+.ds-flash-danger { padding: 0.6rem 0.9rem; border-radius: var(--ds-radius-sm); background: var(--ds-danger-soft); color: var(--ds-danger); }
+.ds-self-center { align-self: center; }
+.ds-rule { width: 100%; margin: var(--ds-sp-1) 0; border: 0; border-top: 1px solid var(--ds-border); }
+/* visible to screen readers only (a label that a table cell does not need to show) */
+.ds-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---- 12. Base form controls the global rule in style.css misses ---------------------------------------------
+   style.css themes text, password, number, email, file, date, datetime-local, select and textarea, but not
+   type="search", so search boxes kept the native white look in dark mode. Same look, from tokens. */
+input[type="search"], input[type="url"], input[type="tel"] {
+  padding: 0.5rem 0.6rem; border: 1px solid var(--ds-border); border-radius: 7px;
+  background: var(--ds-surface-1); color: var(--ds-text); font-size: var(--ds-fs-2);
+  transition: border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
+}
+input[type="search"]:focus, input[type="url"]:focus, input[type="tel"]:focus {
+  outline: none; border-color: var(--ds-brand); box-shadow: 0 0 0 3px var(--ds-brand-soft);
+}
+input[type="search"]::placeholder { color: var(--ds-text-muted); }
+:where(.ds-btn, .ds-field, .ds-stack, .ds-cluster, .ds-card, .ds-empty)[hidden] { display: none !important; }
+.ds-bw-1 { border-width: 1px; }
+.ds-text-body { color: var(--ds-text); }
+.ds-line-ok { color: var(--ds-brand); }
+.ds-line-fail { color: var(--ds-danger); }
