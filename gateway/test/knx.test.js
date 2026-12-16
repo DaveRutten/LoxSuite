@@ -188,6 +188,8 @@ test('ring buffer keeps the last 1000', () => {
 
 test('error hints: tunnels full, timeout, refused', () => {
   assert.match(H.explainError(new Error('E_NO_MORE_CONNECTIONS')).hint, /tunnels/i);
+  // what a real MDT IP router answers when its tunnels are off or secure-only
+  assert.match(H.explainError(new Error('Invalid Connection Type')).hint, /ETS/);
   assert.match(H.explainError(new Error('connect ECONNREFUSED 10.0.0.5:3671')).hint, /refused/i);
   assert.match(H.explainError(new Error('Timed out waiting for the gateway')).hint, /did not answer/i);
   assert.equal(H.explainError(new Error('something odd')).hint, null);
@@ -537,3 +539,98 @@ test('status() and the runner log never contain secrets', () => {
 });
 
 test.after(() => { require('../src/knx')._setDeps(null); });
+
+// ---------------------------------------------------------------- connection test (the Test button)
+
+class FakeTestClient extends EventEmitter {
+  constructor(options) { super(); this.options = options; this.disconnects = 0; FakeTestClient.instances.push(this); }
+  Connect() { FakeTestClient.onConnect(this); }
+  Disconnect() { this.disconnects += 1; return Promise.resolve(); }
+}
+FakeTestClient.instances = [];
+FakeTestClient.onConnect = () => {};
+const resetFake = (onConnect) => { FakeTestClient.instances = []; FakeTestClient.onConnect = onConnect; };
+const ROW = { mode: 'tunnel_udp', host: '10.9.9.9', port: 3671 };
+
+test('connect test: success returns ok and ms, and closes the client again', async () => {
+  const knx = require('../src/knx');
+  resetFake((c) => setImmediate(() => c.emit('connected')));
+  const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
+  assert.equal(r.ok, true);
+  assert.equal(typeof r.ms, 'number');
+  assert.equal(FakeTestClient.instances.length, 1);
+  assert.equal(FakeTestClient.instances[0].disconnects, 1);
+  assert.equal(FakeTestClient.instances[0].listenerCount('connected'), 0, 'listeners removed');
+  assert.equal(knx._testsRunning.size, 0, 'the host:port is free again');
+  assert.equal(knx._runners.size, 0, 'no runner was started');
+  assert.equal(FakeTestClient.instances[0].options.hostProtocol, 'TunnelUDP');
+});
+
+test('connect test: an error gives message and hint, and still cleans up', async () => {
+  const knx = require('../src/knx');
+  resetFake((c) => setImmediate(() => c.emit('error', new Error('connect ECONNREFUSED 10.9.9.9:3671'))));
+  const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /ECONNREFUSED/);
+  assert.match(r.hint, /refused the connection/);
+  assert.equal(FakeTestClient.instances[0].disconnects, 1);
+  assert.equal(knx._testsRunning.size, 0);
+});
+
+test('connect test: a client that throws on Connect() is an error too', async () => {
+  const knx = require('../src/knx');
+  resetFake(() => { throw new Error('socket exploded'); });
+  const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /socket exploded/);
+  assert.equal(FakeTestClient.instances[0].disconnects, 1);
+});
+
+test('connect test: a gateway that never answers times out, with a hint, and the client is closed', async () => {
+  const knx = require('../src/knx');
+  resetFake(() => {});
+  const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 60 });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /Timed out/);
+  assert.match(r.hint, /did not answer/);
+  assert.equal(FakeTestClient.instances[0].disconnects, 1);
+  assert.equal(knx._testsRunning.size, 0);
+});
+
+test('connect test: a Disconnect that never finishes does not hang the test', async () => {
+  const knx = require('../src/knx');
+  resetFake((c) => setImmediate(() => c.emit('connected')));
+  class Stuck extends FakeTestClient { Disconnect() { this.disconnects += 1; return new Promise(() => {}); } }
+  const t0 = Date.now();
+  const r = await knx.testConnection(ROW, { ClientClass: Stuck, timeoutMs: 1000, closeMs: 50 });
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - t0 < 1500);
+});
+
+test('connect test: a second test of the same host:port is refused while one runs; another host is fine', async () => {
+  const knx = require('../src/knx');
+  resetFake(() => {});
+  const first = knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 2000 });
+  const second = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 2000 });
+  assert.equal(second.ok, false);
+  assert.equal(second.busy, true);
+  assert.equal(FakeTestClient.instances.length, 1, 'the refused test never created a client');
+  const other = knx.testConnection({ ...ROW, host: '10.9.9.10' }, { ClientClass: FakeTestClient, timeoutMs: 2000 });
+  assert.equal(FakeTestClient.instances.length, 2);
+  FakeTestClient.instances[1].emit('connected');
+  assert.equal((await other).ok, true);
+  FakeTestClient.instances[0].emit('connected');
+  assert.equal((await first).ok, true);
+  // after it finished, the same host:port can be tested again
+  resetFake((c) => setImmediate(() => c.emit('connected')));
+  assert.equal((await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 })).ok, true);
+});
+
+test('connect test: bad secrets in the row come back as an error, not a throw', async () => {
+  const knx = require('../src/knx');
+  resetFake(() => {});
+  const r = await knx.testConnection({ ...ROW, mode: 'tunnel_tcp', tunnel_password: 'not-encrypted-at-all' }, { ClientClass: FakeTestClient, timeoutMs: 100 });
+  assert.equal(r.ok, false);
+  assert.ok(r.error);
+  assert.equal(knx._testsRunning.size, 0);
+});

@@ -349,6 +349,9 @@ function explainError(err) {
   let hint = null;
   if (/no more connections|e_no_more|no_more_connections|0x24\b|tunnel.*(busy|full|in use|occupied)|all tunnels/.test(m)) {
     hint = 'All tunnels of this gateway are in use. A KNX IP interface has only a few. Close the connection of another program (ETS, Home Assistant, Loxone, a visualisation) or use a gateway with more tunnels, or a router with routing.';
+  } else if (/invalid connection type|e_connection_type|connection_type|0x22\b/.test(m)) {
+    // Seen on a real MDT IP router: it answers, but refuses every plain tunnel (UDP and TCP) with E_CONNECTION_TYPE.
+    hint = 'The gateway refuses this kind of connection. Tunnelling is switched off on it, or its tunnels only accept KNX Secure. Check the tunnelling settings of the gateway in ETS, use KNX Secure (Tunnelling TCP with the keyring or the tunnel password), or use routing.';
   } else if (/keyring.*(signature|password)|signature verification|wrong.*password/.test(m)) {
     hint = 'The keyring password is wrong, or the file is not an ETS keyring (.knxkeys).';
   } else if (/secure session status|session.*(auth|denied)|unauthor|user.?id/.test(m)) {

@@ -9,8 +9,11 @@
 <% } %>
 
 <div class="card">
-  <h2 style="margin-top:0;"><%= t('Status') %></h2>
-  <div id="knx-status"><p class="hint" style="margin:0;"><%= gw.enabled ? t('Loading…') : t('Disabled.') %></p></div>
+  <div class="btn-row" style="justify-content:space-between; align-items:center;">
+    <h2 style="margin:0;"><%= t('Status') %></h2>
+    <a class="inline" href="/knx/<%= gw.id %>/settings"><button type="button" class="btn-edit"><%- icon('edit') %> <%= t('Settings') %></button></a>
+  </div>
+  <div id="knx-status" style="margin-top:0.6rem;"><p class="hint" style="margin:0;"><%= gw.enabled ? t('Loading…') : t('Disabled.') %></p></div>
   <p class="hint" style="margin:0.6rem 0 0;"><%= t('Gateway status topic:') %> <code><%= statusTopic %></code> (<%= t('retained, online/offline') %>)</p>
 </div>
 
@@ -96,20 +99,6 @@
     <input type="hidden" name="return_to" value="<%= gw.id %>">
     <button type="submit" class="btn-soft" <%= role.available ? '' : 'disabled' %>><%- icon('shield') %> <%= role.exists ? t('Update role') : t('Create role') %></button>
   </form>
-</div>
-<% } %>
-
-<% if (canEdit('knx')) { %>
-<div class="card">
-  <h2 style="margin-top:0;"><%= t('Gateway settings') %></h2>
-  <form method="post" action="/knx/<%= gw.id %>/update" enctype="multipart/form-data">
-    <%- include('partials/knx-gateway-fields', { gw, isNew: false }) %>
-    <div class="btn-row form-actions" style="margin-top:0.8rem;">
-      <button type="submit"><%- icon('check') %> <%= t('Save') %></button>
-      <button type="submit" class="danger" formaction="/knx/<%= gw.id %>/delete" formenctype="application/x-www-form-urlencoded" onclick="return confirm(<%= JSON.stringify(t('Delete this gateway and its group addresses?')) %>);"><%- icon('trash') %> <%= t('Delete') %></button>
-    </div>
-  </form>
-  <p class="hint" style="margin:0.6rem 0 0;"><%= t('MQTT topic name of this gateway:') %> <code>loxsuite/knx/<%= gw.slug %></code> (<%= t('fixed after creation') %>)</p>
 </div>
 <% } %>
 

@@ -33,6 +33,8 @@ const READS_PER_SECOND = 10;
 const MONITOR_MAX = 1000;
 const LOG_MAX = 200;
 const REFUSED_LOG_EVERY_MS = 10 * 60 * 1000;
+const TEST_TIMEOUT_MS = 10 * 1000;
+const TEST_CLOSE_MS = 2 * 1000;
 
 // ------------------------------------------------------------------ dependencies (replaceable in tests)
 
@@ -51,6 +53,7 @@ const defaultDeps = {
   notify(gateway, status, detail) { return require('./notifications').checkKnxGatewayStatus(gateway, status, detail); },
   systemLog(message) { return require('./auditLog').logSystemEvent(message); },
   connectTimeoutMs: CONNECT_TIMEOUT_MS,
+  testTimeoutMs: TEST_TIMEOUT_MS,
   offlineNotifyMs: OFFLINE_NOTIFY_MS,
   readsPerSecond: READS_PER_SECOND,
   backoff: H.backoffMs,
@@ -101,6 +104,60 @@ function buildClientOptions(row, { decryptFn = decrypt } = {}) {
   // tunnel_udp (also the fallback): there is no secure UDP tunnelling in KNX. knxultimate connects in NAT
   // mode (no own address in the connect request), which is what works from a Docker bridge network.
   return { ...base, hostProtocol: 'TunnelUDP', ipAddr: row.host, ipPort: port, isSecureKNXEnabled: false };
+}
+
+// ------------------------------------------------------------------ connection test
+
+// "Test" button: connect once with a temporary client, wait for 'connected' (default 10 s), close again.
+// Never touches the running runners or the database. One test per host:port at a time (a KNX IP interface
+// has only a few tunnels). The client is always closed, also after an error or a timeout.
+//   row  : a gateway row-like object (secrets encrypted, as stored) -> buildClientOptions
+//   opts : { ClientClass, timeoutMs, closeMs, extraClientOptions } (tests inject a fake client class)
+// -> { ok: true, ms } | { ok: false, error, hint, busy? }
+const testsRunning = new Set();
+
+async function closeQuietly(client, closeMs) {
+  if (!client) return;
+  try { client.removeAllListeners?.(); client.on?.('error', () => {}); } catch { /* ignore */ }
+  try {
+    const p = client.Disconnect?.();
+    if (p && typeof p.then === 'function') {
+      let timer;
+      await Promise.race([p.catch(() => {}), new Promise((resolve) => { timer = setTimeout(resolve, closeMs); })]);
+      clearTimeout(timer);
+    }
+  } catch { /* not connected: nothing to close */ }
+}
+
+async function testConnection(row, opts = {}) {
+  const timeoutMs = opts.timeoutMs ?? deps.testTimeoutMs;
+  const closeMs = opts.closeMs ?? TEST_CLOSE_MS;
+  const key = `${row.host || H.DEFAULT_MULTICAST}:${Number(row.port) || H.DEFAULT_PORT}`;
+  if (testsRunning.has(key)) {
+    return { ok: false, busy: true, error: 'A test of this gateway is already running.', hint: 'Wait for it to finish: a KNX IP interface has only a few tunnels.' };
+  }
+  testsRunning.add(key);
+  const started = Date.now();
+  let client = null;
+  try {
+    const KNXClient = opts.ClientClass || deps.KNXClient();
+    client = new KNXClient({ ...buildClientOptions(row), ...(opts.extraClientOptions || deps.extraClientOptions) });
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Timed out waiting for the gateway to answer')), timeoutMs);
+      const fail = (e) => { clearTimeout(timer); reject(e instanceof Error ? e : new Error(String(e?.message || e || 'Unknown error'))); };
+      client.on('connected', () => { clearTimeout(timer); resolve(); });
+      client.on('error', fail);
+      client.on('disconnected', (reason) => fail(new Error(`Disconnected${reason ? `: ${reason}` : ''}`)));
+      try { client.Connect(); } catch (e) { fail(e); }
+    });
+    return { ok: true, ms: Date.now() - started };
+  } catch (err) {
+    const { message, hint } = H.explainError(err);
+    return { ok: false, error: message, hint };
+  } finally {
+    await closeQuietly(client, closeMs);
+    testsRunning.delete(key);
+  }
 }
 
 // ------------------------------------------------------------------ runner
@@ -498,5 +555,5 @@ function latestSeq() { return seqCounter; }
 module.exports = {
   startKnx, stopKnx, syncRunners, refreshAddresses, handleMqttMessage,
   getStatus, getLog, getValues, getTelegrams, latestSeq,
-  buildClientOptions, KnxRunner, _setDeps, _runners: runners, _rebuildRouteIndex: rebuildRouteIndex,
+  buildClientOptions, testConnection, KnxRunner, _setDeps, _runners: runners, _rebuildRouteIndex: rebuildRouteIndex, _testsRunning: testsRunning,
 };

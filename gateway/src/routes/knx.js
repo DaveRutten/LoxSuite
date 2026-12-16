@@ -92,18 +92,74 @@ function parseAddressBody(body) {
 }
 
 const back = (res, id, params) => res.redirect(`/knx/${id}?${new URLSearchParams(params).toString()}`);
+const backToSettings = (res, id, params) => res.redirect(`/knx/${id}/settings?${new URLSearchParams(params).toString()}`);
 
 // ------------------------------------------------------------------ list + create
 
+// The overview page is only the shell (add panel + Tabulator table); the rows come from /data.json.
 router.get('/', asyncHandler(async (req, res) => {
+  res.render('knx', { duplicates: await duplicateAddresses(), error: req.query.error || null });
+}));
+
+const CONNECTION_LABEL = { tunnel_udp: 'UDP', tunnel_tcp: 'TCP', routing: 'routing' };
+
+// One table row. Explicit fields only: the gateway row holds the (encrypted) secrets.
+function dataRow(row, addressCount, canEdit, t) {
+  const status = knx.getStatus(row.id);
+  const state = !row.enabled ? 'disabled' : !status ? 'starting' : status.state;
+  const label = { disabled: 'Disabled', starting: 'Starting…', online: 'Connected', connecting: 'Connecting…', offline: 'Offline' }[state];
+  return {
+    id: row.id, name: row.name, mode: row.mode, host: row.host, port: row.port,
+    connection: `${CONNECTION_LABEL[row.mode] || 'UDP'} ${row.host}${row.mode === 'routing' ? '' : `:${row.port}`}`,
+    secure: !!(row.keyring || row.tunnel_password),
+    enabled: !!row.enabled,
+    state, stateLabel: t(label),
+    lastError: state === 'offline' ? status?.lastError || null : null,
+    hint: state === 'offline' ? status?.hint || null : null,
+    addressCount,
+    rx: status ? status.rx : null, tx: status ? status.tx : null,
+    lastTelegramAt: status?.lastTelegramAt || null,
+    canEdit,
+  };
+}
+
+// JSON feed of the Tabulator table (public/knx-tabulator.js), polled every 5 s for the live status.
+router.get('/data.json', asyncHandler(async (req, res) => {
   const rows = await db.prepare('SELECT * FROM knx_gateways ORDER BY name').all();
   const counts = await db.prepare('SELECT gateway_id, COUNT(*) AS n FROM knx_group_addresses GROUP BY gateway_id').all();
   const byGw = new Map(counts.map((c) => [c.gateway_id, c.n]));
-  res.render('knx', {
-    gateways: rows.map((r) => ({ ...withStatus(r), addressCount: byGw.get(r.id) || 0 })),
-    duplicates: await duplicateAddresses(),
-    error: req.query.error || null,
-  });
+  const canEdit = res.locals.canEdit('knx');
+  const t = res.locals.t || ((s) => s);
+  res.json(rows.map((r) => dataRow(r, byGw.get(r.id) || 0, canEdit, t)));
+}));
+
+// ------------------------------------------------------------------ connection test (JSON)
+
+// Tries a connection with a temporary client and the values as typed (or the stored gateway when only
+// `existing` is given). Empty secret fields fall back to the stored secrets of `existing`, server-side:
+// stored secrets never go to the browser. Does not touch the running runners or the database.
+async function runTest(req, res, existing) {
+  const body = req.body || {};
+  let row;
+  if (existing && body.mode === undefined) {
+    row = existing;
+  } else {
+    const keyringText = typeof body.keyring_text === 'string' ? body.keyring_text : '';
+    const file = keyringText ? { buffer: Buffer.from(keyringText, 'utf8'), originalname: String(body.keyring_name || 'keyring.knxkeys') } : null;
+    const parsed = parseGatewayForm({ ...body, name: body.name || 'test' }, file, existing);
+    if (parsed.error) return res.status(400).json({ ok: false, error: parsed.error });
+    row = parsed.values;
+  }
+  return res.json(await knx.testConnection(row));
+}
+
+router.post('/test', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
+  let existing = null;
+  if (req.body && req.body.id) {
+    existing = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.body.id);
+    if (!existing) return res.status(404).json({ ok: false, error: 'That gateway no longer exists. Reload the page.' });
+  }
+  return runTest(req, res, existing);
 }));
 
 router.post('/', requirePermission('knx', 'edit'), upload.single('keyring'), verifyCsrfToken, asyncHandler(async (req, res) => {
@@ -140,6 +196,21 @@ async function loadGateway(req, res) {
   return gw;
 }
 
+router.get('/:id/settings', asyncHandler(async (req, res) => {
+  const gw = await loadGateway(req, res);
+  if (!gw) return undefined;
+  return res.render('knx-gateway-settings', {
+    gw: withStatus(gw), statusTopic: H.statusTopic(gw.slug),
+    error: req.query.error || null, saved: req.query.saved === '1',
+  });
+}));
+
+router.post('/:id/test', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
+  const existing = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  if (!existing) return res.status(404).json({ ok: false, error: 'That gateway no longer exists. Reload the page.' });
+  return runTest(req, res, existing);
+}));
+
 router.get('/:id', asyncHandler(async (req, res) => {
   const gw = await loadGateway(req, res);
   if (!gw) return undefined;
@@ -170,7 +241,7 @@ router.post('/:id/update', requirePermission('knx', 'edit'), upload.single('keyr
   const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
   if (!gw) return res.redirect('/knx');
   const { values, error } = parseGatewayForm(req.body, req.file, gw);
-  if (error) return back(res, gw.id, { error });
+  if (error) return backToSettings(res, gw.id, { error });
   await db.prepare(
     `UPDATE knx_gateways SET name = ?, mode = ?, host = ?, port = ?, physical_address = ?, enabled = ?, tunnel_user_id = ?, tunnel_password = ?,
        keyring = ?, keyring_name = ?, keyring_password = ?, updated_at = ? WHERE id = ?`
@@ -178,7 +249,7 @@ router.post('/:id/update', requirePermission('knx', 'edit'), upload.single('keyr
     values.keyring, values.keyring_name, values.keyring_password, new Date().toISOString(), gw.id);
   await logSystemEvent(`KNX gateway "${values.name}" changed by ${who(req)}`).catch(() => {});
   await knx.syncRunners();
-  return back(res, gw.id, { saved: 1 });
+  return backToSettings(res, gw.id, { saved: 1 });
 }));
 
 router.post('/:id/delete', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
@@ -189,6 +260,7 @@ router.post('/:id/delete', requirePermission('knx', 'edit'), asyncHandler(async 
     await logSystemEvent(`KNX gateway "${gw.name}" deleted by ${who(req)}`).catch(() => {});
     await knx.syncRunners();
   }
+  if (req.is('application/json')) return res.json({ ok: true });
   return res.redirect('/knx');
 }));
 
@@ -315,4 +387,4 @@ router.post('/role', requirePermission('mqtt_roles', 'edit'), asyncHandler(async
 }));
 
 module.exports = router;
-module.exports._test = { parseGatewayForm, parseAddressBody, withStatus };
+module.exports._test = { parseGatewayForm, parseAddressBody, withStatus, dataRow };

@@ -1,0 +1,59 @@
+<%- include('partials/head', { pageTitle: 'KNX gateway settings: ' + gw.name, active: 'knx' }) %>
+
+<p style="margin:0 0 0.8rem;"><a href="/knx"><%= t('← All KNX gateways') %></a> · <a href="/knx/<%= gw.id %>"><%= t('Group addresses') %></a></p>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (saved) { %><p class="hint" style="color: var(--success);"><%= t('Saved.') %></p><% } %>
+
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Status') %></h2>
+  <div id="knx-status"><p class="hint" style="margin:0;"><%= gw.enabled ? t('Loading…') : t('Disabled.') %></p></div>
+  <p class="hint" style="margin:0.6rem 0 0;"><%= t('Gateway status topic:') %> <code><%= statusTopic %></code> (<%= t('retained, online/offline') %>)</p>
+</div>
+
+<% if (canEdit('knx')) { %>
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Gateway settings') %></h2>
+  <form method="post" action="/knx/<%= gw.id %>/update" enctype="multipart/form-data" id="edit-knx-form">
+    <%- include('partials/knx-gateway-fields', { gw, isNew: false }) %>
+    <p class="hint" style="margin-top:0.5rem;"><%= t('Test connects once with the values above (empty secret fields use the stored secrets) and closes the connection again, without saving. It uses one tunnel of the gateway for a moment, next to the one this gateway already has open.') %></p>
+    <div class="btn-row form-actions" style="margin-top:0.9rem;">
+      <div id="edit-knx-test-result" style="flex:1; min-width:0;"></div>
+      <button type="button" id="edit-knx-test-btn" class="btn-test"><%- icon('refresh') %> <%= t('Test') %></button>
+      <button type="submit" class="btn-edit"><%- icon('check') %> <%= t('Save') %></button>
+      <button type="submit" class="danger" formaction="/knx/<%= gw.id %>/delete" formenctype="application/x-www-form-urlencoded" onclick="return confirm(<%= JSON.stringify(t('Delete this gateway and its group addresses?')) %>);"><%- icon('trash') %> <%= t('Delete') %></button>
+    </div>
+  </form>
+  <p class="hint" style="margin:0.6rem 0 0;"><%= t('MQTT topic name of this gateway:') %> <code>loxsuite/knx/<%= gw.slug %></code> (<%= t('fixed after creation') %>)</p>
+</div>
+<% } else { %>
+<div class="card"><p class="hint" style="margin:0;"><%= t('You can view this gateway but not change its settings.') %></p></div>
+<% } %>
+
+<script src="/knx-test.js?v=<%= assetVersion %>"></script>
+<script>
+(function () {
+  var GW = <%- JSON.stringify(gw.id) %>;
+  var L = <%- JSON.stringify({ state: { online: t('Connected'), connecting: t('Connecting…'), offline: t('Offline') }, retry: t('next try'), notRunning: t('Not running (disabled, or the KNX module just started).') }) %>;
+  function esc(s) { return KnxTest.esc(s); }
+  function status() {
+    fetch('/knx/' + GW + '/status.json').then(function (r) { return r.json(); }).then(function (d) {
+      var s = d.status; var el = document.getElementById('knx-status'); if (!el) return;
+      if (!s) { el.innerHTML = '<p class="hint" style="margin:0;">' + esc(L.notRunning) + '</p>'; return; }
+      var color = s.state === 'online' ? 'var(--success)' : s.state === 'offline' ? 'var(--danger)' : 'inherit';
+      var h = '<p style="margin:0;"><strong style="color:' + color + '">' + esc(L.state[s.state] || s.state) + '</strong> <span class="hint">' + esc(s.rx + ' in / ' + s.tx + ' out') + '</span></p>';
+      if (s.state === 'offline' && s.lastError) h += '<p class="error" style="margin:0.4rem 0 0;">' + esc(s.lastError) + (s.nextRetryAt ? ' <span class="hint">(' + esc(L.retry) + ' ' + esc(new Date(s.nextRetryAt).toLocaleTimeString()) + ')</span>' : '') + '</p>';
+      if (s.hint) h += '<p class="hint" style="margin:0.4rem 0 0;">' + esc(s.hint) + '</p>';
+      el.innerHTML = h;
+    }).catch(function () {});
+  }
+  status(); setInterval(status, 5000);
+
+  var form = document.getElementById('edit-knx-form');
+  var btn = document.getElementById('edit-knx-test-btn');
+  if (form && btn) btn.addEventListener('click', function () {
+    KnxTest.run({ form: form, id: GW, btn: btn, resultEl: document.getElementById('edit-knx-test-result') });
+  });
+})();
+</script>
+
+<%- include('partials/foot') %>
