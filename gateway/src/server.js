@@ -215,6 +215,9 @@ async function main() {
   app.locals.thresholdField = chartFieldHelpers.thresholdField;
   app.locals.annotationField = chartFieldHelpers.annotationField;
   app.locals.rangeField = chartFieldHelpers.rangeField;
+  // Design system helpers (src/ds.js): field(), button(), chip(), tabs(), badge(), statusDot(), segmented(); dsRoles is the role map the dialog partial hands to public/ds.js.
+  const ds = require('./ds');
+  Object.assign(app.locals, { field: ds.field, button: ds.button, chip: ds.chip, tabs: ds.tabs, badge: ds.badge, statusDot: ds.statusDot, segmented: ds.segmented, dsRoles: { roles: ds.ROLES, aliases: ds.ROLE_ALIASES } });
   // Exposed as a global for the client-side chart (public/monitor-chart.js) — everything
   // server-rendered uses formatDateTime() directly and never needs this.
   app.use((req, res, next) => { res.locals.displayTimezone = getDisplayTimezone(); next(); });
@@ -387,6 +390,10 @@ async function main() {
   // Mounted before the general '/admin' router below so their routes take precedence without
   // relying on that router falling through for a path it doesn't recognize.
   app.use('/admin/modules', requireAuth, requireAdmin, modulesRoutes);
+  // The design system reference: tokens and every component (admin only, sample data only).
+  app.get('/admin/styleguide', requireAuth, requireAdmin, (req, res) => res.render('admin-styleguide'));
+  // The live colour preview: an example page in light and dark next to a token editor (preview only, nothing is stored on the server).
+  app.get('/admin/styleguide/preview', requireAuth, requireAdmin, (req, res) => res.render('admin-styleguide-preview'));
   app.use('/admin/languages', requireAuth, requireAdmin, require('./routes/languages'));
   app.use('/translations', requireAuth, requirePermission('translations', 'view'), require('./routes/translations'));
   app.use('/admin/backup', requireAuth, requireAdmin, backupRoutes);

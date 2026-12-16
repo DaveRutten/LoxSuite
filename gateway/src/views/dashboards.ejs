@@ -7,15 +7,22 @@
 </p>
 
 <% if (error) { %>
-  <p class="error"><%= error %></p>
+  <p class="ds-flash ds-flash-danger"><%= error %></p>
 <% } %>
+
+<%
+  // One favourite toggle for both tables (label and title are translated here, with the same texts as before).
+  const favButton = (d) => button({ label: d.isFavorited ? t('Remove from favorite') : t('Add to favorite'), role: 'neutral', variant: 'text', type: 'submit', icon: 'star',
+    class: 'favorite-toggle-btn' + (d.isFavorited ? ' is-favorited' : ''),
+    attrs: { title: d.isFavorited ? t('Remove from favorite (Monitor → Favorite Dashboards)') : t('Add to favorite (Monitor → Favorite Dashboards)') } });
+%>
 
 <details class="add-panel" id="add-dashboard">
   <summary><%= t('Create dashboard') %></summary>
   <div class="add-panel-body">
     <form method="post" action="/dashboards" class="form-grid">
-      <div><label><%= t('Name') %></label><input type="text" name="name" placeholder="<%= t('e.g. Upstairs temperatures') %>" required></div>
-      <button type="submit" class="primary"><%- icon('plus') %> <%= t('Create') %></button>
+      <%- field({ name: 'name', id: 'add-dashboard-name', label: t('Name'), placeholder: t('e.g. Upstairs temperatures'), required: true }) %>
+      <%- button({ label: t('Create'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
     </form>
   </div>
 </details>
@@ -32,37 +39,36 @@
           <td><%= d.panelCount %></td>
           <td>
             <div class="row-actions">
-              <a class="inline" href="/dashboards/<%= d.id %>"><button type="button" class="btn-soft"><%- icon('list') %> <%= t('Open') %></button></a>
+              <%- button({ label: t('Open'), role: 'neutral', variant: 'text', icon: 'list', href: '/dashboards/' + d.id, class: 'inline' }) %>
               <form class="inline" method="post" action="/dashboards/<%= d.id %>/<%= d.isFavorited ? 'unfavorite' : 'favorite' %>">
                 <input type="hidden" name="redirect_to" value="/dashboards">
-                <button type="submit" class="btn-soft favorite-toggle-btn <%= d.isFavorited ? 'is-favorited' : '' %>" title="<%= d.isFavorited ? 'Remove from favorite (Monitor → Favorite Dashboards)' : 'Add to favorite (Monitor → Favorite Dashboards)' %>"><%- icon('star') %> <%= d.isFavorited ? 'Remove from favorite' : 'Add to favorite' %></button>
+                <%- favButton(d) %>
               </form>
-              <button type="button" class="btn-edit" data-toggle-row="dash-rename-<%= d.id %>"><%- icon('edit') %> <%= t('Rename') %></button>
-              <button type="button" class="btn-edit" data-toggle-row="dash-share-<%= d.id %>"><%- icon('share') %> <%= t('Share') %><%= d.shareCount > 0 ? ` (${d.shareCount})` : '' %></button>
+              <%- button({ label: t('Rename'), role: 'change', icon: 'edit', attrs: { 'data-toggle-row': 'dash-rename-' + d.id } }) %>
+              <%- button({ label: t('Share') + (d.shareCount > 0 ? ` (${d.shareCount})` : ''), role: 'change', icon: 'share', attrs: { 'data-toggle-row': 'dash-share-' + d.id } }) %>
               <form class="inline" method="post" action="/dashboards/<%= d.id %>/delete" data-confirm="<%= t('Delete this dashboard and all of its panels? Monitors themselves are not affected.') %>">
-                <button type="submit" class="danger"><%- icon('trash') %> <%= t('Delete') %></button>
+                <%- button({ label: t('Delete'), role: 'delete', icon: 'trash', type: 'submit' }) %>
               </form>
             </div>
           </td>
         </tr>
         <tr class="expand-row" id="dash-rename-<%= d.id %>">
           <td colspan="3">
-            <form method="post" action="/dashboards/<%= d.id %>/rename" style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-              <label style="margin:0; font-size:0.85rem; color:var(--text-muted);"><%= t('New name:') %></label>
-              <input type="text" name="name" value="<%= d.name %>" required style="flex:1; min-width:8rem; max-width:24rem;">
-              <button type="submit" class="btn-edit"><%- icon('edit') %> <%= t('Save') %></button>
+            <form method="post" action="/dashboards/<%= d.id %>/rename" class="ds-cluster">
+              <%- field({ name: 'name', id: 'dash-rename-name-' + d.id, label: t('New name:'), value: d.name, required: true, layout: 'inline', width: 'lg' }) %>
+              <%- button({ label: t('Save'), role: 'change', icon: 'edit', type: 'submit' }) %>
             </form>
           </td>
         </tr>
         <tr class="expand-row" id="dash-share-<%= d.id %>">
           <td colspan="3">
-            <div style="display:flex; flex-direction:column; gap:0.5rem; max-width:28rem;">
+            <div class="ds-stack ds-stack-sm ds-w-lg">
               <% if (shares[d.id].length > 0) { %>
-                <div style="display:flex; flex-direction:column; gap:0.3rem;">
+                <div class="ds-stack ds-stack-sm">
                   <% shares[d.id].forEach(s => { %>
-                    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem;">
-                      <span style="flex:1;"><%= s.name %></span>
-                      <span class="badge badge-live <%= s.canEdit ? 'badge-ok' : 'badge-neutral' %>"><%= s.canEdit ? 'Editor' : 'Viewer' %></span>
+                    <div class="ds-cluster ds-fs-2">
+                      <span class="ds-flex-1"><%= s.name %></span>
+                      <%- badge({ label: s.canEdit ? t('Editor') : t('Viewer'), tone: s.canEdit ? 'success' : 'neutral' }) %>
                       <form class="inline" method="post" action="/dashboards/<%= d.id %>/share/<%= s.userId %>/remove">
                         <button type="submit" class="icon-btn icon-btn-danger" title="<%= t('Remove') %>" aria-label="<%= t('Remove') %>"><%- icon('trash') %></button>
                       </form>
@@ -70,42 +76,38 @@
                   <% }) %>
                 </div>
               <% } else { %>
-                <p class="hint" style="margin:0;"><%= t('Not shared with anyone yet.') %></p>
+                <p class="hint ds-m-0"><%= t('Not shared with anyone yet.') %></p>
               <% } %>
               <% var sharedUserIds = shares[d.id].map(s => s.userId);
                  var candidateUsers = otherUsers.filter(u => sharedUserIds.indexOf(u.id) === -1); %>
               <% if (candidateUsers.length > 0) { %>
-                <form method="post" action="/dashboards/<%= d.id %>/share" style="display:flex; gap:0.5rem; align-items:flex-start; flex-wrap:wrap;">
+                <form method="post" action="/dashboards/<%= d.id %>/share" class="ds-cluster ds-cluster-top">
                   <%
                     // A <select multiple size="1"> (the one-candidate case) doesn't render as a
                     // real listbox in every browser — Chromium collapses it into a broken
                     // single-line "N selected" combobox instead. size=2 is the floor that keeps
                     // it a proper multi-row listbox even with only one real option.
                   %>
-                  <select name="user_ids" multiple required size="<%= Math.max(2, Math.min(5, candidateUsers.length)) %>" style="min-width:12rem;">
-                    <% candidateUsers.forEach(u => { %>
-                      <option value="<%= u.id %>"><%= u.display_name || u.username %></option>
-                    <% }) %>
-                  </select>
-                  <div style="display:flex; flex-direction:column; gap:0.4rem; align-self:center;">
-                    <label style="margin:0; font-size:0.82rem; display:flex; align-items:center; gap:0.3rem;">
-                      <input type="checkbox" name="can_edit"> <%= t('Can edit') %>
-                    </label>
-                    <button type="submit" class="btn-edit"><%- icon('plus') %> <%= t('Add') %><%- ' (Ctrl/Cmd-click for multiple)' %></button>
+                  <%- field({ type: 'select', name: 'user_ids', id: 'dash-share-users-' + d.id, label: t('Users'), required: true, width: 'md',
+                              options: candidateUsers.map(u => ({ value: u.id, label: u.display_name || u.username })),
+                              attrs: { multiple: true, size: Math.max(2, Math.min(5, candidateUsers.length)) } }) %>
+                  <div class="ds-stack ds-stack-sm ds-self-center">
+                    <%- field({ type: 'checkbox', name: 'can_edit', value: 'on', id: 'dash-share-edit-' + d.id, label: t('Can edit') }) %>
+                    <%- button({ label: t('Add (Ctrl/Cmd-click for multiple)'), role: 'add', icon: 'plus', type: 'submit' }) %>
                   </div>
                 </form>
               <% } else { %>
-                <p class="hint" style="margin:0;"><%= t('Already shared with everyone else.') %></p>
+                <p class="hint ds-m-0"><%= t('Already shared with everyone else.') %></p>
               <% } %>
               <% if (currentUser && (currentUser.isAdmin || currentUser.permissions.dashboard_group_share?.edit)) { %>
-                <hr style="width:100%; border-color:var(--border); margin:0.2rem 0;">
-                <p class="hint" style="margin:0;"><%= t('Groups (everyone with that Access Role):') %></p>
+                <hr class="ds-rule">
+                <p class="hint ds-m-0"><%= t('Groups (everyone with that Access Role):') %></p>
                 <% if (roleShares[d.id].length > 0) { %>
-                  <div style="display:flex; flex-direction:column; gap:0.3rem;">
+                  <div class="ds-stack ds-stack-sm">
                     <% roleShares[d.id].forEach(rs => { %>
-                      <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem;">
-                        <span style="flex:1;"><%= rs.name %></span>
-                        <span class="badge badge-live <%= rs.canEdit ? 'badge-ok' : 'badge-neutral' %>"><%= rs.canEdit ? 'Editor' : 'Viewer' %></span>
+                      <div class="ds-cluster ds-fs-2">
+                        <span class="ds-flex-1"><%= rs.name %></span>
+                        <%- badge({ label: rs.canEdit ? t('Editor') : t('Viewer'), tone: rs.canEdit ? 'success' : 'neutral' }) %>
                         <form class="inline" method="post" action="/dashboards/<%= d.id %>/share-role/<%= rs.roleId %>/remove">
                           <button type="submit" class="icon-btn icon-btn-danger" title="<%= t('Remove') %>" aria-label="<%= t('Remove') %>"><%- icon('trash') %></button>
                         </form>
@@ -116,17 +118,13 @@
                 <% var sharedRoleIds = roleShares[d.id].map(rs => rs.roleId);
                    var candidateRoles = roles.filter(r => sharedRoleIds.indexOf(r.id) === -1); %>
                 <% if (candidateRoles.length > 0) { %>
-                  <form method="post" action="/dashboards/<%= d.id %>/share-role" style="display:flex; gap:0.5rem; align-items:flex-start; flex-wrap:wrap;">
-                    <select name="role_ids" multiple required size="<%= Math.max(2, Math.min(5, candidateRoles.length)) %>" style="min-width:12rem;">
-                      <% candidateRoles.forEach(r => { %>
-                        <option value="<%= r.id %>"><%= r.name %></option>
-                      <% }) %>
-                    </select>
-                    <div style="display:flex; flex-direction:column; gap:0.4rem; align-self:center;">
-                      <label style="margin:0; font-size:0.82rem; display:flex; align-items:center; gap:0.3rem;">
-                        <input type="checkbox" name="can_edit"> <%= t('Can edit') %>
-                      </label>
-                      <button type="submit" class="btn-edit"><%- icon('plus') %> <%= t('Add group(s)') %></button>
+                  <form method="post" action="/dashboards/<%= d.id %>/share-role" class="ds-cluster ds-cluster-top">
+                    <%- field({ type: 'select', name: 'role_ids', id: 'dash-share-roles-' + d.id, label: t('Roles'), required: true, width: 'md',
+                                options: candidateRoles.map(r => ({ value: r.id, label: r.name })),
+                                attrs: { multiple: true, size: Math.max(2, Math.min(5, candidateRoles.length)) } }) %>
+                    <div class="ds-stack ds-stack-sm ds-self-center">
+                      <%- field({ type: 'checkbox', name: 'can_edit', value: 'on', id: 'dash-role-edit-' + d.id, label: t('Can edit') }) %>
+                      <%- button({ label: t('Add group(s)'), role: 'add', icon: 'plus', type: 'submit' }) %>
                     </div>
                   </form>
                 <% } %>
@@ -136,14 +134,14 @@
         </tr>
       <% }) %>
       <% if (dashboards.length === 0) { %>
-        <tr><td colspan="3" class="empty"><%- include('partials/empty-state', { title: t('No dashboards yet'), action: { label: t('Create dashboard'), open: '#add-dashboard' } }) %></td></tr>
+        <tr><td colspan="3" class="empty"><%- include('partials/ds/empty-state', { title: t('No dashboards yet'), action: { label: t('Create dashboard'), open: '#add-dashboard' } }) %></td></tr>
       <% } %>
     </tbody>
   </table>
 </div>
 
 <% if (sharedWithMe.length > 0) { %>
-  <h3 style="margin-top:1.5rem;"><%= t('Shared with me') %></h3>
+  <h3 class="ds-mt-5"><%= t('Shared with me') %></h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th><%= t('Name') %></th><th><%= t('Shared by') %></th><th><%= t('Panels') %></th><th><%= t('Access') %></th><th><%= t('Actions') %></th></tr></thead>
@@ -155,13 +153,13 @@
             </td>
             <td><%= d.ownerName %></td>
             <td><%= d.panelCount %></td>
-            <td><span class="badge badge-live <%= d.canEdit ? 'badge-ok' : 'badge-neutral' %>"><%= d.canEdit ? 'Editor' : 'Viewer' %></span></td>
+            <td><%- badge({ label: d.canEdit ? t('Editor') : t('Viewer'), tone: d.canEdit ? 'success' : 'neutral' }) %></td>
             <td>
               <div class="row-actions">
-                <a class="inline" href="/dashboards/<%= d.id %>"><button type="button" class="btn-soft"><%- icon('list') %> <%= t('Open') %></button></a>
+                <%- button({ label: t('Open'), role: 'neutral', variant: 'text', icon: 'list', href: '/dashboards/' + d.id, class: 'inline' }) %>
                 <form class="inline" method="post" action="/dashboards/<%= d.id %>/<%= d.isFavorited ? 'unfavorite' : 'favorite' %>">
                   <input type="hidden" name="redirect_to" value="/dashboards">
-                  <button type="submit" class="btn-soft favorite-toggle-btn <%= d.isFavorited ? 'is-favorited' : '' %>" title="<%= d.isFavorited ? 'Remove from favorite (Monitor → Favorite Dashboards)' : 'Add to favorite (Monitor → Favorite Dashboards)' %>"><%- icon('star') %> <%= d.isFavorited ? 'Remove from favorite' : 'Add to favorite' %></button>
+                  <%- favButton(d) %>
                 </form>
               </div>
             </td>

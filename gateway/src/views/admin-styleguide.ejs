@@ -1,0 +1,170 @@
+<%- include('partials/head', { pageTitle: 'Style guide', active: 'admin' }) %>
+
+<%- include('partials/tabs-admin', { active: 'styleguide' }) %>
+
+<%
+  // Every token and component of the design system (public/ds.css, src/ds.js), with made-up sample data only.
+  const colours = [
+    [t('Brand'), 'brand'], [t('Brand soft'), 'brand-soft'], [t('Surface 0 (page)'), 'surface-0'], [t('Surface 1 (card)'), 'surface-1'], [t('Surface 2'), 'surface-2'], [t('Surface 3 (menu)'), 'surface-3'],
+    [t('Text'), 'text'], [t('Muted text'), 'text-muted'], [t('Border'), 'border'],
+    [t('Success'), 'success'], [t('Warning'), 'warning'], [t('Danger'), 'danger'], [t('Info'), 'info'], [t('Test'), 'test'],
+  ];
+  const buttonColours = [[t('Add'), 'btn-add'], [t('Change / save'), 'btn-change'], [t('Delete'), 'btn-delete'], [t('Test'), 'btn-test'], [t('Neutral / view'), 'btn-neutral']];
+  const domains = [[t('Energy (amber)'), 'domain-energy'], [t('Loxone (green)'), 'domain-loxone'], [t('MQTT (blue)'), 'domain-mqtt'], [t('Car (purple)'), 'domain-car']];
+  const swatch = (label, key) => `<div class="ds-swatch"><div class="ds-swatch-chip ds-bg-${key}"></div><span class="ds-swatch-text"><strong>${esc(label)}</strong><code>--ds-${key}</code></span></div>`;
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+%>
+
+<%- include('partials/ds/page-header', { intro: t('The colours, type and components every page is built from. The page follows the light/dark switch in your account menu, so check both. All data here is made up.') }) %>
+
+<section class="ds-sg-section">
+  <h2><%= t('Colours') %></h2>
+  <p class="ds-muted"><%= t('Both themes side by side, whatever theme this page is in.') %></p>
+  <p><%- button({ label: t('Open the live colour preview'), role: 'add', variant: 'filled', icon: 'edit', href: '/admin/styleguide/preview' }) %> <span class="ds-muted ds-fs-1"><%= t('Change a colour and see it on a sample page, in light and dark.') %></span></p>
+  <div class="ds-sg-themes">
+    <% [['light', t('Light')], ['dark', t('Dark')]].forEach(th => { %>
+      <div class="ds-theme-preview" data-theme="<%= th[0] %>">
+        <h3><%= th[1] %></h3>
+        <div class="ds-sg-grid"><% colours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+        <h3 class="ds-mt-4"><%= t('Button roles') %></h3>
+        <div class="ds-sg-grid"><% buttonColours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+        <h3 class="ds-mt-4"><%= t('Domain colours (not applied yet)') %></h3>
+        <div class="ds-sg-grid"><% domains.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Type scale') %></h2>
+  <div class="ds-stack ds-stack-sm">
+    <% [['1', t('0.834rem (12 px, the minimum)')], ['2', '0.9rem'], ['3', t('1rem (body)')], ['4', '1.125rem'], ['5', '1.4rem'], ['6', '1.75rem']].forEach(s => { %>
+      <div class="ds-cluster"><span class="ds-fs-<%= s[0] %>"><%= t('Sample text 0123') %></span> <code class="ds-sg-token">--ds-fs-<%= s[0] %> · <%= s[1] %></code></div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Spacing, radius and elevation') %></h2>
+  <div class="ds-stack ds-stack-sm">
+    <% [1, 2, 3, 4, 5, 6].forEach(n => { %><div class="ds-cluster"><span class="ds-sg-space ds-sg-space-<%= n %>"></span><code class="ds-sg-token">--ds-sp-<%= n %></code></div><% }) %>
+  </div>
+  <div class="ds-sg-row ds-mt-4">
+    <% ['sm', 'md', 'lg', 'pill'].forEach(r => { %><div class="ds-sg-box ds-sg-radius-<%= r %>">radius-<%= r %></div><% }) %>
+  </div>
+  <div class="ds-sg-row ds-mt-4">
+    <% [0, 1, 2, 3, 4].forEach(n => { %><div class="ds-sg-box ds-sg-elev-<%= n %>">elev-<%= n %></div><% }) %>
+  </div>
+  <p class="ds-mt-4"><span class="ds-sg-motion"><%= t('Hover: motion token') %> --ds-dur</span> <span class="ds-muted ds-fs-1"><%= t('Animations stop when the system asks for reduced motion.') %></span></p>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Buttons') %></h2>
+  <p class="ds-muted"><%= t('Green adds, yellow changes or saves, red deletes, purple tests, grey is neutral. Switching on or off and "continue" use green or grey, never yellow. A button never stretches.') %></p>
+  <% ['filled', 'outlined', 'text'].forEach(v => { %>
+    <div class="ds-cluster ds-mt-3">
+      <span class="ds-sg-token ds-w-sm"><%= v %></span>
+      <%- button({ label: t('Add user'), role: 'add', variant: v, icon: 'plus' }) %>
+      <%- button({ label: t('Save'), role: 'change', variant: v, icon: 'edit' }) %>
+      <%- button({ label: t('Delete'), role: 'delete', variant: v, icon: 'trash' }) %>
+      <%- button({ label: t('Test'), role: 'test', variant: v, icon: 'refresh' }) %>
+      <%- button({ label: t('Open'), role: 'neutral', variant: v, icon: 'list' }) %>
+      <%- button({ label: t('Disabled'), role: 'add', variant: v, attrs: { disabled: true } }) %>
+    </div>
+  <% }) %>
+  <div class="form-grid ds-mt-4"><%- button({ label: t('In a grid it keeps its own width'), role: 'add', variant: 'filled' }) %></div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Fields') %></h2>
+  <form class="form-grid" onsubmit="return false">
+    <%- field({ name: 'sg_username', label: t('Username'), value: 'demo-device', hint: t('Letters and numbers only.') }) %>
+    <%- field({ type: 'password', name: 'sg_password', label: t('Password'), required: true }) %>
+    <%- field({ type: 'select', name: 'sg_role', label: t('Role'), value: 'client', options: ['client', 'sensor', 'admin'] }) %>
+    <%- field({ name: 'sg_topic', label: t('Topic filter'), value: 'shelly/#/', error: t('A topic filter may not end with a slash.') }) %>
+    <%- field({ type: 'textarea', name: 'sg_note', label: t('Note'), rows: 2 }) %>
+    <%- field({ type: 'checkbox', name: 'sg_on', label: t('Can edit'), checked: true }) %>
+    <%- field({ type: 'toggle', name: 'sg_toggle', label: t('Turned on'), hint: t('The shared on/off switch, with its label and hint linked.'), checked: true }) %>
+    <%- field({ name: 'sg_prefix', label: t('Prefix'), value: 'shellies/demo', hintHtml: t('Filled in, this creates (or reuses) a role scoped to just {topic} and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.', { topic: '<code>&lt;prefix&gt;/#</code>' }) }) %>
+  </form>
+  <div class="ds-mt-4"><%- field({ name: 'sg_inline', label: t('Inline label:'), layout: 'inline', width: 'md', value: 'Living room' }) %></div>
+  <h3 class="ds-mt-4"><%= t('File picker') %></h3>
+  <p class="ds-muted"><%= t('The real file input stays keyboard reachable; the button and the name are drawn by the design system. Without JavaScript the native input is shown instead. A picker next to its action button uses ds-file-row so the two line up.') %></p>
+  <% const sgFile = { chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }; %>
+  <form class="ds-stack" onsubmit="return false">
+    <div class="ds-file-row">
+      <%- field({ ...sgFile, type: 'file', id: 'sg-file', name: 'sg_file', label: t('Backup file (.zip)'), accept: '.zip', required: true }) %>
+      <%- button({ label: t('Upload & stage restore'), role: 'change', variant: 'filled', icon: 'upload', type: 'submit' }) %>
+    </div>
+    <%- field({ ...sgFile, type: 'file', id: 'sg-files', name: 'sg_files', label: t('Several files'), multiple: true, hint: t('Choosing more than one shows how many.') }) %>
+    <div class="ds-file-row ds-file-row-center">
+      <%- field({ ...sgFile, type: 'file', id: 'sg-file-bare', name: 'sg_file_bare', label: t('Template file'), hideLabel: true, noName: true, chooseLabel: t('Import template') }) %>
+      <%- button({ label: t('Download example'), role: 'neutral', icon: 'download' }) %>
+    </div>
+  </form>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Segmented control') %></h2>
+  <p class="ds-muted"><%= t('A short either/or choice as one joined bar, made of real radio buttons: one tab stop, arrow keys move the choice. This one is the same theme setting as the account menu and the sidebar switch, so changing it here changes the whole page.') %></p>
+  <%- segmented({ label: t('Theme'), name: 'sg-theme', value: 'system', options: [{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }], attrs: { 'data-theme-control': true } }) %>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Tabs, badges and status dots') %></h2>
+  <%- tabs({ label: t('Example tabs'), items: [{ label: t('Overview'), href: '#sg-tabs', active: true }, { label: t('Devices'), href: '#sg-tabs' }, { label: t('Log'), href: '#sg-tabs' }] }) %>
+  <div class="ds-cluster ds-mt-3" id="sg-tabs">
+    <% [['neutral', t('Neutral')], ['success', t('Success')], ['warning', t('Warning')], ['danger', t('Danger')], ['info', t('Info')], ['test', t('Test')], ['brand', t('Brand')]].forEach(x => { %><%- badge({ label: x[1], tone: x[0] }) %><% }) %>
+  </div>
+  <div class="ds-cluster ds-cluster-lg ds-mt-3">
+    <% [['done', t('Connected')], ['current', t('Setting up')], ['skipped', t('Skipped')], ['error', t('Failed')], ['idle', t('Waiting')]].forEach(x => { %><%- statusDot({ tone: x[0], label: x[1] }) %><% }) %>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Chips and messages') %></h2>
+  <div class="ds-cluster">
+    <%- chip({ label: t('All devices'), selected: true }) %>
+    <%- chip({ label: t('Sensors') }) %>
+    <%- chip({ label: t('Lights'), href: '#sg-tabs' }) %>
+    <%- chip({ label: t('Selected link'), href: '#sg-tabs', selected: true }) %>
+  </div>
+  <div class="ds-stack ds-stack-sm ds-mt-3">
+    <p class="ds-flash ds-flash-success"><%= t('Saved.') %></p>
+    <p class="ds-flash ds-flash-danger"><%= t('Not saved: the sample name is already in use.') %></p>
+    <p class="ds-flash ds-flash-info"><%= t('Sample note: this page shows sample data only.') %></p>
+    <p class="ds-flash ds-flash-warning"><%= t('Sample warning: the broker has not been seen for an hour.') %></p>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Page header, card and empty state') %></h2>
+  <%- include('partials/ds/page-header', { title: t('Sample page'), intro: t('One sentence about what this page is for.'), actions: button({ label: t('Add device'), role: 'add', variant: 'filled', icon: 'plus' }) + button({ label: t('Export'), role: 'neutral', icon: 'download' }) }) %>
+  <div class="ds-grid-cards">
+    <%- include('partials/ds/card', { title: t('Sample card'), body: '<p class="ds-m-0 ds-muted">' + t('Cards hold one topic. Elevation 1.') + '</p>' }) %>
+    <%- include('partials/ds/card', { title: t('Active card'), on: true, body: '<p class="ds-m-0 ds-muted">' + t('Accent border, as for a module that is on.') + '</p>' }) %>
+    <div class="ds-card"><%- include('partials/ds/empty-state', { title: t('No devices yet'), text: t('Add your first device to see it here.'), action: { label: t('Add device'), href: '#sg-tabs' } }) %></div>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Snackbar and dialog') %></h2>
+  <p class="ds-muted"><%= t('Saved and error messages appear as a snackbar; success hides itself, an error stays until closed. A button or form with data-confirm asks in the shared dialog.') %></p>
+  <div class="ds-cluster">
+    <%- button({ label: t('Show saved'), role: 'add', attrs: { id: 'sg-snack-ok' } }) %>
+    <%- button({ label: t('Show error'), role: 'delete', attrs: { id: 'sg-snack-err' } }) %>
+    <%- button({ label: t('Show with undo'), role: 'neutral', attrs: { id: 'sg-snack-undo' } }) %>
+    <%- button({ label: t('Ask to confirm'), role: 'delete', icon: 'trash', attrs: { 'data-confirm': t('Delete this sample item? Nothing is really deleted.') } }) %>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var S = <%- JSON.stringify({ saved: t('Saved.'), failed: t('Not saved: the sample name is already in use.'), removed: t('Sample item removed.'), undo: t('Undo') }) %>;
+    function on(id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', fn); }
+    on('sg-snack-ok', function () { window.lsSnackbar.show({ text: S.saved, tone: 'success' }); });
+    on('sg-snack-err', function () { window.lsSnackbar.show({ text: S.failed, tone: 'danger' }); });
+    on('sg-snack-undo', function () { window.lsSnackbar.show({ text: S.removed, tone: 'info', actionLabel: S.undo, onAction: function () { window.lsSnackbar.show({ text: S.saved, tone: 'success' }); } }); });
+  })();
+</script>
+<%- include('partials/foot') %>

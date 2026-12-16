@@ -1,0 +1,13 @@
+<%
+  // The one shared confirm dialog, rendered once per page by partials/head.ejs. public/ds.js fills it and opens it
+  // for every form[data-confirm] / button[data-confirm]; the text always comes from that attribute (textContent).
+  // The buttons come from button(), and data-roles hands the role -> legacy class map of src/ds.js (ROLES) to
+  // ds.js, so the browser never keeps its own copy of the colour roles.
+%>
+<dialog id="ds-dialog" class="ds-dialog" aria-labelledby="ds-dialog-text" data-roles="<%= JSON.stringify(dsRoles) %>" data-label-confirm="<%= t('Confirm') %>" data-label-cancel="<%= t('Cancel') %>" data-label-close="<%= t('Close') %>">
+  <p class="ds-dialog-text" id="ds-dialog-text"></p>
+  <div class="ds-dialog-actions">
+    <%- button({ label: t('Cancel'), role: 'neutral', variant: 'text', attrs: { 'data-ds-cancel': true } }) %>
+    <%- button({ label: t('Confirm'), role: 'neutral', variant: 'filled', attrs: { 'data-ds-ok': true } }) %>
+  </div>
+</dialog>

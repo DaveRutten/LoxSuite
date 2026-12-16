@@ -328,10 +328,13 @@
   (function () {
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
+    // Flips to the opposite of what is shown now and stores it as an explicit choice (as before). The Light / Dark / System
+    // control in the account menu reads the same stored value; window.lsTheme (public/ds.js) sets it and updates both.
     btn.addEventListener('click', function () {
       var current = document.documentElement.getAttribute('data-theme')
         || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       var next = current === 'dark' ? 'light' : 'dark';
+      if (window.lsTheme) { window.lsTheme.set(next); return; }
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('theme', next);
     });
@@ -802,6 +805,8 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    // ds.js (design system) asks in one shared dialog instead; this bar stays only as the fallback without it.
+    if (window.lsDialog) return;
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
       var submitBtn = form.querySelector('button[type="submit"]');
       if (!submitBtn) return;

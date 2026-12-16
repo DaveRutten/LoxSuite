@@ -1,0 +1,12 @@
+<%
+  // The top of a page: an optional title, one intro sentence and the page's own actions (right, wrapping on
+  // a phone). The topbar already shows the page title as <h1>, so pass `title` only for a sub-page heading.
+  // locals: title (text), intro (text), actions (HTML from button(), already escaped), help (anchor, as page-intro.ejs).
+%>
+<div class="ds-page-header">
+  <div class="ds-page-header-text">
+    <% if (typeof title !== 'undefined' && title) { %><h2 class="ds-page-title"><%= title %></h2><% } %>
+    <% if (typeof intro !== 'undefined' && intro) { %><p class="ds-page-intro"><%= intro %><% if (typeof help !== 'undefined' && help) { %> <a href="/help#help-<%= help %>" data-help-open data-help-anchor="help-<%= help %>"><span aria-hidden="true">ⓘ</span> <%= t('What is this?') %></a><% } %></p><% } %>
+  </div>
+  <% if (typeof actions !== 'undefined' && actions) { %><div class="ds-page-actions"><%- actions %></div><% } %>
+</div>

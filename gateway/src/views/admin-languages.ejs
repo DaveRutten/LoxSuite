@@ -59,16 +59,17 @@
     </form>
   </div>
   <div class="card" style="margin:0;">
-    <h2 style="margin-top:0;"><%= t('Import translations') %></h2>
+    <h2 class="ds-mt-0"><%= t('Import translations') %></h2>
     <p class="hint"><%= t('A JSON file like the export: { "English text": "translation" }. Existing translations with the same English text are replaced.') %></p>
     <form method="post" id="lang-import" action="">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-grid">
-        <div><label><%= t('Language') %></label><select id="lang-import-code" data-no-i18n><% langs.filter(l => l.progress).forEach(l => { %><option value="<%= l.code %>"><%= l.name %></option><% }) %></select></div>
-        <div><label><%= t('File') %></label><input type="file" id="lang-import-file" accept=".json,application/json"></div>
+        <div><label for="lang-import-code"><%= t('Language') %></label><select id="lang-import-code" data-no-i18n><% langs.filter(l => l.progress).forEach(l => { %><option value="<%= l.code %>"><%= l.name %></option><% }) %></select></div>
+        <%- field({ type: 'file', id: 'lang-import-file', label: t('File'), accept: '.json,application/json', chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }) %>
       </div>
-      <textarea name="json" id="lang-import-json" rows="4" style="width:100%; margin-top:0.5rem; font-family:monospace;" placeholder='{ "Smart charging": "Slim laden" }'></textarea>
-      <div class="btn-row" style="margin-top:0.6rem;"><button type="submit" class="btn-edit"><%= t('Import') %></button></div>
+      <textarea name="json" id="lang-import-json" rows="4" class="ds-code-input ds-mt-2" placeholder='{ "Smart charging": "Slim laden" }'></textarea>
+      <%# Importing replaces translations that already exist, so this stays "change" (yellow) %>
+      <div class="ds-mt-3"><%- button({ label: t('Import'), role: 'change', variant: 'filled', icon: 'upload', type: 'submit' }) %></div>
     </form>
   </div>
 </div>
