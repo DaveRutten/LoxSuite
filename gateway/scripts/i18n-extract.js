@@ -26,6 +26,14 @@ function prose(k) {
   if (UI_WORDS.has(lit)) return true; // known one-word UI texts (yes, no, unknown, ...)
   if (/@@|prefers-/.test(k)) return false; // markers, media queries
   if (/^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|WITH|PRAGMA)\b/.test(lit)) return false; // SQL
+  // Code that is not shown to anyone: the 'use strict' directive, design-system class templates ('ds-btn ds-btn-{0} ...'),
+  // CSS attribute selectors ('select[data-master]'), dotted state paths ('load.{0}.kwhDay') and slash paths
+  // ('loxsuite/knx/{0}/{1}'). Kept narrow on purpose: real sentences never look like these.
+  if (/^use (strict|asm)$/.test(lit)) return false;
+  if (/(^|\s)ds-[a-z]/.test(lit)) return false;
+  if (/[\w)]\[[a-z][\w-]*([~|^$*]?=[^\]]*)?\]/i.test(lit)) return false;
+  if (/^[A-Za-z_][\w{}]*(\.[\w{}]+)+$/.test(k) && !/\s/.test(k)) return false;
+  if (/^[\w{}.-]+(\/[\w{}.-]+){2,}$/.test(k)) return false;
   // '=' only as prose (" = "), not code (a=b)
   if (/[{}\\`$|]|;(?! )|=>|[^ ]=|=[^ ]|\/\/|^\.|^#|^\/|https?:|var\(--|rgba?\(|\bpx\b|^\w+\(|\.(js|css|json|svg|png)\b/.test(lit)) return false;
   if (/^[a-z0-9_.:\-/]+$/i.test(lit) && !/^[A-Z][a-z]+$/.test(lit)) return false; // identifiers, classes, ids

@@ -1,0 +1,7 @@
+<%
+  // A card. locals: title (text), body (HTML, already escaped), on (bool: accent border), id.
+%>
+<div class="ds-card<%= typeof on !== 'undefined' && on ? ' ds-card-on' : '' %>"<% if (typeof id !== 'undefined' && id) { %> id="<%= id %>"<% } %>>
+  <% if (typeof title !== 'undefined' && title) { %><h3 class="ds-card-title"><%= title %></h3><% } %>
+  <% if (typeof body !== 'undefined' && body) { %><%- body %><% } %>
+</div>

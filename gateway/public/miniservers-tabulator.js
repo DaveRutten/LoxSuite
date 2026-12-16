@@ -305,13 +305,16 @@
         .then(function () { checkBtn.disabled = false; });
     });
 
+    // The shared dialog (ds.js) asks first through data-confirm, so the click below only runs once it was confirmed.
+    var updateText = 'This will trigger a REAL firmware update and reboot on "' + v.name + '" right now.\n\n' +
+      'Loxone doesn’t expose whether a newer release actually exists over HTTP — this may reinstall the version you’re already running. Check Loxone Config directly first if you want to be sure.\n\n' +
+      'Every device it controls will briefly stop responding while it restarts. This cannot be undone once started.\n\nContinue?';
+    // data-confirm text is shown as-is by the dialog (a view translates it server-side), so translate this JS text here.
+    updateBtn.setAttribute('data-confirm', window.lsT ? window.lsT(updateText) : updateText);
+
     updateBtn.addEventListener('click', function () {
-      var confirmed = window.confirm(
-        'This will trigger a REAL firmware update and reboot on "' + v.name + '" right now.\n\n' +
-        'Loxone doesn’t expose whether a newer release actually exists over HTTP — this may reinstall the version you’re already running. Check Loxone Config directly first if you want to be sure.\n\n' +
-        'Every device it controls will briefly stop responding while it restarts. This cannot be undone once started.\n\nContinue?'
-      );
-      if (!confirmed) return;
+      // Without ds.js the native confirm is the fallback.
+      if (!window.lsDialog && !window.confirm(updateText)) return;
       updateBtn.disabled = true;
       diagResult.textContent = 'Triggering update…';
       fetch('/miniservers/' + v.id + '/update-firmware', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })

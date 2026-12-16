@@ -157,7 +157,16 @@
   "key": ", {0} already existed",
   "module": "energy",
   "where": [
-   "energy (script)"
+   "energy (script)",
+   "knx-gateway-edit (script)"
+  ]
+ },
+ {
+  "key": ", {0} dropped",
+  "module": "core",
+  "where": [
+   "knx-gateway-edit (script)",
+   "knx-gateway-settings (script)"
   ]
  },
  {
@@ -172,6 +181,13 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": ", {0} refused /set",
+  "module": "core",
+  "where": [
+   "knx-gateway-edit (script)"
   ]
  },
  {
@@ -224,6 +240,20 @@
   ]
  },
  {
+  "key": ", right after heating the room",
+  "module": "core",
+  "where": [
+   "src/tankDraws.js"
+  ]
+ },
+ {
+  "key": ", right before heating the room",
+  "module": "core",
+  "where": [
+   "src/tankDraws.js"
+  ]
+ },
+ {
   "key": ", waiting for an ID tag from Loxone",
   "module": "ocpp",
   "where": [
@@ -256,13 +286,6 @@
   "module": "charging",
   "where": [
    "agenda (script)"
-  ]
- },
- {
-  "key": "… and {0} more",
-  "module": "core",
-  "where": [
-   "src/notifications.js"
   ]
  },
  {
@@ -351,6 +374,13 @@
   ]
  },
  {
+  "key": "· COP",
+  "module": "monitor",
+  "where": [
+   "dashboard"
+  ]
+ },
+ {
   "key": "· day off",
   "module": "charging",
   "where": [
@@ -379,6 +409,13 @@
   ]
  },
  {
+  "key": "· prio {0}",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
   "key": "· trip needs {0} kWh",
   "module": "charging",
   "where": [
@@ -397,6 +434,27 @@
   "module": "mqtt",
   "where": [
    "public/mappings-loxone-to-mqtt-tabulator.js"
+  ]
+ },
+ {
+  "key": "\" or HTTP). To find out why a device doesn't work, start with trace(term). Combine with the Loxone Config MCP (Virtual Outputs/Inputs: address, port, command recognition) and the Miniserver's own MCP (live state). Changes (token scope \"setup\") always go plan_change → show the preview to the user → apply_change after their OK; undo_change puts it back.",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
+  ]
+ },
+ {
+  "key": "\") to port {0}",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "\"{0}\" can't be changed here. Allowed: {1}.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -443,6 +501,13 @@
   ]
  },
  {
+  "key": "\"{0}\" is already monitored as #{1} \"{2}\".",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "\"{0}\" is already pinned on the Dashboard.",
   "module": "monitor",
   "where": [
@@ -454,6 +519,34 @@
   "module": "mqtt",
   "where": [
    "src/routes/mappings.js"
+  ]
+ },
+ {
+  "key": "\"{0}\" is not 1/0, true/false or on/off.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "\"{0}\" is not a group address",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
+  ]
+ },
+ {
+  "key": "\"{0}\" is not a known datapoint type. Use for example 1.001 or 9.001.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "\"{0}\" is not a number.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
   ]
  },
  {
@@ -668,13 +761,6 @@
   ]
  },
  {
-  "key": "(Ctrl/Cmd-click for multiple)",
-  "module": "monitor",
-  "where": [
-   "dashboards"
-  ]
- },
- {
   "key": "(data from {0})",
   "module": "core",
   "where": [
@@ -762,10 +848,24 @@
   ]
  },
  {
+  "key": "(no power measured: compared on run length and defrosts only)",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
   "key": "(none)",
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "(not set!)",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -825,6 +925,13 @@
   ]
  },
  {
+  "key": "(Virtual Input \"{0}\")",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "(you can edit)",
   "module": "monitor",
   "where": [
@@ -881,13 +988,6 @@
   ]
  },
  {
-  "key": "{0} · prio {1}",
-  "module": "energy_manager",
-  "where": [
-   "energy-manager (script)"
-  ]
- },
- {
   "key": "{0} (all day)",
   "module": "charging",
   "where": [
@@ -913,6 +1013,20 @@
   "module": "energy_manager",
   "where": [
    "src/energyPatterns.js"
+  ]
+ },
+ {
+  "key": "{0} °C to go, about {1} h at the expected outdoor temperatures",
+  "module": "core",
+  "where": [
+   "src/roomWarmup.js"
+  ]
+ },
+ {
+  "key": "{0} °C to go: not reached within {1} h at the learned warm-up rate (about {2} °C short)",
+  "module": "core",
+  "where": [
+   "src/roomWarmup.js"
   ]
  },
  {
@@ -958,6 +1072,13 @@
   ]
  },
  {
+  "key": "{0} already exists on this gateway.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
   "key": "{0} Check for update",
   "module": "core",
   "where": [
@@ -969,6 +1090,7 @@
   "module": "mqtt",
   "where": [
    "public/admin-backup-tabulator.js",
+   "public/knx-tabulator.js",
    "public/mappings-loxone-to-mqtt-tabulator.js",
    "public/mappings-mqtt-to-loxone-tabulator.js",
    "public/miniservers-tabulator.js"
@@ -1040,6 +1162,13 @@
   ]
  },
  {
+  "key": "{0} Group addresses",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
   "key": "{0} h {1} min",
   "module": "vehicles",
   "where": [
@@ -1054,6 +1183,27 @@
   ]
  },
  {
+  "key": "{0} has no template XML inside",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
+  "key": "{0} has no UDP port set in LoxSuite, so nothing is sent (set it to the port of the Virtual UDP Input)",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "{0} has no UDP port set in LoxSuite: nothing will be sent until it is (Miniservers page).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "{0} hours imported",
   "module": "energy",
   "where": [
@@ -1065,6 +1215,15 @@
   "module": "energy",
   "where": [
    "energy-load (script)"
+  ]
+ },
+ {
+  "key": "{0} in / {1} out",
+  "module": "core",
+  "where": [
+   "knx-gateway-edit (script)",
+   "knx-gateway-settings (script)",
+   "public/knx-tabulator.js"
   ]
  },
  {
@@ -1149,6 +1308,20 @@
   "module": "charging",
   "where": [
    "src/chargeLog.js"
+  ]
+ },
+ {
+  "key": "{0} kW with the compressor at 0 Hz",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "{0} kW, more than the compressor alone ({1} kW)",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
   ]
  },
  {
@@ -1255,7 +1428,8 @@
   "where": [
    "driving (script)",
    "energy-load (script)",
-   "energy-manager (script)"
+   "energy-manager (script)",
+   "energy-manager-modules (script)"
   ]
  },
  {
@@ -1294,6 +1468,13 @@
   ]
  },
  {
+  "key": "{0} on (read from the unit)",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
   "key": "{0} reached {1} (current: {2}).",
   "module": "core",
   "where": [
@@ -1301,10 +1482,38 @@
   ]
  },
  {
+  "key": "{0} rejected, {1} accepted.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "{0} Restore",
   "module": "core",
   "where": [
    "public/admin-backup-tabulator.js"
+  ]
+ },
+ {
+  "key": "{0} row {1} no longer exists.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "{0} row {1} not found.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "{0} rows skipped",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -1322,6 +1531,13 @@
   ]
  },
  {
+  "key": "{0} Settings",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
   "key": "{0} states found.",
   "module": "monitor",
   "where": [
@@ -1332,6 +1548,7 @@
   "key": "{0} Test",
   "module": "mqtt",
   "where": [
+   "public/knx-tabulator.js",
    "public/mappings-loxone-to-mqtt-tabulator.js"
   ]
  },
@@ -1390,6 +1607,13 @@
   "module": "charging",
   "where": [
    "src/planner.js"
+  ]
+ },
+ {
+  "key": "{0} without a datapoint type (set it per address, or they only show in the bus monitor)",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -1817,6 +2041,20 @@
   ]
  },
  {
+  "key": "3-Way Valve",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "3-way valve on tap water (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "30 days",
   "module": "core",
   "where": [
@@ -1922,6 +2160,20 @@
   ]
  },
  {
+  "key": "A gateway connected",
+  "module": "core",
+  "where": [
+   "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "A KNX gateway added",
+  "module": "core",
+  "where": [
+   "src/moduleInfo.js"
+  ]
+ },
+ {
   "key": "A Miniserver added",
   "module": "core",
   "where": [
@@ -1934,6 +2186,13 @@
   "where": [
    "src/routes/notifications.js",
    "src/routes/profile.js"
+  ]
+ },
+ {
+  "key": "A new personal dashboard for the token's user. params: name.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -1993,6 +2252,20 @@
   ]
  },
  {
+  "key": "A test is already running.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "A topic cannot contain wildcards (+ #) or spaces.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "A trip needs a name and a departure time.",
   "module": "charging",
   "where": [
@@ -2004,6 +2277,13 @@
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Aan",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -2042,10 +2322,24 @@
   ]
  },
  {
+  "key": "absolute maximum above 65 °C: scalding risk at the tap without a thermostatic mixing valve",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
   "key": "Absolute range…",
   "module": "core",
   "where": [
    "src/chartFieldHelpers.js"
+  ]
+ },
+ {
+  "key": "Access",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -2063,7 +2357,14 @@
   ]
  },
  {
-  "key": "Access from your region is not permitted.",
+  "key": "Access for a role (Access Roles → KNX)",
+  "module": "core",
+  "where": [
+   "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Access from your region is not permitted. Seen as: {0} ({1}).",
   "module": "core",
   "where": [
    "src/geoBlock.js"
@@ -2077,10 +2378,26 @@
   ]
  },
  {
+  "key": "Access Roles",
+  "module": "core",
+  "where": [
+   "admin-roles",
+   "src/adminHub.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
   "key": "Account ID and application key are required.",
   "module": "core",
   "where": [
    "src/backup.js"
+  ]
+ },
+ {
+  "key": "Accounts, passwords and who may log in.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -2097,9 +2414,9 @@
   "where": [
    "live-data (script)",
    "public/admin-backup-tabulator.js",
+   "public/knx-tabulator.js",
    "public/mapping-translations-tabulator.js",
-   "public/mappings-loxone-to-mqtt-tabulator.js",
-   "public/mappings-mqtt-to-loxone-tabulator.js"
+   "public/mappings-loxone-to-mqtt-tabulator.js"
   ]
  },
  {
@@ -2110,6 +2427,27 @@
    "public/mappings-loxone-to-mqtt-tabulator.js",
    "public/mappings-mqtt-to-loxone-tabulator.js",
    "public/transformations-tabulator.js"
+  ]
+ },
+ {
+  "key": "Active power limit",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Active Power Limit",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "actual against forecast",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -2135,17 +2473,15 @@
  },
  {
   "key": "Add to favorite",
-  "module": "monitor",
+  "module": "core",
   "where": [
-   "dashboards",
    "partials/panel-grid"
   ]
  },
  {
   "key": "Add to favorite (Monitor → Favorite Dashboards)",
-  "module": "monitor",
+  "module": "core",
   "where": [
-   "dashboards",
    "partials/panel-grid"
   ]
  },
@@ -2207,6 +2543,13 @@
   ]
  },
  {
+  "key": "Address",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
+  ]
+ },
+ {
   "key": "Address (optional)",
   "module": "charging",
   "where": [
@@ -2231,11 +2574,11 @@
   "key": "Administration",
   "module": "ai",
   "where": [
-   "admin-ai",
-   "admin-backup",
-   "admin-general",
-   "admin-languages",
-   "admin-modules"
+   "admin-home",
+   "src/middleware/requirePermission.js",
+   "src/navigation.js",
+   "src/routes/adminMcp.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -2274,6 +2617,13 @@
   ]
  },
  {
+  "key": "After two weeks no usual tap-water draws were found in the tank temperature. A hot-water pipe sensor (linked as \"hot-water pipe\") makes them exact.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
   "key": "afternoon",
   "module": "charging",
   "where": [
@@ -2288,17 +2638,33 @@
   ]
  },
  {
-  "key": "Agenda",
-  "module": "charging",
-  "where": [
-   "agenda"
-  ]
- },
- {
   "key": "Agenda (calendars, trips)",
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "Agenda & trips",
+  "module": "charging",
+  "where": [
+   "agenda",
+   "src/navigation.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "agenda ritten vertrek kalender",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "AI & integrations",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -2310,9 +2676,12 @@
  },
  {
   "key": "AI Assistant",
-  "module": "core",
+  "module": "ai",
   "where": [
-   "src/permissionAreas.js"
+   "admin-ai",
+   "src/adminHub.js",
+   "src/permissionAreas.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -2359,10 +2728,24 @@
   ]
  },
  {
+  "key": "ai assistent ollama claude chatgpt gemini",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "AI chat (widget and page)",
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "Air / water",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules"
   ]
  },
  {
@@ -2402,6 +2785,13 @@
   ]
  },
  {
+  "key": "algemeen versie update database tech report",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "all",
   "module": "core",
   "where": [
@@ -2431,11 +2821,17 @@
   ]
  },
  {
+  "key": "All tunnels of this gateway are in use. A KNX IP interface has only a few. Close the connection of another program (ETS, Home Assistant, Loxone, a visualisation) or use a gateway with more tunnels, or a router with routing.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "Allow",
   "module": "core",
   "where": [
-   "mqttRoles",
-   "mqttUsers"
+   "mqttRoles"
   ]
  },
  {
@@ -2468,6 +2864,13 @@
   ]
  },
  {
+  "key": "Already monitored as #{0} \"{1}\".",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "already on the Dashboard",
   "module": "core",
   "where": [
@@ -2490,6 +2893,20 @@
   ]
  },
  {
+  "key": "already warm enough",
+  "module": "core",
+  "where": [
+   "src/roomWarmup.js"
+  ]
+ },
+ {
+  "key": "also from outside",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Also goes into that calendar, so it is on your phone too.",
   "module": "charging",
   "where": [
@@ -2501,6 +2918,13 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "amount incl vat",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -2518,10 +2942,24 @@
   ]
  },
  {
+  "key": "An HTTP mapping needs target: the name of the Virtual Input in Loxone.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "An OCPP bridge for your Wallbox",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "An own topic must start with {0}/, for example {1}/living/temperature.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
   ]
  },
  {
@@ -2539,13 +2977,6 @@
   ]
  },
  {
-  "key": "and {0} to \"{1}\"",
-  "module": "charging",
-  "where": [
-   "src/routes/planner.js"
-  ]
- },
- {
   "key": "and import the history from Loxone.",
   "module": "charging",
   "where": [
@@ -2557,6 +2988,13 @@
   "module": "core",
   "where": [
    "src/chartFieldHelpers.js"
+  ]
+ },
+ {
+  "key": "Another address already uses that topic.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -2598,7 +3036,8 @@
   "key": "App & push",
   "module": "core",
   "where": [
-   "app"
+   "app",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -2620,6 +3059,13 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "are {0} mappings",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -2679,6 +3125,13 @@
   ]
  },
  {
+  "key": "Assistants may change things now (writing is on).",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "at {0}",
   "module": "charging",
   "where": [
@@ -2716,6 +3169,13 @@
   ]
  },
  {
+  "key": "At most 40 items per dashboard.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "At most a month.",
   "module": "charging",
   "where": [
@@ -2734,6 +3194,13 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "Attention",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
   ]
  },
  {
@@ -2801,6 +3268,13 @@
   ]
  },
  {
+  "key": "auto voertuigen",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Auto-refresh interval",
   "module": "core",
   "where": [
@@ -2812,6 +3286,20 @@
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
+  ]
+ },
+ {
+  "key": "Automatic backups are off.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Automatic backups, offsite copy and restore.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -2843,6 +3331,13 @@
   ]
  },
  {
+  "key": "away — not known when it is back",
+  "module": "charging",
+  "where": [
+   "src/planner.js"
+  ]
+ },
+ {
   "key": "Back",
   "module": "charging",
   "where": [
@@ -2871,6 +3366,13 @@
   ]
  },
  {
+  "key": "back online",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
   "key": "back to automatic",
   "module": "charging",
   "where": [
@@ -2889,6 +3391,13 @@
   "module": "mqtt",
   "where": [
    "public/mappings-loxone-to-mqtt-tabulator.js"
+  ]
+ },
+ {
+  "key": "back-up backup herstellen restore rclone",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -2982,6 +3491,15 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Backups",
+  "module": "core",
+  "where": [
+   "admin-backup",
+   "src/adminHub.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -3130,10 +3648,24 @@
   ]
  },
  {
+  "key": "Battery power (+ charging)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "battery size",
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "Battery state of charge",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -3159,10 +3691,38 @@
   ]
  },
  {
+  "key": "bedrag incl btw",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "Bedrijfsmodus",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Before leaving:",
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "beheer instellingen gebruikers rollen back-up modules",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "best known in this weather: {0} min runs, {1} defrosts/h{2}{3}",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
   ]
  },
  {
@@ -3201,10 +3761,31 @@
   ]
  },
  {
+  "key": "beveiliging sso pocket id geo landen blokkeren inlogpogingen",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Block space heating (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "blocked (expensive)",
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "Blokkering",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -3222,6 +3803,34 @@
   ]
  },
  {
+  "key": "booster heater",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Booster heater (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Booster Heater 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Booster heater: electric power (meter)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Booting",
   "module": "core",
   "where": [
@@ -3236,10 +3845,28 @@
   ]
  },
  {
+  "key": "Brand",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
+  ]
+ },
+ {
   "key": "Bridge reporting live",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Broker",
+  "module": "core",
+  "where": [
+   "mqttRoles",
+   "mqttUsers",
+   "settings",
+   "src/navigation.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -3264,10 +3891,52 @@
   ]
  },
  {
+  "key": "buffer above {0} °C only with the booster: limited to {1} °C (allow the booster on solar to go higher)",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
+  "key": "buffer maximum lowered to the absolute maximum ({0} °C)",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
+  "key": "buffer maximum raised to the target ({0} °C)",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
+  "key": "Buitenluchtvochtigheid",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Buitentemperatuur",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "bundled defaults",
   "module": "core",
   "where": [
    "src/deviceTemplates.js"
+  ]
+ },
+ {
+  "key": "Bus monitor",
+  "module": "core",
+  "where": [
+   "src/modules.js"
   ]
  },
  {
@@ -3307,6 +3976,7 @@
   "where": [
    "agenda (script)",
    "partials/foot (script)",
+   "public/ds.js",
    "public/tabulator-table.js"
   ]
  },
@@ -3353,6 +4023,22 @@
   ]
  },
  {
+  "key": "Car & charging",
+  "module": "core",
+  "where": [
+   "src/navigation.js",
+   "src/notificationCategories.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "Car and charging",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "Car is full.",
   "module": "charging",
   "where": [
@@ -3378,6 +4064,13 @@
   "module": "charging",
   "where": [
    "src/chargeLog.js"
+  ]
+ },
+ {
+  "key": "Car ready at",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
   ]
  },
  {
@@ -3444,10 +4137,45 @@
   ]
  },
  {
+  "key": "Carry out a planned change after the user agreed to the preview. Only works while writing is switched on in LoxSuite.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Catalog JSON must be an array — nothing was saved.",
   "module": "mqtt",
   "where": [
    "src/routes/mappings.js"
+  ]
+ },
+ {
+  "key": "cdr id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "Change {0} is {1}, not planned.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Change {0} is {1}: only an applied change can be undone.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Change {0} not found.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -3469,6 +4197,20 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Changed since the plan was made ({0}): make a new plan.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "changes is empty.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -3507,6 +4249,13 @@
   ]
  },
  {
+  "key": "Channels, rules and message templates.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Charge at the cheapest and sunniest moments, ready before you leave, with a log of every session.",
   "module": "core",
   "where": [
@@ -3529,9 +4278,8 @@
  },
  {
   "key": "Charge log",
-  "module": "charging",
+  "module": "core",
   "where": [
-   "planner-log",
    "src/moduleInfo.js"
   ]
  },
@@ -3547,6 +4295,14 @@
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "Charge sessions",
+  "module": "charging",
+  "where": [
+   "planner-log",
+   "src/navigation.js"
   ]
  },
  {
@@ -3608,6 +4364,29 @@
   ]
  },
  {
+  "key": "Charging allowance (OCPP)",
+  "module": "ocpp",
+  "where": [
+   "ocpp-bridges",
+   "src/navigation.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "charging allowed",
+  "module": "charging",
+  "where": [
+   "src/planner.js"
+  ]
+ },
+ {
+  "key": "Charging allowed (1/0)",
+  "module": "core",
+  "where": [
+   "settings-energy"
+  ]
+ },
+ {
   "key": "charging at {0}",
   "module": "charging",
   "where": [
@@ -3615,7 +4394,7 @@
   ]
  },
  {
-  "key": "Charging cost per hour from the Wallbox and grid meters: grid energy at that hour's all-in price, solar at its feed-in value (as in Smart charging). * = no meter data for that month, estimated from the average price. Fuel at today's price{0}.",
+  "key": "Charging cost per hour from the Wallbox and grid meters: grid energy at that hour's all-in price, solar at its feed-in value (as in Smart charging); charging away from home at what the sessions cost. * = no meter data for that month, estimated from the average price. Fuel at today's price{0}.",
   "module": "vehicles",
   "where": [
    "driving (script)"
@@ -3626,6 +4405,13 @@
   "module": "charging",
   "where": [
    "src/planner.js"
+  ]
+ },
+ {
+  "key": "Charging power (kW, 0 = stop)",
+  "module": "core",
+  "where": [
+   "settings-energy"
   ]
  },
  {
@@ -3664,6 +4450,21 @@
   ]
  },
  {
+  "key": "Chart monitor #{0}",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Charts",
+  "module": "monitor",
+  "where": [
+   "monitor",
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Chat with an AI that knows your installation, with providers and MCP tools.",
   "module": "core",
   "where": [
@@ -3689,6 +4490,13 @@
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "cheapest block before it is due, {0}",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
   ]
  },
  {
@@ -3721,6 +4529,13 @@
   ]
  },
  {
+  "key": "Check the IP address and port (usually 3671), that LoxSuite can reach the gateway (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing) and that the gateway accepts this kind of connection.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
   "key": "checked disabled",
   "module": "monitor",
   "where": [
@@ -3740,6 +4555,13 @@
   "where": [
    "miniservers (script)",
    "public/miniservers-tabulator.js"
+  ]
+ },
+ {
+  "key": "Choose a .LxAddon or .xml file.",
+  "module": "energy_manager",
+  "where": [
+   "src/routes/energyManager.js"
   ]
  },
  {
@@ -3793,6 +4615,34 @@
   ]
  },
  {
+  "key": "Choose an ETS export (.xml or .csv) first.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "Choose file",
+  "module": "core",
+  "where": [
+   "src/ds.js"
+  ]
+ },
+ {
+  "key": "Choose the export file (CSV or Excel).",
+  "module": "vehicles",
+  "where": [
+   "src/routes/driving.js"
+  ]
+ },
+ {
+  "key": "Choose where the power goes first (a virtual input or a Loxone object).",
+  "module": "charging",
+  "where": [
+   "src/routes/planner.js"
+  ]
+ },
+ {
   "key": "Christmas",
   "module": "core",
   "where": [
@@ -3804,6 +4654,13 @@
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "Circulation pump (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -3836,10 +4693,10 @@
   ]
  },
  {
-  "key": "Client Activity",
-  "module": "mqtt",
+  "key": "Client id, user or IP text.",
+  "module": "ai",
   "where": [
-   "incoming-clients"
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -3847,6 +4704,20 @@
   "module": "core",
   "where": [
    "src/loxoneHardware.js"
+  ]
+ },
+ {
+  "key": "clients apparaten activiteit",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Clients seen in the broker log since the gateway started (disconnected ones are pruned after the retention time).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -3904,7 +4775,8 @@
   "where": [
    "agenda (script)",
    "energy-manager (script)",
-   "planner (script)"
+   "planner (script)",
+   "public/ds.js"
   ]
  },
  {
@@ -3943,10 +4815,39 @@
   ]
  },
  {
+  "key": "Colour preview",
+  "module": "core",
+  "where": [
+   "admin-styleguide-preview"
+  ]
+ },
+ {
+  "key": "Colours, type and every component of the interface, with examples.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Columns",
   "module": "core",
   "where": [
    "public/tables.js"
+  ]
+ },
+ {
+  "key": "comfort minimum below 40 °C: legionella grows best between 25 and 45 °C — keep the weekly legionella cycle on",
+  "module": "core",
+  "where": [
+   "src/legionella.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "Comfort times from Loxone",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -3971,6 +4872,28 @@
   ]
  },
  {
+  "key": "Command log",
+  "module": "mqtt",
+  "where": [
+   "logs-loxone-commands",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Commands from Loxone (24 h)",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Commands Loxone sent to LoxSuite (Virtual Outputs over UDP/HTTP): accepted with the published value, or rejected with the reason (e.g. no matching mapping).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Common commands",
   "module": "core",
   "where": [
@@ -3978,10 +4901,45 @@
   ]
  },
  {
+  "key": "Compare with Loxone Config (Virtual Output address/port and command, Virtual UDP Input command recognition) and the Miniserver's live state.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "comparing forecast and actual",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Compressor frequency",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Confidence",
   "module": "charging",
   "where": [
    "learned (script)"
+  ]
+ },
+ {
+  "key": "Confirm",
+  "module": "core",
+  "where": [
+   "public/ds.js"
+  ]
+ },
+ {
+  "key": "Connect KNX IP gateways and routers and turn group addresses into MQTT topics and back (read, write, bus monitor), so KNX is available to Monitor, dashboards, notifications and, through the MQTT mappings, to the Miniserver.",
+  "module": "core",
+  "where": [
+   "src/modules.js"
   ]
  },
  {
@@ -3993,10 +4951,10 @@
  },
  {
   "key": "Connected",
-  "module": "monitor",
+  "module": "mqtt",
   "where": [
+   "admin-styleguide",
    "admin-tech-report",
-   "dashboard",
    "incoming-clients",
    "live-data",
    "live-data (script)"
@@ -4010,10 +4968,24 @@
   ]
  },
  {
+  "key": "connected again",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
   "key": "Connected, accepted",
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
+  ]
+ },
+ {
+  "key": "Connected: this gateway is already connected.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -4022,6 +4994,13 @@
   "where": [
    "live-data",
    "live-data (script)"
+  ]
+ },
+ {
+  "key": "Connection",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
   ]
  },
  {
@@ -4053,6 +5032,13 @@
   ]
  },
  {
+  "key": "Consumed Power (actual)",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Consumer",
   "module": "energy_manager",
   "where": [
@@ -4061,8 +5047,9 @@
  },
  {
   "key": "Consumers",
-  "module": "core",
+  "module": "charging",
   "where": [
+   "src/learningDashboard.js",
    "src/moduleInfo.js"
   ]
  },
@@ -4211,6 +5198,20 @@
   ]
  },
  {
+  "key": "correction {0}{1} °C room",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Correction it applies",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "cost",
   "module": "energy_manager",
   "where": [
@@ -4286,6 +5287,13 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "could not be decoded",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
   ]
  },
  {
@@ -4540,11 +5548,32 @@
   ]
  },
  {
-  "key": "Dashboard",
-  "module": "monitor",
+  "key": "Danger",
+  "module": "core",
   "where": [
-   "dashboard",
+   "admin-styleguide"
+  ]
+ },
+ {
+  "key": "Dark",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "admin-styleguide-preview"
+  ]
+ },
+ {
+  "key": "Dashboard",
+  "module": "core",
+  "where": [
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "Dashboard {0} not found.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -4576,6 +5605,20 @@
   ]
  },
  {
+  "key": "Dashboard not found (or not accessible for this user).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "dashboard start",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Dashboard suggestions are turned off in Settings.",
   "module": "core",
   "where": [
@@ -4594,6 +5637,13 @@
   "module": "core",
   "where": [
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "Dashboards this user can reach; with dashboard_id its panels and the monitors behind them.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -4639,6 +5689,13 @@
   ]
  },
  {
+  "key": "Datapoint type {0} is not supported.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "Date",
   "module": "vehicles",
   "where": [
@@ -4669,6 +5726,13 @@
   ]
  },
  {
+  "key": "DC power (solar + battery)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Default",
   "module": "core",
   "where": [
@@ -4684,6 +5748,42 @@
   ]
  },
  {
+  "key": "Defrost",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Defrost (2 = defrosting)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Defrosting",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "defrosting a lot: trying a calmer setting",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "Defrosting and COP per weather",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "Delete",
   "module": "mqtt",
   "where": [
@@ -4695,6 +5795,13 @@
   "module": "ai",
   "where": [
    "admin-ai (script)"
+  ]
+ },
+ {
+  "key": "Delete KNX gateway \"{0}\" and its group addresses?",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
   ]
  },
  {
@@ -4727,11 +5834,24 @@
   ]
  },
  {
+  "key": "Demo Miniserver",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "demo: {0} not simulated",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Deny",
   "module": "core",
   "where": [
-   "mqttRoles",
-   "mqttUsers"
+   "mqttRoles"
   ]
  },
  {
@@ -4739,6 +5859,13 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Description",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -4753,6 +5880,13 @@
   "module": "core",
   "where": [
    "live-data (script)"
+  ]
+ },
+ {
+  "key": "Design system",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -4774,7 +5908,15 @@
   "module": "energy_manager",
   "where": [
    "src/energyManager.js",
+   "src/energyModules.js",
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Device connected to this broker",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -4814,6 +5956,13 @@
   ]
  },
  {
+  "key": "Device reports its state",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Device topic prefix is required.",
   "module": "core",
   "where": [
@@ -4832,6 +5981,27 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "DHW Prohibited",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "DHW Temperature Drop",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Diagnose one device end to end: Loxone → MQTT mapping, commands arriving from Loxone, broker, the device connected to this broker, its state topics, the MQTT → Loxone mapping back (incl. Miniserver UDP port) and its charts. Every step ✓/✗ with evidence.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -4877,6 +6047,13 @@
   ]
  },
  {
+  "key": "direction must be loxone_to_mqtt or mqtt_to_loxone.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Disable",
   "module": "monitor",
   "where": [
@@ -4898,7 +6075,9 @@
   "key": "Disabled",
   "module": "core",
   "where": [
-   "admin-tech-report"
+   "admin-tech-report",
+   "public/knx-tabulator.js",
+   "src/routes/knx.js"
   ]
  },
  {
@@ -4914,6 +6093,20 @@
   "where": [
    "admin-tech-report",
    "incoming-clients"
+  ]
+ },
+ {
+  "key": "Display Error Code Digit 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Display, data retention and health monitoring.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -5014,7 +6207,9 @@
   "key": "Driving & costs",
   "module": "vehicles",
   "where": [
-   "driving"
+   "driving",
+   "src/navigation.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -5022,6 +6217,14 @@
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "Driving pattern",
+  "module": "charging",
+  "where": [
+   "learned",
+   "src/navigation.js"
   ]
  },
  {
@@ -5118,6 +6321,13 @@
   ]
  },
  {
+  "key": "Ecodan On-Off",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Edit mapping",
   "module": "core",
   "where": [
@@ -5141,17 +6351,17 @@
   ]
  },
  {
-  "key": "Editor",
-  "module": "monitor",
-  "where": [
-   "dashboards"
-  ]
- },
- {
   "key": "Effort",
   "module": "core",
   "where": [
    "src/routes/admin.js"
+  ]
+ },
+ {
+  "key": "eigen energie zelfverbruik zelfvoorzienend",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
   ]
  },
  {
@@ -5176,6 +6386,13 @@
   ]
  },
  {
+  "key": "Electric power",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Electric range",
   "module": "vehicles",
   "where": [
@@ -5187,6 +6404,13 @@
   "module": "vehicles",
   "where": [
    "src/vehicles.js"
+  ]
+ },
+ {
+  "key": "elements found. Export the group addresses from ETS as XML.",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -5213,6 +6437,13 @@
   ]
  },
  {
+  "key": "Enable power control (its own on-value, e.g. 4 for SolarEdge)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "enablebinstatusupdate failed (code {0})",
   "module": "core",
   "where": [
@@ -5223,6 +6454,7 @@
   "key": "enabled",
   "module": "mqtt",
   "where": [
+   "public/knx-tabulator.js",
    "public/mappings-loxone-to-mqtt-tabulator.js",
    "public/mappings-mqtt-to-loxone-tabulator.js",
    "public/transformations-tabulator.js"
@@ -5233,6 +6465,7 @@
   "module": "core",
   "where": [
    "admin-tech-report",
+   "public/knx-tabulator.js",
    "src/routes/admin.js"
   ]
  },
@@ -5244,6 +6477,27 @@
   ]
  },
  {
+  "key": "end date",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "end time",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "ended at",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "Endpoint is required for this provider.",
   "module": "core",
   "where": [
@@ -5251,11 +6505,42 @@
   ]
  },
  {
+  "key": "Energie",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "energie kwh",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "energie laden prijzen agenda kalenders vakantie zon",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "energiemanager verbruikers consumers",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Energy",
   "module": "monitor",
   "where": [
    "src/dashboardSuggestions.js",
-   "src/modules.js"
+   "src/modules.js",
+   "src/navigation.js",
+   "src/notificationCategories.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -5269,7 +6554,10 @@
   "key": "Energy & charging",
   "module": "core",
   "where": [
-   "src/modules.js"
+   "settings-energy",
+   "src/adminHub.js",
+   "src/modules.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -5294,12 +6582,32 @@
   ]
  },
  {
-  "key": "Energy manager",
-  "module": "energy_manager",
+  "key": "energy kwh",
+  "module": "core",
   "where": [
-   "energy-manager",
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "Energy manager",
+  "module": "core",
+  "where": [
    "src/modules.js",
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "Energy manager: heat pump and solar panels (legionella, tank, fault, defrosting, limit, heartbeat)",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Energy manager: set-up and data quality (links, implausible values, data gaps, advice, settings)",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
   ]
  },
  {
@@ -5307,6 +6615,14 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Energy now",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager",
+   "src/navigation.js"
   ]
  },
  {
@@ -5362,11 +6678,11 @@
   "key": "Enter",
   "module": "ai",
   "where": [
+   "admin-home (script)",
    "admin-notifications (script)",
+   "miniserver-edit (script)",
    "public/ai-chat-widget.js",
-   "public/hint-info.js",
-   "public/ls-time.js",
-   "settings-general (script)"
+   "public/hint-info.js"
   ]
  },
  {
@@ -5419,6 +6735,20 @@
   ]
  },
  {
+  "key": "Enter the IP address of the KNX IP gateway.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "Enter the keyring, its password or the tunnel password again and save.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
   "key": "Entity not found: {0}.",
   "module": "vehicles",
   "where": [
@@ -5452,20 +6782,34 @@
   "where": [
    "agenda (script)",
    "app (script)",
-   "public/monitor-picks.js",
-   "settings-energy (script)",
-   "src/format.js"
+   "energy-manager-modules (script)",
+   "knx-gateway-edit (script)",
+   "public/monitor-picks.js"
+  ]
+ },
+ {
+  "key": "Error code",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Esc",
+  "module": "core",
+  "where": [
+   "public/search.js"
   ]
  },
  {
   "key": "Escape",
   "module": "mqtt",
   "where": [
+   "admin-home (script)",
    "admin-notifications (script)",
    "hardware (script)",
    "incoming-clients (script)",
-   "incoming-messages (script)",
-   "live-data (script)"
+   "incoming-messages (script)"
   ]
  },
  {
@@ -5588,6 +6932,20 @@
   ]
  },
  {
+  "key": "Every item needs mqtt_topic, or miniserver_id + loxone_uuid.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "evse id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "execCommand copy failed",
   "module": "core",
   "where": [
@@ -5646,6 +7004,13 @@
   ]
  },
  {
+  "key": "expensive hour, the house holds its warmth",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
   "key": "expensive hour: ease off",
   "module": "energy_manager",
   "where": [
@@ -5664,6 +7029,13 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "export costs € {0}/kWh: only what the house uses ({1} kW)",
+  "module": "core",
+  "where": [
+   "src/solarLimit.js"
   ]
  },
  {
@@ -5695,6 +7067,20 @@
   ]
  },
  {
+  "key": "export yields € {0}/kWh: no limit",
+  "module": "core",
+  "where": [
+   "src/solarLimit.js"
+  ]
+ },
+ {
+  "key": "Exported energy",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "exporting now",
   "module": "energy",
   "where": [
@@ -5707,6 +7093,13 @@
   "where": [
    "src/loxoneHardware.js",
    "src/routes/hardware.js"
+  ]
+ },
+ {
+  "key": "extensions tree",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
   ]
  },
  {
@@ -5731,7 +7124,6 @@
   "module": "core",
   "where": [
    "miniserver-edit (script)",
-   "miniservers (script)",
    "public/miniservers-tabulator.js"
   ]
  },
@@ -5757,7 +7149,15 @@
    "live-data (script)",
    "miniserver-edit (script)",
    "miniservers (script)",
-   "public/miniservers-tabulator.js"
+   "public/knx-test.js"
+  ]
+ },
+ {
+  "key": "Failed",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -5805,6 +7205,13 @@
   ]
  },
  {
+  "key": "Fault",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
   "key": "feeding in now {0} kW",
   "module": "energy_manager",
   "where": [
@@ -5827,6 +7234,13 @@
   "module": "monitor",
   "where": [
    "monitor (script)"
+  ]
+ },
+ {
+  "key": "Fill in a date and the kWh.",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -5863,7 +7277,6 @@
   "key": "Fill in Host, Username and Password first.",
   "module": "core",
   "where": [
-   "miniservers (script)",
    "setup-wizard (script)"
   ]
  },
@@ -5924,17 +7337,17 @@
   ]
  },
  {
-  "key": "Fill in the virtual input name first.",
-  "module": "charging",
-  "where": [
-   "src/routes/planner.js"
-  ]
- },
- {
   "key": "fills the zone from that value up to the next threshold above it (or to the top of the chart, for the highest one) — everything else (Table, Gauge, Stat, Threshold indicator) only ever uses the color.{0}",
   "module": "core",
   "where": [
    "src/chartFieldHelpers.js"
+  ]
+ },
+ {
+  "key": "Find Loxone states (from the Miniserver structure) by words and room, with their live value. Gives miniserver_id + uuid for a Loxone monitor.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -5999,6 +7412,90 @@
   ]
  },
  {
+  "key": "Flow",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "flow {0} °C instead of {1} °C",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
+  "key": "Flow after the buffer tank",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow in the tap-water circuit (own sensor)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow Rate",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Flow setpoint",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow setpoint of your own Loxone logic (fixed-flow mode)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow setpoint zone 2",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow Temp",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Flow Temp Setpoint Zone 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Flow temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Flow temperature of the tap-water circuit (own sensor)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Fold",
   "module": "core",
   "where": [
@@ -6041,6 +7538,27 @@
   ]
  },
  {
+  "key": "Force DHW",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Forecast for the day",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Forecast for the next hour",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "Free (€ 0)",
   "module": "ocpp",
   "where": [
@@ -6049,9 +7567,11 @@
  },
  {
   "key": "Fri",
-  "module": "mqtt",
+  "module": "energy_manager",
   "where": [
-   "incoming-schedules"
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -6172,6 +7692,7 @@
   "key": "Gateway",
   "module": "core",
   "where": [
+   "public/knx-test.js",
    "src/notifications.js",
    "src/routes/miniservers.js"
   ]
@@ -6228,10 +7749,33 @@
   ]
  },
  {
+  "key": "gebruikers accounts wachtwoord password uitschakelen",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "geleerd rijpatroon",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "gem. prijs",
   "module": "ocpp",
   "where": [
    "src/ocppExport.js"
+  ]
+ },
+ {
+  "key": "General",
+  "module": "core",
+  "where": [
+   "admin-general",
+   "src/adminHub.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -6240,6 +7784,13 @@
   "where": [
    "public/dashboard-miniservers-tabulator.js",
    "public/miniservers-tabulator.js"
+  ]
+ },
+ {
+  "key": "Geo-blocking is on but there is no country database yet: nobody is blocked.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -6257,6 +7808,13 @@
   ]
  },
  {
+  "key": "Give at least 3 characters of the device's topic or name, e.g. \"shellyplug-WERKWcd\".",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Give the appointment a name.",
   "module": "charging",
   "where": [
@@ -6265,10 +7823,45 @@
   ]
  },
  {
+  "key": "Give the gateway a name.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
   "key": "Give the language a name, e.g. \"Deutsch\".",
   "module": "core",
   "where": [
    "src/i18n.js"
+  ]
+ },
+ {
+  "key": "Good afternoon",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "Good evening",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "Good morning",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "Good night",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
   ]
  },
  {
@@ -6301,10 +7894,53 @@
   ]
  },
  {
+  "key": "Grid power at the meter",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Ground / water",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules"
+  ]
+ },
+ {
   "key": "Group",
   "module": "core",
   "where": [
    "partials/panel-grid"
+  ]
+ },
+ {
+  "key": "Group addresses",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js",
+   "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Group addresses added or imported from ETS",
+  "module": "core",
+  "where": [
+   "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Group addresses with datapoint type, import from an ETS export",
+  "module": "core",
+  "where": [
+   "src/modules.js"
+  ]
+ },
+ {
+  "key": "group name",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -6347,6 +7983,7 @@
   "module": "core",
   "where": [
    "hardware",
+   "src/navigation.js",
    "src/permissionAreas.js"
   ]
  },
@@ -6394,10 +8031,77 @@
   ]
  },
  {
+  "key": "heartbeat off",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "heartbeat on",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Hearts & symbols",
   "module": "core",
   "where": [
    "admin-notifications (script)"
+  ]
+ },
+ {
+  "key": "Heat meter: energy",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat meter: flow temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat meter: power (e.g. Kamstrup in the heating pipe)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat meter: return temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat meter: water flow (unit per installation)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat output",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat pump",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules",
+   "src/energyModules.js",
+   "src/homeSummary.js",
+   "src/learningDashboard.js",
+   "src/navigation.js"
   ]
  },
  {
@@ -6408,10 +8112,280 @@
   ]
  },
  {
+  "key": "Heat Pump Frequency",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Heat Pump On-Off",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Heat pump: a sunny day tomorrow",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: a useful sensor is not linked",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: comfort not reached in time",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: data gap",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "heat pump: defrosting",
+  "module": "core",
+  "where": [
+   "partials/home-hero"
+  ]
+ },
+ {
+  "key": "Heat pump: defrosting does not end",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "Heat pump: electric power looks like W",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "heat pump: fault",
+  "module": "core",
+  "where": [
+   "partials/home-hero"
+  ]
+ },
+ {
+  "key": "Heat pump: fault",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "Heat pump: flow maximum outside the Loxone range",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: heartbeat to Loxone fails",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "heat pump: heating",
+  "module": "core",
+  "where": [
+   "partials/home-hero"
+  ]
+ },
+ {
+  "key": "Heat pump: implausible COP",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: its room forecast is reliable",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: learned comfort differs from Loxone",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: legionella overdue",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js",
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Heat pump: linked object gives no value",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: live, but no way to write",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: negative heat outside defrosting",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: no Loxone statistics on linked values",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: no tap-water draws recognised",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: power use not linked",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js",
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Heat pump: room raised on solar twice",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: room warm-up looks coarse",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: still in shadow mode",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: tank expected too cold",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "heat pump: tap water",
+  "module": "core",
+  "where": [
+   "partials/home-hero"
+  ]
+ },
+ {
+  "key": "Heat pump: tap-water limits differ from what the tank does",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: the advice can compare",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: the advice has nothing to compare with",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat pump: the booster does the last part",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "Heat source (0 = heat pump, else electric / boiler)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Heat Source Phase DHW",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Heat tap water now (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Heating",
   "module": "energy_manager",
   "where": [
-   "partials/energy-load-form"
+   "partials/energy-load-form",
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "Heating Mode – Zone 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "heating the room (no tap water in between)",
+  "module": "core",
+  "where": [
+   "src/reasonText.js",
+   "src/tankDraws.js"
   ]
  },
  {
@@ -6427,6 +8401,13 @@
   "module": "core",
   "where": [
    "help"
+  ]
+ },
+ {
+  "key": "Hide password",
+  "module": "core",
+  "where": [
+   "public/password-reveal.js"
   ]
  },
  {
@@ -6458,10 +8439,32 @@
   ]
  },
  {
+  "key": "hold: the unit itself only starts below {0} °C",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Holiday",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "home",
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Home",
+  "module": "monitor",
+  "where": [
+   "dashboard",
+   "src/navigation.js"
   ]
  },
  {
@@ -6574,6 +8577,13 @@
   ]
  },
  {
+  "key": "Hot-water pipe temperature (towards the taps)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Hourly values",
   "module": "core",
   "where": [
@@ -6615,6 +8625,13 @@
   "where": [
    "energy (script)",
    "src/routes/energy.js"
+  ]
+ },
+ {
+  "key": "House and solar",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -6676,10 +8693,12 @@
  },
  {
   "key": "Hz",
-  "module": "core",
+  "module": "energy_manager",
   "where": [
+   "energy-manager-modules",
    "partials/panel-grid (script)",
-   "src/chartFieldHelpers.js"
+   "src/chartFieldHelpers.js",
+   "src/energyTypes.js"
   ]
  },
  {
@@ -6704,6 +8723,13 @@
   ]
  },
  {
+  "key": "Idle",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
   "key": "If it came home now (or another car were plugged in):",
   "module": "charging",
   "where": [
@@ -6711,10 +8737,31 @@
   ]
  },
  {
+  "key": "immersion heater",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Immersion heater (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Import failed: {0} __ERROR__",
   "module": "core",
   "where": [
    "src/routes/setup.js"
+  ]
+ },
+ {
+  "key": "Import failed.",
+  "module": "vehicles",
+  "where": [
+   "driving (script)"
   ]
  },
  {
@@ -6757,6 +8804,13 @@
   "module": "energy",
   "where": [
    "src/routes/energy.js"
+  ]
+ },
+ {
+  "key": "Imported energy",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -6824,6 +8878,13 @@
   ]
  },
  {
+  "key": "Info",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
+  ]
+ },
+ {
   "key": "instead of the fixed tap-water setpoint (optional)",
   "module": "energy_manager",
   "where": [
@@ -6831,10 +8892,24 @@
   ]
  },
  {
+  "key": "instellingen weergave bewaren retentie heartbeat tijdzone",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Integration & insight",
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "Internal error.",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
   ]
  },
  {
@@ -6870,6 +8945,27 @@
   "module": "core",
   "where": [
    "src/routes/auth.js"
+  ]
+ },
+ {
+  "key": "Inverter AC power",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Inverter status",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "is a mapping",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -6950,10 +9046,31 @@
   ]
  },
  {
+  "key": "items is required: MQTT topics and/or Loxone states (miniserver_id + loxone_uuid).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "its direction is \"read\", not \"write\" or \"both\"",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
   "key": "Its meter linked",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "its Miniserver no longer exists",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -6971,10 +9088,10 @@
   ]
  },
  {
-  "key": "jdev/sys/getjwt/{0}/{1}/{2}/{3}/loxsuite{4}",
-  "module": "core",
+  "key": "json_path needs transform_arg (the path, e.g. \"temperature\" or \"meters[0].power\").",
+  "module": "ai",
   "where": [
-   "src/loxoneWebSocket.js"
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -6982,6 +9099,34 @@
   "module": "core",
   "where": [
    "src/loxone.js"
+  ]
+ },
+ {
+  "key": "just now",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Kamstrup energie",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Kamstrup vermogen",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Keuken",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
   ]
  },
  {
@@ -7020,6 +9165,114 @@
   ]
  },
  {
+  "key": "KNX (gateways, group addresses, bus monitor)",
+  "module": "core",
+  "where": [
+   "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "knx bus groepsadressen gateway busmonitor tunnel ets",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "KNX gateway \"{0}\": a message on the /set topic of {1} was refused ({2})",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "KNX gateway \"{0}\": more than {1} /set messages per second, the rest is dropped",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "KNX gateway {0}: {1}",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "KNX gateway not found.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "KNX gateway offline for more than 5 minutes / back online",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "KNX gateway settings:",
+  "module": "core",
+  "where": [
+   "knx-gateway-settings"
+  ]
+ },
+ {
+  "key": "KNX gateway Villa: offline",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "KNX gateway:",
+  "module": "core",
+  "where": [
+   "knx-gateway-edit"
+  ]
+ },
+ {
+  "key": "KNX gateways",
+  "module": "core",
+  "where": [
+   "knx",
+   "src/moduleInfo.js",
+   "src/navigation.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "KNX gateways (tunnelling UDP/TCP, routing, KNX Secure)",
+  "module": "core",
+  "where": [
+   "src/modules.js"
+  ]
+ },
+ {
+  "key": "KNX Secure does not work over UDP. Choose \"Tunnelling TCP\" (or routing) for a secure gateway.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "koppelingen transformaties commando",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "kosten incl btw",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "kWh per day",
   "module": "energy_manager",
   "where": [
@@ -7048,6 +9301,13 @@
   ]
  },
  {
+  "key": "laadlog laadsessies",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Laadsessies",
   "module": "ocpp",
   "where": [
@@ -7063,10 +9323,33 @@
   ]
  },
  {
+  "key": "label can't be empty.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "laden wallbox plan",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Language \"{0}\" already exists.",
   "module": "core",
   "where": [
    "src/i18n.js"
+  ]
+ },
+ {
+  "key": "Languages",
+  "module": "core",
+  "where": [
+   "admin-languages",
+   "src/adminHub.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -7142,6 +9425,20 @@
   ]
  },
  {
+  "key": "last sample {0} h ago",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "last sample {0}s ago",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Last session",
   "module": "charging",
   "where": [
@@ -7171,6 +9468,13 @@
   ]
  },
  {
+  "key": "Last telegram",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
   "key": "Latest version",
   "module": "core",
   "where": [
@@ -7189,8 +9493,21 @@
   "module": "energy",
   "where": [
    "energy-load (script)",
-   "energy-manager (script)",
-   "learned"
+   "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "learned · with 10 °C colder outside",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "learned at this outdoor temperature",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -7219,6 +9536,13 @@
   "module": "core",
   "where": [
    "partials/vehicle-fields"
+  ]
+ },
+ {
+  "key": "Learned just now",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
   ]
  },
  {
@@ -7322,6 +9646,48 @@
   ]
  },
  {
+  "key": "Legionella prevention",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Legionella Prevention",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "legionella: {0} °C (the booster helps above {1} °C)",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Leidingtemperatuur badkamer",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "leren leer-dashboard nauwkeurigheid accuracy",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Let AI assistants read and set up LoxSuite.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "LET OP: het sessielog gaat niet ver genoeg terug om dit kwartaal volledig te dekken; vroege sessies kunnen ontbreken.",
   "module": "ocpp",
   "where": [
@@ -7336,10 +9702,25 @@
   ]
  },
  {
+  "key": "Light",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "admin-styleguide-preview"
+  ]
+ },
+ {
   "key": "Lighting",
   "module": "monitor",
   "where": [
    "src/dashboardSuggestions.js"
+  ]
+ },
+ {
+  "key": "Limiet",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -7386,6 +9767,13 @@
   ]
  },
  {
+  "key": "Link \"Meter WarmtePomp\" as the heat pump's electric power (or give the consumer \"heat pump\" in the energy manager that meter) for COP, SCOP and advice.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
   "key": "Link a Loxone device first (or control it through virtual inputs).",
   "module": "energy_manager",
   "where": [
@@ -7400,9 +9788,17 @@
   ]
  },
  {
-  "key": "live",
-  "module": "ocpp",
+  "key": "Listening on UDP {0}; Loxone's Virtual Output must point to this LoxSuite's IP and port {1}.",
+  "module": "ai",
   "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "live",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules (script)",
    "ocpp-bridge-edit (script)",
    "planner-log (script)"
   ]
@@ -7417,6 +9813,13 @@
   ]
  },
  {
+  "key": "live connection {0}{1}",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Live connection is up and BootNotification was accepted.",
   "module": "ocpp",
   "where": [
@@ -7428,14 +9831,6 @@
   "module": "ocpp",
   "where": [
    "src/ocppBridge.js"
-  ]
- },
- {
-  "key": "Live Data",
-  "module": "mqtt",
-  "where": [
-   "incoming-messages",
-   "live-data"
   ]
  },
  {
@@ -7468,10 +9863,31 @@
   ]
  },
  {
+  "key": "live data berichten topics",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Live data from the car (last 6 h)",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "live data waarden",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "live Loxone connections",
+  "module": "core",
+  "where": [
+   "src/server.js"
   ]
  },
  {
@@ -7503,6 +9919,13 @@
   ]
  },
  {
+  "key": "Living room",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
+  ]
+ },
+ {
   "key": "Living room temp",
   "module": "core",
   "where": [
@@ -7528,8 +9951,10 @@
   "module": "core",
   "where": [
    "public/card-collapse.js",
-   "public/section-nav.js",
-   "public/show-if.js"
+   "public/ds.js",
+   "public/password-reveal.js",
+   "public/search.js",
+   "public/section-nav.js"
   ]
  },
  {
@@ -7559,7 +9984,8 @@
   "where": [
    "monitor (script)",
    "ocpp-bridge-edit",
-   "public/ai-chat-widget.js"
+   "public/ai-chat-widget.js",
+   "public/search.js"
   ]
  },
  {
@@ -7587,10 +10013,24 @@
   ]
  },
  {
+  "key": "location name",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "Lock panels",
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "log collector",
+  "module": "core",
+  "where": [
+   "src/server.js"
   ]
  },
  {
@@ -7622,6 +10062,20 @@
   ]
  },
  {
+  "key": "logboek broker",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "logboek log",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Logbook reachable",
   "module": "core",
   "where": [
@@ -7643,17 +10097,6 @@
   "module": "core",
   "where": [
    "live-data (script)"
-  ]
- },
- {
-  "key": "Logs",
-  "module": "mqtt",
-  "where": [
-   "logs-loxone",
-   "logs-loxone-commands",
-   "logs-mqtt",
-   "logs-notifications",
-   "logs-system"
   ]
  },
  {
@@ -7685,6 +10128,20 @@
   ]
  },
  {
+  "key": "Look back this many hours, default 24.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Look back, default 72.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Look up distance",
   "module": "charging",
   "where": [
@@ -7713,6 +10170,14 @@
   ]
  },
  {
+  "key": "low but enough until the next planned hour",
+  "module": "core",
+  "where": [
+   "src/reasonText.js",
+   "src/tankDraws.js"
+  ]
+ },
+ {
   "key": "lower setpoint",
   "module": "energy_manager",
   "where": [
@@ -7723,6 +10188,8 @@
   "key": "Loxone",
   "module": "ocpp",
   "where": [
+   "src/navigation.js",
+   "src/notificationCategories.js",
    "src/ocppBridge.js"
   ]
  },
@@ -7741,10 +10208,31 @@
   ]
  },
  {
+  "key": "Loxone → MQTT and MQTT → Loxone mappings (topic, transport, target, transform, enabled, Miniserver). Filter by topic text or an MQTT wildcard pattern.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Loxone → MQTT mapping",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Loxone → MQTT mappings",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Loxone → MQTT publishes to one topic: no + or # wildcards.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -7762,6 +10250,13 @@
   "module": "core",
   "where": [
    "src/healthcheck.js"
+  ]
+ },
+ {
+  "key": "loxone commando logboek",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
   ]
  },
  {
@@ -7793,6 +10288,13 @@
   ]
  },
  {
+  "key": "Loxone Library: {0} v{1}",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
   "key": "Loxone Link started",
   "module": "core",
   "where": [
@@ -7814,10 +10316,39 @@
   ]
  },
  {
+  "key": "Loxone Modbus template",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
   "key": "Loxone refused the command for \"{0}\" {1} (code {2}).",
   "module": "core",
   "where": [
    "src/loxone.js"
+  ]
+ },
+ {
+  "key": "Loxone state not in the live cache (uuid changed after a program change, or no live connection)",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Loxone values",
+  "module": "core",
+  "where": [
+   "live-data",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "loxone_uuid is required (see loxone_find).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -7843,10 +10374,24 @@
   ]
  },
  {
+  "key": "LoxSuite is connected to its broker.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "LoxSuite is connected to the broker",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "LoxSuite is not connected to its MQTT broker.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -7864,6 +10409,34 @@
   ]
  },
  {
+  "key": "LoxSuite itself: down time, disk, live connections, quiet MQTT topics, Loxone program saved, security",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "LoxSuite laadvermogen",
+  "module": "core",
+  "where": [
+   "settings-energy"
+  ]
+ },
+ {
+  "key": "LoxSuite laden",
+  "module": "core",
+  "where": [
+   "settings-energy"
+  ]
+ },
+ {
+  "key": "LoxSuite logs: system (gateway events, logins, settings changes), mqtt (broker log) or loxone (Miniserver log).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "LoxSuite only",
   "module": "charging",
   "where": [
@@ -7878,6 +10451,13 @@
   ]
  },
  {
+  "key": "LoxSuite sits between Loxone Miniservers and MQTT: Loxone → MQTT mappings turn Virtual Output commands into MQTT messages, MQTT → Loxone mappings send topic values to a Miniserver's Virtual Input (UDP \"MQTT:",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
+  ]
+ },
+ {
   "key": "LoxSuite stopping",
   "module": "ocpp",
   "where": [
@@ -7889,6 +10469,13 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "LoxSuite UDP listener",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -7913,6 +10500,55 @@
   ]
  },
  {
+  "key": "LoxSuite was not running",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: disk almost full",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: disk filling up",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: the database is large",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: the database was unreachable",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: the HTTPS certificate has expired",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "LoxSuite: the HTTPS certificate runs out soon",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
   "key": "made {0} the default language",
   "module": "core",
   "where": [
@@ -7924,6 +10560,13 @@
   "module": "core",
   "where": [
    "miniserver-edit (script)"
+  ]
+ },
+ {
+  "key": "main group",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -7988,7 +10631,15 @@
   "where": [
    "mappings-commands",
    "mappings-loxone-to-mqtt",
-   "mappings-mqtt-to-loxone"
+   "mappings-mqtt-to-loxone",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Mappings exist but all are switched off.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8020,10 +10671,45 @@
   ]
  },
  {
+  "key": "Max lines, default 100.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Max login attempts must be at least 1.",
   "module": "core",
   "where": [
    "src/routes/admin.js"
+  ]
+ },
+ {
+  "key": "Max messages, default 50.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Max rows, default 50.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Max states, default 30.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Max topics, default 50.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8038,6 +10724,41 @@
   "module": "core",
   "where": [
    "src/geoBlock.js"
+  ]
+ },
+ {
+  "key": "MCP clients",
+  "module": "core",
+  "where": [
+   "src/server.js"
+  ]
+ },
+ {
+  "key": "MCP is only allowed from the local network.",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
+  ]
+ },
+ {
+  "key": "MCP off",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "MCP on",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "mcp tokens assistent koppeling",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -8083,6 +10804,27 @@
   ]
  },
  {
+  "key": "meldingen bel alerts",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "meldingen kanalen regels templates push",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "meldingen logboek verzonden",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Message required",
   "module": "ai",
   "where": [
@@ -8102,9 +10844,16 @@
   "where": [
    "src/dashboardSuggestions.js",
    "src/energyMeters.js",
+   "src/energyModules.js",
    "src/notifications.js",
-   "src/routes/energyManager.js",
-   "src/routes/settingsEnergy.js"
+   "src/routes/energyManager.js"
+  ]
+ },
+ {
+  "key": "Meter only (insight, not switchable)",
+  "module": "energy_manager",
+  "where": [
+   "src/energyManager.js"
   ]
  },
  {
@@ -8129,12 +10878,27 @@
   ]
  },
  {
+  "key": "Meterkast",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Meters",
+  "module": "charging",
+  "where": [
+   "learned (script)",
+   "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Meters & consumption",
   "module": "energy",
   "where": [
    "energy",
-   "learned (script)",
-   "src/moduleInfo.js"
+   "src/navigation.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -8152,10 +10916,24 @@
   ]
  },
  {
+  "key": "meters stroom gas verbruik prijzen",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "MID (Wallbox Tree)",
   "module": "ocpp",
   "where": [
    "src/ocppBridge.js"
+  ]
+ },
+ {
+  "key": "middle group",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -8270,6 +11048,13 @@
   ]
  },
  {
+  "key": "Miniserver {0} not found.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Miniserver and diagnostic field are required.",
   "module": "monitor",
   "where": [
@@ -8326,6 +11111,14 @@
   ]
  },
  {
+  "key": "Miniserver log",
+  "module": "loxone_logs",
+  "where": [
+   "logs-loxone",
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Miniserver log lines",
   "module": "core",
   "where": [
@@ -8336,11 +11129,11 @@
   "key": "Miniserver not found",
   "module": "energy_manager",
   "where": [
+   "src/energyModules.js",
    "src/routes/energyManager.js",
    "src/routes/liveData.js",
    "src/routes/miniservers.js",
-   "src/routes/monitor.js",
-   "src/routes/settingsEnergy.js"
+   "src/routes/monitor.js"
   ]
  },
  {
@@ -8427,11 +11220,26 @@
   ]
  },
  {
+  "key": "miniserver_id is required (see the miniservers tool).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Miniservers",
   "module": "core",
   "where": [
    "miniservers",
+   "src/navigation.js",
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "Miniservers as LoxSuite knows them: host, ports (udp_port is where MQTT → Loxone UDP goes), status, last error, firmware, live connection, and problems.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8453,6 +11261,27 @@
   "module": "charging",
   "where": [
    "src/routes/agenda.js"
+  ]
+ },
+ {
+  "key": "Missing or invalid token.",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
+  ]
+ },
+ {
+  "key": "Modbus Counter",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Modbus template",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
   ]
  },
  {
@@ -8478,10 +11307,35 @@
   ]
  },
  {
-  "key": "Mon",
-  "module": "mqtt",
+  "key": "Modules",
+  "module": "core",
   "where": [
-   "incoming-schedules"
+   "admin-modules",
+   "src/adminHub.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "modules aan uit onderdelen",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Modules: heat pump (tap water, legionella) and solar inverter, found in Loxone",
+  "module": "core",
+  "where": [
+   "src/modules.js"
+  ]
+ },
+ {
+  "key": "Mon",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -8498,7 +11352,7 @@
   "module": "mqtt",
   "where": [
    "incoming-messages",
-   "monitor",
+   "src/notificationCategories.js",
    "src/notifications.js",
    "src/permissionAreas.js"
   ]
@@ -8511,10 +11365,24 @@
   ]
  },
  {
+  "key": "Monitor {0} not found.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Monitor & dashboards",
   "module": "core",
   "where": [
    "src/modules.js"
+  ]
+ },
+ {
+  "key": "monitor collector",
+  "module": "core",
+  "where": [
+   "src/server.js"
   ]
  },
  {
@@ -8525,10 +11393,31 @@
   ]
  },
  {
+  "key": "monitor grafieken history",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Monitor history",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "monitor is switched off",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Monitor label or topic text.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8543,6 +11432,13 @@
   "module": "core",
   "where": [
    "src/notifications.js"
+  ]
+ },
+ {
+  "key": "monitor_ids is required (see chart_health or create_monitor).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -8578,6 +11474,14 @@
   ]
  },
  {
+  "key": "more than a heat pump uses: W instead of kW?",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
   "key": "More than the battery ({0} kWh): {1}",
   "module": "charging",
   "where": [
@@ -8599,6 +11503,20 @@
   ]
  },
  {
+  "key": "mosquitto gebruikers rollen",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Mosquitto log tailing",
+  "module": "core",
+  "where": [
+   "src/server.js"
+  ]
+ },
+ {
   "key": "Moved from {0} — what you chose for the series still counts.",
   "module": "charging",
   "where": [
@@ -8610,6 +11528,20 @@
   "module": "core",
   "where": [
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "MQTT → Loxone mapping (state back)",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "MQTT → Loxone mapping #{0}",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8628,8 +11560,9 @@
  },
  {
   "key": "MQTT broker",
-  "module": "core",
+  "module": "ai",
   "where": [
+   "src/mcp/diagnose.js",
    "src/permissionAreas.js"
   ]
  },
@@ -8652,6 +11585,13 @@
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "MQTT client",
+  "module": "core",
+  "where": [
+   "src/server.js"
   ]
  },
  {
@@ -8683,6 +11623,13 @@
   ]
  },
  {
+  "key": "MQTT clients seen on LoxSuite's broker (client id, IP:port, user, connected/disconnected, since).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "MQTT config",
   "module": "core",
   "where": [
@@ -8690,10 +11637,34 @@
   ]
  },
  {
+  "key": "MQTT devices",
+  "module": "mqtt",
+  "where": [
+   "incoming-clients",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "MQTT log",
+  "module": "mqtt",
+  "where": [
+   "logs-mqtt",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "MQTT messages",
+  "module": "mqtt",
+  "where": [
+   "incoming-messages",
+   "incoming-schedules",
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "MQTT Roles",
   "module": "core",
   "where": [
-   "mqttRoles",
    "src/permissionAreas.js"
   ]
  },
@@ -8713,11 +11684,39 @@
   ]
  },
  {
+  "key": "MQTT topics: value, set, read, gateway status",
+  "module": "core",
+  "where": [
+   "src/modules.js"
+  ]
+ },
+ {
   "key": "MQTT Users",
   "module": "core",
   "where": [
-   "mqttUsers",
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "mqtt_topic is required.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "MQTT: topics gone quiet",
+  "module": "core",
+  "where": [
+   "src/notifications.js",
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "Multicast",
+  "module": "core",
+  "where": [
+   "src/knx.js"
   ]
  },
  {
@@ -8738,7 +11737,8 @@
   "key": "My Dashboards",
   "module": "monitor",
   "where": [
-   "dashboards"
+   "dashboards",
+   "src/navigation.js"
   ]
  },
  {
@@ -8768,8 +11768,16 @@
   "where": [
    "energy-manager (script)",
    "public/dashboard-miniservers-tabulator.js",
+   "public/knx-tabulator.js",
    "public/miniservers-tabulator.js",
-   "src/routes/miniservers.js"
+   "src/knxEts.js"
+  ]
+ },
+ {
+  "key": "name is required.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -8865,6 +11873,20 @@
   ]
  },
  {
+  "key": "Neutral",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
+  ]
+ },
+ {
+  "key": "New {0} panel \"{1}\" on \"{2}\"",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "New appointment",
   "module": "charging",
   "where": [
@@ -8879,10 +11901,52 @@
   ]
  },
  {
+  "key": "New dashboard \"{0}\"",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "New dashboard \"{0}\" with {1} item(s) ({2})",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "New device type",
   "module": "mqtt",
   "where": [
    "mappings-commands (script)"
+  ]
+ },
+ {
+  "key": "New Loxone → MQTT mapping for {0} ({1})",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "New monitor \"{0}\" ({1})",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "New monitor \"{0}\" (Loxone {1})",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "New MQTT → Loxone mapping {0} → {1} ({2})",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -8920,6 +11984,13 @@
   "module": "core",
   "where": [
    "src/dayType.js"
+  ]
+ },
+ {
+  "key": "Newest first; only the last 200 messages are kept in memory.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -8973,6 +12044,13 @@
   ]
  },
  {
+  "key": "no {0} h block between {1}:00 and {2}:00 before it is due",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
   "key": "No address.",
   "module": "charging",
   "where": [
@@ -8984,7 +12062,8 @@
   "key": "no answer",
   "module": "ocpp",
   "where": [
-   "ocpp-bridge-edit (script)"
+   "ocpp-bridge-edit (script)",
+   "src/wallboxSettings.js"
   ]
  },
  {
@@ -9015,6 +12094,20 @@
   "module": "core",
   "where": [
    "src/caldav.js"
+  ]
+ },
+ {
+  "key": "No backup in the last 2 days.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "no backup yet",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -9072,6 +12165,27 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "No columns for the start time and kWh found — is this the export of your charging sessions?",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "no connection",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "no consumers yet",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -9166,10 +12280,25 @@
   ]
  },
  {
+  "key": "no DPT",
+  "module": "core",
+  "where": [
+   "src/knx.js",
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "No driving recorded yet.",
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "No electric power of the heat pump is read: without it there is no COP, SCOP or advice. Link a Loxone meter of the heat pump, or give the consumer \"heat pump\" in the energy manager a meter.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
   ]
  },
  {
@@ -9187,10 +12316,31 @@
   ]
  },
  {
+  "key": "No file chosen",
+  "module": "core",
+  "where": [
+   "src/ds.js"
+  ]
+ },
+ {
   "key": "No fuel prices found in the CBS data.",
   "module": "charging",
   "where": [
    "src/fuelPrice.js"
+  ]
+ },
+ {
+  "key": "No group addresses found in that file.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "No group addresses found in that file. Export the group addresses from ETS as CSV (with or without a header row).",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
   ]
  },
  {
@@ -9250,10 +12400,38 @@
   ]
  },
  {
+  "key": "No KNX gateways yet.",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
+  "key": "No KNXnet/IP gateway answered at this address.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "No legionella program: switch it on here or leave the unit's own program on.",
+  "module": "core",
+  "where": [
+   "src/heatPumpAdvice.js"
+  ]
+ },
+ {
   "key": "No live data yet (websocket still connecting?).",
   "module": "ocpp",
   "where": [
    "src/routes/ocpp.js"
+  ]
+ },
+ {
+  "key": "No Loxone → MQTT mapping with \"{0}\" in its topic: commands from Loxone for this device don't go through this LoxSuite (another broker, or Loxone calls the device directly).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -9349,6 +12527,13 @@
   ]
  },
  {
+  "key": "No Miniserver for this module.",
+  "module": "core",
+  "where": [
+   "src/energyModules.js"
+  ]
+ },
+ {
   "key": "No Miniserver is connected to this conversation — you can only chat, not read or control anything.",
   "module": "ai",
   "where": [
@@ -9378,10 +12563,24 @@
   ]
  },
  {
+  "key": "No MQTT → Loxone mapping: Loxone doesn't get this device's state from LoxSuite (fine if another gateway sends it, or Loxone doesn't need it).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "No MQTT → Loxone mappings use a translation table yet.",
   "module": "mqtt",
   "where": [
    "public/transformations-tabulator.js"
+  ]
+ },
+ {
+  "key": "No MQTT client with \"{0}\" in its client id or user has connected to LoxSuite's broker since the gateway started: the device probably uses another broker (check its MQTT server setting).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -9399,13 +12598,6 @@
   ]
  },
  {
-  "key": "No notifications yet.",
-  "module": "core",
-  "where": [
-   "partials/foot (script)"
-  ]
- },
- {
   "key": "No odometer readings yet — add the odometer to the car's data source (Škoda, Homey, Home Assistant or MQTT).",
   "module": "charging",
   "where": [
@@ -9417,6 +12609,62 @@
   "module": "energy",
   "where": [
    "energy-load (script)"
+  ]
+ },
+ {
+  "key": "no other languages on",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "No permission to view Loxone → MQTT mappings.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "No permission to view MQTT → Loxone mappings.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "No permission to view MQTT clients.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "No permission to view MQTT topics.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "No permission to view the Loxone commands log.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "No permission: this token's user can't edit \"{0}\" (Access Roles).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "No permission: this token's user can't view \"{0}\" (Access Roles).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -9469,6 +12717,14 @@
   ]
  },
  {
+  "key": "no price: no limit",
+  "module": "core",
+  "where": [
+   "src/reasonText.js",
+   "src/solarLimit.js"
+  ]
+ },
+ {
   "key": "no prices yet — LoxSuite keeps trying",
   "module": "charging",
   "where": [
@@ -9480,6 +12736,13 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "No problems found in what LoxSuite can see. Check the Loxone side (Loxone Config MCP: Virtual Output/Input) and the network.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -9548,6 +12811,27 @@
   ]
  },
  {
+  "key": "no runs seen yet (it runs when above its standby power)",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "no samples",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "no samples recorded at all",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "No sessions recorded yet — they appear as soon as a car is plugged in.",
   "module": "charging",
   "where": [
@@ -9583,10 +12867,31 @@
   ]
  },
  {
+  "key": "No state topic with \"{0}\" seen on this broker.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "no statistics for this control",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "No status",
   "module": "core",
   "where": [
    "src/format.js"
+  ]
+ },
+ {
+  "key": "no status yet",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -9618,6 +12923,13 @@
   ]
  },
  {
+  "key": "no UDP port set: MQTT → Loxone mappings over UDP to this Miniserver cannot be sent",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "no update for {0} (limit {1} h)",
   "module": "vehicles",
   "where": [
@@ -9636,6 +12948,13 @@
   "module": "vehicles",
   "where": [
    "src/vehicles.js"
+  ]
+ },
+ {
+  "key": "no usual departure",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -9664,6 +12983,13 @@
   ]
  },
  {
+  "key": "None in the last 24 h: nothing was switched, or Loxone sends somewhere else — check the Virtual Output address/port in Loxone Config (LoxSuite listens on UDP {0}).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Normal",
   "module": "monitor",
   "where": [
@@ -9672,10 +12998,32 @@
   ]
  },
  {
+  "key": "not a Loxone Modbus template (no",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
+  "key": "not a number",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
   "key": "Not a valid backup filename.",
   "module": "core",
   "where": [
    "src/backup.js"
+  ]
+ },
+ {
+  "key": "Not a valid group address. Use main/middle/sub, for example 1/2/3.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -9701,6 +13049,13 @@
   ]
  },
  {
+  "key": "not compared yet",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "not connected",
   "module": "charging",
   "where": [
@@ -9709,9 +13064,8 @@
  },
  {
   "key": "Not connected",
-  "module": "monitor",
+  "module": "ocpp",
   "where": [
-   "dashboard",
    "live-data",
    "live-data (script)",
    "ocpp-bridge-edit (script)",
@@ -9759,6 +13113,7 @@
   "module": "energy_manager",
   "where": [
    "src/routes/energyManager.js",
+   "src/routes/knx.js",
    "src/routes/ocpp.js",
    "src/routes/vehicles.js"
   ]
@@ -9821,6 +13176,13 @@
   ]
  },
  {
+  "key": "not switched on",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "Not tested yet: leave the car at 0 for 10 minutes, then send a value.",
   "module": "charging",
   "where": [
@@ -9870,6 +13232,13 @@
   ]
  },
  {
+  "key": "Nothing found. Try another word.",
+  "module": "core",
+  "where": [
+   "public/search.js"
+  ]
+ },
+ {
   "key": "Nothing in this period. Click an appointment for details.",
   "module": "charging",
   "where": [
@@ -9891,10 +13260,25 @@
   ]
  },
  {
+  "key": "nothing learned yet in this weather: keep the current setting",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
   "key": "nothing more to charge",
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "nothing needs you",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
   ]
  },
  {
@@ -9930,7 +13314,8 @@
   "key": "nothing to charge",
   "module": "charging",
   "where": [
-   "planner (script)"
+   "planner (script)",
+   "src/homeSummary.js"
   ]
  },
  {
@@ -9962,6 +13347,13 @@
   ]
  },
  {
+  "key": "Nothing would change: the row already has these values.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Nothing yet.",
   "module": "charging",
   "where": [
@@ -9969,9 +13361,21 @@
   ]
  },
  {
+  "key": "Notification log",
+  "module": "core",
+  "where": [
+   "logs-notifications",
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Notifications",
   "module": "core",
   "where": [
+   "admin-notifications",
+   "notifications",
+   "src/adminHub.js",
+   "src/navigation.js",
    "src/permissionAreas.js"
   ]
  },
@@ -10011,6 +13415,20 @@
    "planner",
    "planner (script)",
    "public/monitor-chart.js"
+  ]
+ },
+ {
+  "key": "NTC resistor relay 1 (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "NTC resistor relay 2 (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -10064,6 +13482,13 @@
   ]
  },
  {
+  "key": "ocpp laadvergoeding werkgever kosten",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "OCPP not connected",
   "module": "ocpp",
   "where": [
@@ -10106,7 +13531,7 @@
    "agenda (script)",
    "energy-load (script)",
    "energy-manager (script)",
-   "mappings-commands (script)"
+   "energy-manager-modules (script)"
   ]
  },
  {
@@ -10152,7 +13577,10 @@
   "key": "offline",
   "module": "monitor",
   "where": [
+   "knx-gateway-edit (script)",
+   "knx-gateway-settings (script)",
    "public/dashboard-miniservers-tabulator.js",
+   "public/knx-tabulator.js",
    "public/miniservers-tabulator.js"
   ]
  },
@@ -10162,6 +13590,7 @@
   "where": [
    "hardware",
    "partials/miniserver-row",
+   "src/routes/knx.js",
    "src/routes/miniservers.js"
   ]
  },
@@ -10194,8 +13623,8 @@
    "admin-notifications (script)",
    "energy-load (script)",
    "energy-manager (script)",
-   "mappings-commands (script)",
-   "public/mappings-loxone-to-mqtt-tabulator.js"
+   "energy-manager-modules (script)",
+   "mappings-commands (script)"
   ]
  },
  {
@@ -10249,10 +13678,31 @@
   ]
  },
  {
+  "key": "on from {0} W",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "on from 50 W (start value, learns after 2 days)",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
   "key": "on fuel",
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "on solar surplus, {0}: the booster's kWh are free",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
   ]
  },
  {
@@ -10267,6 +13717,13 @@
   "module": "core",
   "where": [
    "src/carEta.js"
+  ]
+ },
+ {
+  "key": "on until {0}",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -10291,6 +13748,13 @@
   ]
  },
  {
+  "key": "One dashboard in detail.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "one of them",
   "module": "loxone_logs",
   "where": [
@@ -10301,7 +13765,10 @@
   "key": "online",
   "module": "monitor",
   "where": [
+   "knx-gateway-edit (script)",
+   "knx-gateway-settings (script)",
    "public/dashboard-miniservers-tabulator.js",
+   "public/knx-tabulator.js",
    "public/miniservers-tabulator.js"
   ]
  },
@@ -10312,6 +13779,13 @@
    "hardware",
    "partials/miniserver-row",
    "src/routes/miniservers.js"
+  ]
+ },
+ {
+  "key": "Only a Loxone monitor has a uuid.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -10329,6 +13803,20 @@
   ]
  },
  {
+  "key": "Only an MQTT monitor has a topic.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Only enabled mappings.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Only in LoxSuite, not on your phone.",
   "module": "charging",
   "where": [
@@ -10343,10 +13831,24 @@
   ]
  },
  {
+  "key": "Only one setting was seen in this weather: change the flow temperature for a few days so the advice has something to compare with.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
   "key": "Only push",
   "module": "core",
   "where": [
    "profile"
+  ]
+ },
+ {
+  "key": "Only rejected commands.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -10357,10 +13859,32 @@
   ]
  },
  {
+  "key": "only the current setting seen in this weather ({0} runs): try {1} for a day, so there is something to compare with",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
+  "key": "only the current setting seen in this weather: nothing to compare with yet",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
   "key": "only this day",
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Only this Miniserver.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -10379,12 +13903,13 @@
  },
  {
   "key": "open",
-  "module": "monitor",
+  "module": "energy_manager",
   "where": [
+   "energy-manager-modules (script)",
    "live-data (script)",
+   "miniserver-edit (script)",
    "miniservers (script)",
-   "monitor-detail (script)",
-   "public/monitor-chart.js"
+   "monitor-detail (script)"
   ]
  },
  {
@@ -10410,6 +13935,27 @@
   ]
  },
  {
+  "key": "Operating hours",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Operating mode",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Operating Mode DHW",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Optional — only needed if your Ollama/OpenWebUI server sits behind a reverse proxy that requires a bearer token. A bare local Ollama needs nothing here.",
   "module": "ai",
   "where": [
@@ -10420,7 +13966,9 @@
   "key": "Other",
   "module": "ocpp",
   "where": [
+   "notifications",
    "src/backup.js",
+   "src/notificationCategories.js",
    "src/ocppBridge.js"
   ]
  },
@@ -10432,10 +13980,66 @@
   ]
  },
  {
+  "key": "Outdoor Ambient Temperature",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Outdoor humidity",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Outdoor sensor (NTC): 0 = real, 1 = fixed value A, 2 = fixed value B",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "outdoor sensor setting {0} instead of {1}",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
+  "key": "Outdoor temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Output switched to Live",
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "overdue: first allowed block, {0}",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
+  "key": "Overview",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Own / other make",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -10457,6 +14061,13 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "Own solar used · 30 days",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
   ]
  },
  {
@@ -10495,6 +14106,20 @@
   ]
  },
  {
+  "key": "panel_type must be one of {0}.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Parameters of the action (see the list).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "parked {0} km away at {1}",
   "module": "core",
   "where": [
@@ -10506,6 +14131,13 @@
   "module": "core",
   "where": [
    "src/carEta.js"
+  ]
+ },
+ {
+  "key": "Part of the device's topic, client id or name, e.g. \"shellyplug-WERKWcd\". At least 3 characters.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -10601,6 +14233,20 @@
   ]
  },
  {
+  "key": "per actual topic",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "per day",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
   "key": "Per day",
   "module": "energy",
   "where": [
@@ -10671,6 +14317,13 @@
   ]
  },
  {
+  "key": "Pick at least one address.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
   "key": "Pick at least one day of the week.",
   "module": "core",
   "where": [
@@ -10734,6 +14387,13 @@
   "module": "core",
   "where": [
    "live-data (script)"
+  ]
+ },
+ {
+  "key": "Plan a change in LoxSuite (needs token scope \"setup\"). Nothing is changed yet: returns a preview and a plan_id for apply_change. Actions: {0}",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -10935,11 +14595,68 @@
   ]
  },
  {
+  "key": "Power control active (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "power control on (stays on; 100 % = no limit)",
+  "module": "core",
+  "where": [
+   "src/reasonText.js",
+   "src/solarLimit.js"
+  ]
+ },
+ {
+  "key": "Power limit relay 1 (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Power limit relay 2 (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Power now",
   "module": "energy",
   "where": [
    "energy-load (script)",
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "Power step (0 = full … 2 = calmest)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "power step {0} instead of {1}",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
+  "key": "pre-heating for {0} °C at {1}:{2}",
+  "module": "core",
+  "where": [
+   "src/energyModules.js"
+  ]
+ },
+ {
+  "key": "Pre-heating should already have started for the next comfort time: the room will be warm a little later than planned.",
+  "module": "core",
+  "where": [
+   "src/heatPumpAdvice.js"
   ]
  },
  {
@@ -11001,6 +14718,13 @@
   ]
  },
  {
+  "key": "price incl vat",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "prices not known yet — out around 13:00 on {0}",
   "module": "charging",
   "where": [
@@ -11008,10 +14732,39 @@
   ]
  },
  {
+  "key": "Prices, calendars, smart charging and consumers.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "prijs incl btw",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "Produced Power (actual)",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "profiel taal wachtwoord avatar",
+  "module": "core",
+  "where": [
+   "src/searchIndex.js"
+  ]
+ },
+ {
   "key": "Profile",
   "module": "core",
   "where": [
-   "profile"
+   "profile",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -11093,6 +14846,13 @@
   ]
  },
  {
+  "key": "push telefoon installeren",
+  "module": "core",
+  "where": [
+   "src/searchIndex.js"
+  ]
+ },
+ {
   "key": "Push was not on for this device.",
   "module": "core",
   "where": [
@@ -11104,6 +14864,13 @@
   "module": "core",
   "where": [
    "src/routes/app.js"
+  ]
+ },
+ {
+  "key": "Put an applied change back. Refuses when the row was changed since, unless force: true.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -11160,6 +14927,20 @@
   "module": "core",
   "where": [
    "src/healthcheck.js"
+  ]
+ },
+ {
+  "key": "Reactief",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Reactive power config (its own on-value, e.g. 1)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -11303,6 +15084,20 @@
   ]
  },
  {
+  "key": "Recent changes made through MCP (planned, applied, undone) and whether writing is on.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Recent notifications and checks (system checks, energy configuration, Miniserver, monitor alerts).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Redirect without an address (HTTP {0}).",
   "module": "core",
   "where": [
@@ -11314,6 +15109,28 @@
   "module": "core",
   "where": [
    "live-data (script)"
+  ]
+ },
+ {
+  "key": "Refresh the page and try again.",
+  "module": "vehicles",
+  "where": [
+   "src/routes/driving.js",
+   "src/routes/energyManager.js"
+  ]
+ },
+ {
+  "key": "Refrigerant liquid temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Regeling",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -11424,17 +15241,15 @@
  },
  {
   "key": "Remove from favorite",
-  "module": "monitor",
+  "module": "core",
   "where": [
-   "dashboards",
    "partials/panel-grid"
   ]
  },
  {
   "key": "Remove from favorite (Monitor → Favorite Dashboards)",
-  "module": "monitor",
+  "module": "core",
   "where": [
-   "dashboards",
    "partials/panel-grid"
   ]
  },
@@ -11538,6 +15353,13 @@
   ]
  },
  {
+  "key": "restarts after {0} min: run {1} °C past the stop point",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
   "key": "Restore failed: {0}",
   "module": "core",
   "where": [
@@ -11589,10 +15411,45 @@
   ]
  },
  {
+  "key": "Return after the buffer tank",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Return Temp",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Return temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Return temperature of the tap-water circuit (own sensor)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Right axis",
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "rijden kosten km verbruik e-flux extern laden",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
   ]
  },
  {
@@ -11625,6 +15482,49 @@
   ]
  },
  {
+  "key": "rollen rechten permissions toegang",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Room an hour ahead",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "room and tank an hour ahead, last 14 days",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "room behind: no calmer setting",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "Room cools down",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Room humidity",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
   "key": "Room in the battery",
   "module": "charging",
   "where": [
@@ -11632,10 +15532,52 @@
   ]
  },
  {
+  "key": "Room name text.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Room not found",
   "module": "core",
   "where": [
    "src/routes/liveData.js"
+  ]
+ },
+ {
+  "key": "room plan",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Room setpoint zone 1",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Room target temperature (Loxone room controller)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Room temperature zone 1",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Room warms up",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -11657,6 +15599,13 @@
   "module": "charging",
   "where": [
    "src/agenda.js"
+  ]
+ },
+ {
+  "key": "Routing needs an individual address for LoxSuite that is free on your line, for example 1.1.250.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -11693,6 +15642,13 @@
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "Run longer before stopping",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -11746,10 +15702,19 @@
   ]
  },
  {
-  "key": "Sat",
-  "module": "mqtt",
+  "key": "same as the 30 days before",
+  "module": "core",
   "where": [
-   "incoming-schedules"
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "Sat",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -11797,6 +15762,13 @@
   "where": [
    "monitor-detail (script)",
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "Save the changes first. A test now would open a second connection on the same tunnel, and the gateway may not answer it.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -11895,10 +15867,31 @@
   ]
  },
  {
+  "key": "SCOP (measured)",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "se, sw",
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "Search",
+  "module": "core",
+  "where": [
+   "public/search.js"
+  ]
+ },
+ {
+  "key": "Search pages and settings…",
+  "module": "core",
+  "where": [
+   "public/search.js"
   ]
  },
  {
@@ -11916,10 +15909,47 @@
   ]
  },
  {
+  "key": "Security",
+  "module": "core",
+  "where": [
+   "admin-security",
+   "src/adminHub.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
+  "key": "Security: local login allowed from outside",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "Security: the first admin password is still in use",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
+  "key": "Security: users without SSO",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
   "key": "See",
   "module": "ai",
   "where": [
    "admin-ai (script)"
+  ]
+ },
+ {
+  "key": "Seen before but disconnected now.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -11981,13 +16011,6 @@
   ]
  },
  {
-  "key": "Sent {0} to \"{1}\"{2} on {3}.",
-  "module": "charging",
-  "where": [
-   "src/routes/planner.js"
-  ]
- },
- {
   "key": "Sent at",
   "module": "core",
   "where": [
@@ -12016,10 +16039,24 @@
   ]
  },
  {
+  "key": "sessie id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "Session",
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
+  ]
+ },
+ {
+  "key": "session id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -12038,6 +16075,14 @@
   ]
  },
  {
+  "key": "set back",
+  "module": "core",
+  "where": [
+   "src/energyModules.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
   "key": "set by you",
   "module": "charging",
   "where": [
@@ -12052,10 +16097,24 @@
   ]
  },
  {
+  "key": "Set DHW Mode",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "set for {0} — needed to turn battery % into kWh.",
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "Set Tank Water Temperature",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
   ]
  },
  {
@@ -12073,10 +16132,31 @@
   ]
  },
  {
+  "key": "Set these up under Administration → Notifications (a rule needs a monitor and a value).",
+  "module": "core",
+  "where": [
+   "src/routes/notificationCenter.js"
+  ]
+ },
+ {
   "key": "Set your solar array (kWp, tilt, direction) and home location under",
   "module": "charging",
   "where": [
    "learned (script)"
+  ]
+ },
+ {
+  "key": "Set Zone 1 Thermostat",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Set-up & data",
+  "module": "core",
+  "where": [
+   "src/notificationCategories.js"
   ]
  },
  {
@@ -12094,12 +16174,50 @@
   ]
  },
  {
+  "key": "setpoint mode high ({0}): legionella",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "setpoint mode high ({0}): solar buffer",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "setpoint mode hold ({0}): no action",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "setpoint mode normal ({0}): tap water now",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "Setting up",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
+  ]
+ },
+ {
   "key": "Settings",
   "module": "core",
   "where": [
-   "settings",
+   "settings-general",
+   "src/adminHub.js",
    "src/moduleInfo.js",
-   "src/permissionAreas.js"
+   "src/permissionAreas.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -12107,6 +16225,13 @@
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "Settings compared per weather",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -12128,6 +16253,13 @@
   "module": "core",
   "where": [
    "src/moduleInfo.js"
+  ]
+ },
+ {
+  "key": "shellies/plug-1/relay/0/power (Kitchen plug, last 47 min ago) — normally every few minutes. Is the device or the bridge that publishes them still running?",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
   ]
  },
  {
@@ -12166,6 +16298,13 @@
   ]
  },
  {
+  "key": "Show password",
+  "module": "core",
+  "where": [
+   "public/password-reveal.js"
+  ]
+ },
+ {
   "key": "Show the explanations ({0})",
   "module": "core",
   "where": [
@@ -12177,6 +16316,13 @@
   "module": "core",
   "where": [
    "partials/foot (script)"
+  ]
+ },
+ {
+  "key": "Show the preview to the user; after their OK call apply_change with this plan_id.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -12208,6 +16354,13 @@
   ]
  },
  {
+  "key": "Single Sign-On is on, but users can still log in with a password from outside the local network. Turn that off under Administration → Security when everyone uses SSO.",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
   "key": "Single Sign-On is unavailable: {0}",
   "module": "core",
   "where": [
@@ -12222,6 +16375,13 @@
   ]
  },
  {
+  "key": "Single sign-on, login attempts and geo-blocking.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Size",
   "module": "core",
   "where": [
@@ -12233,6 +16393,14 @@
   "module": "core",
   "where": [
    "setup-wizard"
+  ]
+ },
+ {
+  "key": "Skipped",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -12310,7 +16478,9 @@
   "module": "charging",
   "where": [
    "planner",
-   "src/modules.js"
+   "src/modules.js",
+   "src/navigation.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -12399,8 +16569,9 @@
  },
  {
   "key": "Solar forecast",
-  "module": "core",
+  "module": "charging",
   "where": [
+   "src/learningDashboard.js",
    "src/moduleInfo.js"
   ]
  },
@@ -12423,6 +16594,29 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "Solar panels",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules",
+   "src/energyModules.js",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Solar panels: heartbeat to Loxone fails",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "Solar panels: limited for hours",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
   ]
  },
  {
@@ -12481,6 +16675,29 @@
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "solar surplus: tank as a buffer",
+  "module": "core",
+  "where": [
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "solar to spare: a little warmer (the house stores it)",
+  "module": "core",
+  "where": [
+   "src/energyModules.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "solar to spare: cooling a little more (the house stores it)",
+  "module": "core",
+  "where": [
+   "src/energyModules.js",
+   "src/reasonText.js"
   ]
  },
  {
@@ -12549,6 +16766,13 @@
   ]
  },
  {
+  "key": "source must be system, mqtt or loxone.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Speaker",
   "module": "core",
   "where": [
@@ -12560,6 +16784,20 @@
   "module": "core",
   "where": [
    "partials/panel-grid (script)"
+  ]
+ },
+ {
+  "key": "SSO off",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "SSO on",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -12575,6 +16813,13 @@
   "where": [
    "public/dashboard-miniservers-tabulator.js",
    "public/miniservers-tabulator.js"
+  ]
+ },
+ {
+  "key": "Standby",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
   ]
  },
  {
@@ -12602,10 +16847,39 @@
   ]
  },
  {
+  "key": "start date",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "start datum",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "start for \"{0}\" (ready by {1})",
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "Start here: LoxSuite version, modules, MQTT broker connection, the Loxone UDP listener port, Miniservers and mapping counts.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "start one tap-water cycle",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js",
+   "src/reasonText.js"
   ]
  },
  {
@@ -12630,10 +16904,53 @@
   ]
  },
  {
+  "key": "start the legionella cycle",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "start time",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "start value",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "start value · with 10 °C colder outside",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Start with trace(term) for one device (part of its topic or name, e.g. \"shellyplug-WERKWcd\"), or the specific tools.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Started",
   "module": "core",
   "where": [
    "src/format.js"
+  ]
+ },
+ {
+  "key": "started at",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -12717,7 +17034,14 @@
    "energy-load (script)",
    "live-data (script)",
    "public/dashboard-miniservers-tabulator.js",
-   "public/mappings-loxone-to-mqtt-tabulator.js"
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
+  "key": "status unknown",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -12735,11 +17059,39 @@
   ]
  },
  {
+  "key": "stijlgids style guide ontwerp design system kleuren tokens componenten knoppen",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "still learning the house",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "still learning when the car leaves",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
   "key": "Stop",
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)",
    "partials/energy-load-form"
+  ]
+ },
+ {
+  "key": "stop time",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -12754,6 +17106,13 @@
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
+  ]
+ },
+ {
+  "key": "stops are long enough",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
   ]
  },
  {
@@ -12778,10 +17137,32 @@
   ]
  },
  {
+  "key": "Style guide",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "sub group",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
+  ]
+ },
+ {
   "key": "Subwoofer",
   "module": "core",
   "where": [
    "src/loxoneHardware.js"
+  ]
+ },
+ {
+  "key": "Success",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
   ]
  },
  {
@@ -12807,9 +17188,11 @@
  },
  {
   "key": "Sun",
-  "module": "mqtt",
+  "module": "energy_manager",
   "where": [
-   "incoming-schedules"
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -12832,7 +17215,8 @@
   "key": "Switch",
   "module": "mqtt",
   "where": [
-   "mappings-commands (script)"
+   "mappings-commands (script)",
+   "src/dev/demo.js"
   ]
  },
  {
@@ -12840,6 +17224,20 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Switch on under Administration › Modules",
+  "module": "core",
+  "where": [
+   "public/search.js"
+  ]
+ },
+ {
+  "key": "Switch parts of LoxSuite on and off.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -12857,6 +17255,14 @@
   ]
  },
  {
+  "key": "switched off",
+  "module": "ai",
+  "where": [
+   "public/search.js",
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Switched off for this time; the other weeks keep {0} °C.",
   "module": "charging",
   "where": [
@@ -12871,10 +17277,40 @@
   ]
  },
  {
+  "key": "systeem logboek fouten",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "System",
   "module": "core",
   "where": [
+   "src/adminHub.js",
    "src/permissionAreas.js"
+  ]
+ },
+ {
+  "key": "system checks",
+  "module": "core",
+  "where": [
+   "src/server.js"
+  ]
+ },
+ {
+  "key": "System log",
+  "module": "core",
+  "where": [
+   "logs-system",
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "System on (1/0)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -12899,6 +17335,34 @@
   ]
  },
  {
+  "key": "talen taal standaardtaal",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Tank an hour ahead",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Tank Water Temp Actual",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Tank Water Temp Target",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Tap for the details of that hour.",
   "module": "energy_manager",
   "where": [
@@ -12906,10 +17370,62 @@
   ]
  },
  {
+  "key": "tap water",
+  "module": "core",
+  "where": [
+   "partials/home-hero"
+  ]
+ },
+ {
   "key": "Tap water",
   "module": "energy_manager",
   "where": [
-   "src/energyManager.js"
+   "src/energyManager.js",
+   "src/homeSummary.js"
+  ]
+ },
+ {
+  "key": "tap water now: above tank + drop",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "tap water now: up to the target",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js",
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "Tap-water hysteresis (drop before it heats)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Tap-water mode (normal / eco)",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Tap-water setpoint",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Tap-water temperature",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
   ]
  },
  {
@@ -12918,6 +17434,20 @@
   "where": [
    "public/mappings-mqtt-to-loxone-tabulator.js",
    "public/transformations-tabulator.js"
+  ]
+ },
+ {
+  "key": "target above what the heat pump reaches on its own ({0} °C): every cycle uses the booster",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
+  ]
+ },
+ {
+  "key": "target raised to the comfort minimum ({0} °C)",
+  "module": "core",
+  "where": [
+   "src/legionella.js"
   ]
  },
  {
@@ -12950,6 +17480,20 @@
   ]
  },
  {
+  "key": "Technische ruimte",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Telegrams",
+  "module": "core",
+  "where": [
+   "public/knx-tabulator.js"
+  ]
+ },
+ {
   "key": "Temperature",
   "module": "charging",
   "where": [
@@ -12976,6 +17520,7 @@
   "key": "Test",
   "module": "charging",
   "where": [
+   "admin-styleguide",
    "src/chargeLog.js"
   ]
  },
@@ -12999,8 +17544,9 @@
   "where": [
    "miniserver-edit (script)",
    "miniservers (script)",
-   "public/miniservers-tabulator.js",
-   "setup-wizard (script)"
+   "public/knx-tabulator.js",
+   "public/knx-test.js",
+   "public/miniservers-tabulator.js"
   ]
  },
  {
@@ -13037,10 +17583,17 @@
   "module": "ocpp",
   "where": [
    "miniserver-edit (script)",
-   "miniservers (script)",
    "ocpp-bridge-edit (script)",
-   "public/miniservers-tabulator.js",
-   "setup-wizard (script)"
+   "public/knx-tabulator.js",
+   "public/knx-test.js",
+   "public/miniservers-tabulator.js"
+  ]
+ },
+ {
+  "key": "Text",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules"
   ]
  },
  {
@@ -13048,6 +17601,34 @@
   "module": "energy_manager",
   "where": [
    "partials/energy-load-form (script)"
+  ]
+ },
+ {
+  "key": "Text to look for.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "That address no longer exists. Reload the page.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "That file does not look like an ETS keyring (.knxkeys).",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "That gateway no longer exists. Reload the page.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -13093,10 +17674,38 @@
   ]
  },
  {
+  "key": "The address has no datapoint type (DPT).",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "the address has no DPT to decode the answer",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "The administrator still logs in with the password from ADMIN_PASSWORD (the first start). Change it under Profile.",
+  "module": "core",
+  "where": [
+   "src/systemChecks.js"
+  ]
+ },
+ {
   "key": "The AI Assistant is not configured yet — see Administration > AI Assistant.",
   "module": "ai",
   "where": [
    "src/routes/aiChat.js"
+  ]
+ },
+ {
+  "key": "The AI provider for the chat assistant.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -13121,10 +17730,31 @@
   ]
  },
  {
+  "key": "The car is charging from the grid.",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
   "key": "The car is not accepting requests right now (e.g. deep sleep or no connection).",
   "module": "vehicles",
   "where": [
    "src/vehicles.js"
+  ]
+ },
+ {
+  "key": "The car is out and it is not known when it is back: nothing is planned for it — the solar is free for the heat pump and other consumers. Plugging it in plans again straight away.",
+  "module": "charging",
+  "where": [
+   "planner (script)"
+  ]
+ },
+ {
+  "key": "The car is out until about {0}, after it is needed ({1}): nothing is planned for it until then — the solar is free for the heat pump and other consumers. Plugging it in plans again straight away.",
+  "module": "charging",
+  "where": [
+   "planner (script)"
   ]
  },
  {
@@ -13184,6 +17814,27 @@
   ]
  },
  {
+  "key": "the current setting is the best known in this weather",
+  "module": "core",
+  "where": [
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "the current setting is the best known in this weather (no power measured: compared on run length and defrosts only)",
+  "module": "core",
+  "where": [
+   "src/reasonText.js"
+  ]
+ },
+ {
+  "key": "the current setting is the best known in this weather{0}",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
   "key": "the day before",
   "module": "charging",
   "where": [
@@ -13212,10 +17863,66 @@
   ]
  },
  {
+  "key": "the file",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
+  "key": "The file is empty.",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
+  ]
+ },
+ {
   "key": "the forecast",
   "module": "charging",
   "where": [
    "learned (script)"
+  ]
+ },
+ {
+  "key": "The gateway did not answer.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing), and that UDP port 3671 is not blocked.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN) and that TCP port 3671 is not blocked.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "the gateway is offline",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "The gateway refused the connection. Check the IP address and port (usually 3671) and that it accepts this kind of connection (UDP, TCP or secure).",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The gateway refuses this kind of connection. Tunnelling is switched off on it, or its tunnels only accept KNX Secure. Check the tunnelling settings of the gateway in ETS, use KNX Secure (Tunnelling TCP with the keyring or the tunnel password), or use routing.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
   ]
  },
  {
@@ -13226,10 +17933,66 @@
   ]
  },
  {
+  "key": "The host cannot contain spaces.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "The host name could not be found. Use the gateway's IP address.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "The hybrid switches to fuel at about {0}% (learned).",
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "The individual address must look like 1.1.250.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
+  ]
+ },
+ {
+  "key": "The keyring password is wrong, or the file is not an ETS keyring (.knxkeys).",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The KNX gateway \"{0}\" has been offline for more than 5 minutes{1}.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "The KNX gateway \"{0}\" is connected again.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "The KNX gateway \"Villa\" has been offline for more than 5 minutes: The gateway did not answer.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "The last backup failed.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -13251,6 +18014,13 @@
   "module": "core",
   "where": [
    "src/loxone.js"
+  ]
+ },
+ {
+  "key": "The MCP server is switched off (LoxSuite → Administration → MCP).",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
   ]
  },
  {
@@ -13345,10 +18115,38 @@
   ]
  },
  {
+  "key": "The module is live and sends through virtual inputs, but there is no active MQTT → Loxone mapping. Nothing reaches the heat pump.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "The most recent MQTT messages (newest first, last 200 kept).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "The MQTT bridge module is off, so nothing listens for Loxone UDP commands.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "The MQTT bridge module is switched off",
   "module": "mqtt",
   "where": [
    "src/routes/loxoneInbound.js"
+  ]
+ },
+ {
+  "key": "The MQTT role could not be created: {0}",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -13366,10 +18164,45 @@
   ]
  },
  {
+  "key": "The offsite copy failed.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "The payload is empty.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The payload looks like JSON but is not valid JSON.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "the payload was refused",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
   "key": "the plan expects more on cold days.",
   "module": "charging",
   "where": [
    "learned (script)"
+  ]
+ },
+ {
+  "key": "The port must be a number between 1 and 65535 (usually 3671).",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -13401,6 +18234,27 @@
   ]
  },
  {
+  "key": "The room will be warm later than the comfort time: pre-heating should already have started.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
+  "key": "The secure session was refused. Check the tunnel user ID and password (or the keyring) and that the gateway has KNX IP Secure switched on.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The secure tunnel may already be in use by another connection (ETS, another LoxSuite gateway or a Test with the same tunnel user): each secure tunnel user allows one connection at a time.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "The server did not give a calendar home (calendar-home-set).",
   "module": "core",
   "where": [
@@ -13412,6 +18266,13 @@
   "module": "core",
   "where": [
    "src/caldav.js"
+  ]
+ },
+ {
+  "key": "The settings could not be read from the database ({0}).",
+  "module": "core",
+  "where": [
+   "src/wallboxSettings.js"
   ]
  },
  {
@@ -13464,10 +18325,80 @@
   ]
  },
  {
+  "key": "The stored secrets could not be read.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "The sun gives more than the house uses; the car charges along.",
+  "module": "core",
+  "where": [
+   "src/homeSummary.js"
+  ]
+ },
+ {
   "key": "The tank loses about {0} °C per hour",
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "The tank was last held at 60 °C 9 days ago (every 7 days). Planned: Saturday 11:00–13:00 on solar.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "The tank was not held hot enough in time. A block is planned.",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "The tank was not held hot enough in time. No block fits today: check the times.",
+  "module": "core",
+  "where": [
+   "src/energyAlerts.js"
+  ]
+ },
+ {
+  "key": "the template has no Modbus commands",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
+  ]
+ },
+ {
+  "key": "The topic cannot end in /set or /read, those are added automatically.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The topic is too long.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The value does not fit {0}: {1}",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The value is not a finite number.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
   ]
  },
  {
@@ -13492,10 +18423,24 @@
   ]
  },
  {
+  "key": "The XML could not be read: {0}",
+  "module": "core",
+  "where": [
+   "src/knxEts.js"
+  ]
+ },
+ {
   "key": "Then",
   "module": "energy",
   "where": [
    "energy-load (script)"
+  ]
+ },
+ {
+  "key": "There already {0} for this topic (ids {1}).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -13510,6 +18455,13 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "There are rules but no channel: nothing is sent.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -13590,6 +18542,27 @@
   ]
  },
  {
+  "key": "This datapoint needs a date/time such as 2026-12-16T07:30:00.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "This datapoint needs a JSON object.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "This datapoint needs text.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "this day: no departure (you)",
   "module": "charging",
   "where": [
@@ -13601,6 +18574,13 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "This gateway is connected with other settings and uses a secure tunnel.",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -13681,6 +18661,13 @@
   ]
  },
  {
+  "key": "This plan expired: make a new one with plan_change.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "This quarter",
   "module": "ocpp",
   "where": [
@@ -13699,6 +18686,27 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "This token has no \"setup\" scope: it can only read. Make a token with setup in Administration → MCP.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "This user can't change that dashboard (only their own, one shared with edit rights, or the shared Home with dashboard edit).",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "this weather not seen yet",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -13766,9 +18774,11 @@
  },
  {
   "key": "Thu",
-  "module": "mqtt",
+  "module": "energy_manager",
   "where": [
-   "incoming-schedules"
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -13849,6 +18859,13 @@
   "module": "core",
   "where": [
    "src/loxoneWebSocket.js"
+  ]
+ },
+ {
+  "key": "Timed out waiting for the gateway to answer",
+  "module": "core",
+  "where": [
+   "src/knx.js"
   ]
  },
  {
@@ -13960,6 +18977,13 @@
   ]
  },
  {
+  "key": "too few runs to say",
+  "module": "core",
+  "where": [
+   "src/heatPumpTuning.js"
+  ]
+ },
+ {
   "key": "Too many login attempts. Please wait a few minutes and try again.",
   "module": "core",
   "where": [
@@ -14017,10 +19041,45 @@
   ]
  },
  {
+  "key": "topic not seen on the broker since the gateway started",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
   "key": "Topic prefix pattern (regex, for auto-detecting the device type)",
   "module": "mqtt",
   "where": [
    "mappings-commands (script)"
+  ]
+ },
+ {
+  "key": "Topic text or MQTT pattern (+, #).",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Topic text or MQTT pattern.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Topic, token or Miniserver text.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
+  ]
+ },
+ {
+  "key": "Topics seen on the broker with last value, previous value, last seen, count and retained flag.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -14031,10 +19090,31 @@
   ]
  },
  {
+  "key": "totaal incl btw",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
+  "key": "total incl vat",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "total incl. fuel {0} km",
   "module": "vehicles",
   "where": [
    "vehicle-edit (script)"
+  ]
+ },
+ {
+  "key": "total price",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -14061,10 +19141,24 @@
   ]
  },
  {
+  "key": "transactie id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "Transaction",
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
+  ]
+ },
+ {
+  "key": "transaction id",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -14098,12 +19192,21 @@
   ]
  },
  {
+  "key": "Translate the texts of LoxSuite.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Translations",
   "module": "mqtt",
   "where": [
    "loxone-mapping-translations",
    "mapping-translations",
-   "public/transformations-tabulator.js"
+   "public/transformations-tabulator.js",
+   "src/adminHub.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -14113,6 +19216,13 @@
    "public/mappings-loxone-to-mqtt-tabulator.js",
    "public/mappings-mqtt-to-loxone-tabulator.js",
    "public/transformations-tabulator.js"
+  ]
+ },
+ {
+  "key": "transport must be udp or http.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -14188,9 +19298,11 @@
  },
  {
   "key": "Tue",
-  "module": "mqtt",
+  "module": "energy_manager",
   "where": [
-   "incoming-schedules"
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -14200,6 +19312,27 @@
    "learned (script)",
    "src/energyPatterns.js",
    "src/planner.js"
+  ]
+ },
+ {
+  "key": "tuning: flow temperature",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "tuning: outdoor sensor",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
+  ]
+ },
+ {
+  "key": "tuning: power step",
+  "module": "core",
+  "where": [
+   "src/heatPumpTypes.js"
   ]
  },
  {
@@ -14238,6 +19371,13 @@
   ]
  },
  {
+  "key": "typically {0} min, {1} kWh per run",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager (script)"
+  ]
+ },
+ {
   "key": "UDP \"{0}\" → 127.0.0.1:{1}, same as a real Loxone Virtual UDP Output",
   "module": "mqtt",
   "where": [
@@ -14266,6 +19406,13 @@
   "where": [
    "partials/miniserver-diagnostics",
    "public/miniservers-tabulator.js"
+  ]
+ },
+ {
+  "key": "undo_change {0} puts it back.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -14319,10 +19466,11 @@
  },
  {
   "key": "unknown",
-  "module": "vehicles",
+  "module": "charging",
   "where": [
    "miniservers (script)",
    "partials/vehicle-fields (script)",
+   "planner (script)",
    "public/miniservers-tabulator.js",
    "vehicle-edit (script)"
   ]
@@ -14343,6 +19491,13 @@
   ]
  },
  {
+  "key": "Unknown action \"{0}\". Known: {1}.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Unknown backend type.",
   "module": "core",
   "where": [
@@ -14354,6 +19509,13 @@
   "module": "charging",
   "where": [
    "src/agenda.js"
+  ]
+ },
+ {
+  "key": "Unknown category.",
+  "module": "core",
+  "where": [
+   "src/routes/notificationCenter.js"
   ]
  },
  {
@@ -14369,6 +19531,13 @@
   "module": "energy_manager",
   "where": [
    "src/routes/energyManager.js"
+  ]
+ },
+ {
+  "key": "unknown country",
+  "module": "core",
+  "where": [
+   "src/geoBlock.js"
   ]
  },
  {
@@ -14396,7 +19565,16 @@
   "key": "Unknown error",
   "module": "core",
   "where": [
-   "admin-notifications (script)"
+   "admin-notifications (script)",
+   "src/knx.js",
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "unknown kind {0}",
+  "module": "core",
+  "where": [
+   "src/loxoneTemplate.js"
   ]
  },
  {
@@ -14418,6 +19596,13 @@
   "module": "charging",
   "where": [
    "src/routes/planner.js"
+  ]
+ },
+ {
+  "key": "Unknown module",
+  "module": "energy_manager",
+  "where": [
+   "src/routes/energyManager.js"
   ]
  },
  {
@@ -14464,10 +19649,24 @@
   ]
  },
  {
+  "key": "unknown series {0}",
+  "module": "core",
+  "where": [
+   "src/energyModules.js"
+  ]
+ },
+ {
   "key": "Unknown source type.",
   "module": "monitor",
   "where": [
    "src/routes/monitor.js"
+  ]
+ },
+ {
+  "key": "Unknown table {0}.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -14478,11 +19677,25 @@
   ]
  },
  {
+  "key": "Unknown tool \"{0}\".",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
+  ]
+ },
+ {
   "key": "Unknown trigger type.",
   "module": "core",
   "where": [
    "src/notifications.js",
    "src/routes/notifications.js"
+  ]
+ },
+ {
+  "key": "unknown user",
+  "module": "core",
+  "where": [
+   "src/routes/knx.js"
   ]
  },
  {
@@ -14504,6 +19717,13 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "up to date",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
   ]
  },
  {
@@ -14593,6 +19813,13 @@
   ]
  },
  {
+  "key": "Use a plain topic such as home/knx/living/temperature.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "Use an e-mail address (mailto:you@example.com) or the https address of LoxSuite.",
   "module": "core",
   "where": [
@@ -14612,6 +19839,13 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Use POST.",
+  "module": "ai",
+  "where": [
+   "src/mcp/server.js"
   ]
  },
  {
@@ -14673,6 +19907,15 @@
   ]
  },
  {
+  "key": "Users",
+  "module": "core",
+  "where": [
+   "admin-users",
+   "src/adminHub.js",
+   "src/searchIndex.js"
+  ]
+ },
+ {
   "key": "Uses {0}% more than expected for this weather (last week {1} kWh/day, expected {2}) — worth a look (filter, defrosting, settings).",
   "module": "energy",
   "where": [
@@ -14692,6 +19935,20 @@
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "Usual tap-water draws",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
+  ]
+ },
+ {
+  "key": "Usual use per workday",
+  "module": "charging",
+  "where": [
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -14760,6 +20017,13 @@
   ]
  },
  {
+  "key": "value_transform must be one of {0}.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Values coming in (last 24 h)",
   "module": "core",
   "where": [
@@ -14810,7 +20074,8 @@
    "driving (script)",
    "src/moduleInfo.js",
    "src/modules.js",
-   "vehicles"
+   "src/navigation.js",
+   "src/searchIndex.js"
   ]
  },
  {
@@ -14835,10 +20100,45 @@
   ]
  },
  {
+  "key": "verbruik kwh",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
+  ]
+ },
+ {
   "key": "Verder",
   "module": "energy_manager",
   "where": [
    "src/energyManager.js"
+  ]
+ },
+ {
+  "key": "Verlichting",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Version, updates and the database.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "vertalingen vertalen",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "Verwarming",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
   ]
  },
  {
@@ -14856,10 +20156,17 @@
   ]
  },
  {
-  "key": "Viewer",
-  "module": "monitor",
+  "key": "Villa",
+  "module": "core",
   "where": [
-   "dashboards"
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "Virtual Input \"{0}\" on {1}",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -14870,10 +20177,31 @@
   ]
  },
  {
+  "key": "Virtual Output to this LoxSuite on UDP port {0}; command \"{1}=",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Virtual UDP Input on {0}, port {1}, command recognition {2}",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
   "key": "Vivid (wide spread)",
   "module": "core",
   "where": [
    "public/color-picker.js"
+  ]
+ },
+ {
+  "key": "volume kwh",
+  "module": "core",
+  "where": [
+   "src/externalCharging.js"
   ]
  },
  {
@@ -14888,6 +20216,21 @@
   "module": "vehicles",
   "where": [
    "driving (script)"
+  ]
+ },
+ {
+  "key": "Wait for it to finish: a KNX IP interface has only a few tunnels.",
+  "module": "core",
+  "where": [
+   "src/knx.js"
+  ]
+ },
+ {
+  "key": "Waiting",
+  "module": "core",
+  "where": [
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -14958,6 +20301,91 @@
   ]
  },
  {
+  "key": "warm enough: space heating",
+  "module": "core",
+  "where": [
+   "src/reasonText.js",
+   "src/tankDraws.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Setpoint Ta",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "warmtepomp tapwater boiler legionella stooklijn",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Vermogen",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Vermogen 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Vermogen 2",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Weerstand",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Weerstand 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warmtepomp Weerstand 2",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Warning",
+  "module": "core",
+  "where": [
+   "admin-styleguide"
+  ]
+ },
+ {
+  "key": "Water / water",
+  "module": "energy_manager",
+  "where": [
+   "energy-manager-modules"
+  ]
+ },
+ {
+  "key": "Water Pump 1",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
   "key": "Weather forecast (irradiance on your panels, Open-Meteo) × your {0} kWp, corrected per hour with what the PV meter really produced{1}.",
   "module": "charging",
   "where": [
@@ -14982,9 +20410,11 @@
  },
  {
   "key": "Wed",
-  "module": "mqtt",
+  "module": "energy_manager",
   "where": [
-   "incoming-schedules"
+   "energy-manager-modules",
+   "incoming-schedules",
+   "src/learningDashboard.js"
   ]
  },
  {
@@ -15027,6 +20457,21 @@
   ]
  },
  {
+  "key": "What each role may see and change.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
+  "key": "What LoxSuite learned",
+  "module": "core",
+  "where": [
+   "learning",
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "When",
   "module": "charging",
   "where": [
@@ -15063,6 +20508,13 @@
   ]
  },
  {
+  "key": "Which languages there are and the default.",
+  "module": "core",
+  "where": [
+   "src/adminHub.js"
+  ]
+ },
+ {
   "key": "Whit Monday",
   "module": "core",
   "where": [
@@ -15081,6 +20533,13 @@
   "module": "energy_manager",
   "where": [
    "energy-manager (script)"
+  ]
+ },
+ {
+  "key": "Why charts are empty or have gaps: monitors switched off, without samples, whose topic is gone from the broker (with similar live topics), Loxone states not in the live cache, panels without a series.",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -15120,6 +20579,13 @@
   ]
  },
  {
+  "key": "Without a power measurement the advice can only compare run lengths and defrosts. Link the electric power for the COP.",
+  "module": "core",
+  "where": [
+   "src/energyChecks.js"
+  ]
+ },
+ {
   "key": "without motorways",
   "module": "charging",
   "where": [
@@ -15138,6 +20604,27 @@
   "module": "charging",
   "where": [
    "agenda (script)"
+  ]
+ },
+ {
+  "key": "Woonkamer",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Woonkamer plafond",
+  "module": "core",
+  "where": [
+   "src/dev/demo.js"
+  ]
+ },
+ {
+  "key": "Words that must all occur in \"Room / Control / State\".",
+  "module": "ai",
+  "where": [
+   "src/mcp/diagnose.js"
   ]
  },
  {
@@ -15180,6 +20667,27 @@
   "module": "core",
   "where": [
    "src/carClimate.js"
+  ]
+ },
+ {
+  "key": "write limit per hour",
+  "module": "core",
+  "where": [
+   "src/energyTypes.js"
+  ]
+ },
+ {
+  "key": "Writing is switched off in LoxSuite (Administration → MCP). Ask the user to switch it on.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
+  ]
+ },
+ {
+  "key": "Writing is switched off in LoxSuite (Administration → MCP). The user can switch it on (or on for an hour), then call apply_change with this plan_id.",
+  "module": "ai",
+  "where": [
+   "src/mcp/setup.js"
   ]
  },
  {
@@ -15345,52 +20853,17 @@
   ]
  },
  {
+  "key": "zon pv omvormer teruglevering",
+  "module": "core",
+  "where": [
+   "src/navigation.js"
+  ]
+ },
+ {
   "key": "Zone",
   "module": "core",
   "where": [
    "src/loxoneHardware.js"
-  ]
- },
- {
-  "key": "The car is out until about {0}, after it is needed ({1}): nothing is planned for it until then — the solar is free for the heat pump and other consumers. Plugging it in plans again straight away.",
-  "module": "charging",
-  "where": [
-   "planner (script)"
-  ]
- },
- {
-  "key": "The car is out and it is not known when it is back: nothing is planned for it — the solar is free for the heat pump and other consumers. Plugging it in plans again straight away.",
-  "module": "charging",
-  "where": [
-   "planner (script)"
-  ]
- },
- {
-  "key": "away — not known when it is back",
-  "module": "charging",
-  "where": [
-   "src/planner.js"
-  ]
- },
- {
-  "key": "Fill in a date and the kWh.",
-  "module": "vehicles",
-  "where": [
-   "src/externalCharging.js"
-  ]
- },
- {
-  "key": "No columns for the start time and kWh found — is this the export of your charging sessions?",
-  "module": "vehicles",
-  "where": [
-   "src/externalCharging.js"
-  ]
- },
- {
-  "key": "Choose the export file (CSV or Excel).",
-  "module": "vehicles",
-  "where": [
-   "src/externalCharging.js"
   ]
  }
 ]

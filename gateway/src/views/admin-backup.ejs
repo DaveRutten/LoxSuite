@@ -317,9 +317,10 @@
     <p class="hint">
       <%= t('Uploading and validating a backup does') %> <strong>not</strong> <%= t('touch the live database — it\'s staged and only takes effect after the container(s) shown above are restarted. Choose the moment deliberately; this replaces current data.') %>
     </p>
-    <form method="post" action="/admin/backup/restore" enctype="multipart/form-data" class="form-grid">
-      <div><label><%= t('Backup file (.zip)') %></label><input type="file" name="file" accept=".zip" required></div>
-      <button type="submit" class="primary"><%- icon('upload') %> <%= t('Upload & stage restore') %></button>
+    <%# Upload & stage replaces the current data once the containers restart, so it is a "change" (yellow), not an "add" %>
+    <form method="post" action="/admin/backup/restore" enctype="multipart/form-data" class="ds-file-row">
+      <%- field({ type: 'file', id: 'backup-restore-file', name: 'file', label: t('Backup file (.zip)'), accept: '.zip', required: true, chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }) %>
+      <%- button({ label: t('Upload & stage restore'), role: 'change', variant: 'filled', icon: 'upload', type: 'submit' }) %>
     </form>
   </div>
 </details>

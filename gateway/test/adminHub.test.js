@@ -25,7 +25,7 @@ before(async () => { await initTestDb(); });
 after(() => db.close());
 
 test('an admin sees every tile; AI only with the AI module on, Translations only with more languages', () => {
-  assert.deepEqual(keys(locals({ admin: true, multiLang: true })), ['users', 'roles', 'security', 'general', 'settings', 'modules', 'backup', 'languages', 'translations', 'notifications', 'energy', 'ai', 'mcp']);
+  assert.deepEqual(keys(locals({ admin: true, multiLang: true })), ['users', 'roles', 'security', 'general', 'settings', 'modules', 'backup', 'languages', 'styleguide', 'translations', 'notifications', 'energy', 'ai', 'mcp']);
   assert.ok(!keys(locals({ admin: true, off: ['ai'] })).includes('ai'));
   assert.ok(!keys(locals({ admin: true })).includes('translations'));
   assert.equal(adminHref(locals({ admin: true })), '/admin');

@@ -180,7 +180,7 @@ test('the KNX pages render (page chrome stubbed), and never show a stored secret
   const views = path.join(__dirname, '..', 'src', 'views');
   const STUBS = ['partials/head', 'partials/foot', 'partials/page-intro'];
   const includer = (original) => (STUBS.includes(original) ? { template: ' ' } : undefined);
-  const locals = (extra) => ({ enIcon: () => '', assetVersion: 1, t: (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined ? p[k] : m)), icon: () => '', canEdit: () => true, toggleSwitch, ...extra });
+  const locals = (extra) => ({ enIcon: () => '', assetVersion: 1, t: (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined ? p[k] : m)), icon: () => '', canEdit: () => true, toggleSwitch, field: require('../src/ds').field, button: require('../src/ds').button, ...extra });
   const gw = { id: 1, name: 'Villa', slug: 'villa', mode: 'tunnel_tcp', host: '10.0.0.5', port: 3671, physical_address: '1.1.250', enabled: true, has_tunnel_user: true, has_tunnel_password: true, has_keyring: true, keyring_name: 'house.knxkeys', has_keyring_password: true, status: null };
   const list = await ejs.renderFile(path.join(views, 'knx.ejs'), locals({ duplicates: [{ address: '1/0/1', gateways: ['A', 'B'] }], error: null, saved: true }), { views: [views], includer });
   assert.match(list, /1\/0\/1 \(A, B\)/);

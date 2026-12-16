@@ -76,11 +76,12 @@
 
 <% if (canEdit('knx')) { %>
 <div class="card">
-  <h2 style="margin-top:0;"><%= t('Import from ETS') %></h2>
-  <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('In ETS: export the group addresses as XML or CSV (with the datapoint type column; a CSV with or without a header row works). New addresses are added as "read"; existing ones only get their name and datapoint type refreshed. Addresses without a datapoint type are kept but need one before they publish values.') %></p>
-  <form method="post" action="/knx/<%= gw.id %>/import" enctype="multipart/form-data" class="btn-row" style="align-items:flex-end;">
-    <div><input type="file" name="file" accept=".xml,.csv,.txt" required></div>
-    <button type="submit"><%- icon('upload') %> <%= t('Import') %></button>
+  <% const fileT = { chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }; %>
+  <h2 class="ds-mt-0"><%= t('Import from ETS') %></h2>
+  <p class="hint ds-mt-0 ds-mb-3"><%= t('In ETS: export the group addresses as XML or CSV (with the datapoint type column; a CSV with or without a header row works). New addresses are added as "read"; existing ones only get their name and datapoint type refreshed. Addresses without a datapoint type are kept but need one before they publish values.') %></p>
+  <form method="post" action="/knx/<%= gw.id %>/import" enctype="multipart/form-data" class="ds-file-row ds-file-row-center">
+    <%- field({ ...fileT, type: 'file', id: 'knx-import-file', name: 'file', label: t('ETS export file'), hideLabel: true, accept: '.xml,.csv,.txt', required: true }) %>
+    <%- button({ label: t('Import'), role: 'add', variant: 'filled', icon: 'upload', type: 'submit' }) %>
   </form>
 </div>
 <% } %>

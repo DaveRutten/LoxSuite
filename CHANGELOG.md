@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.70.0-alpha.1] - 2026-12-16
+
+### Added
+- **Design system**: one set of design tokens (colour roles, button roles after the house convention, a type scale
+  with a 12 px minimum, spacing, radius, elevation, motion) and a small set of components that pages are built from:
+  form field (every label tied to its control, hints and errors announced), button, tabs, card, page header, empty
+  state, inline message (success, error, info, warning), chip, badge, status dot, segmented control, file picker,
+  snackbar and confirm dialog. See `docs/design-system.md`.
+- **Administration › Style guide**: every token and component, light and dark side by side, for administrators.
+  **Colour preview** shows a sample page in both themes; a colour you change in the editor recolours it at once
+  (kept in this browser only, with Reset and Copy as CSS).
+- **Theme in the account menu**: Light, Dark or System, applied at once. It is the same preference as the sidebar
+  toggle; System follows the operating system, also when that changes.
+
+### Changed
+- **Saved and error messages** appear as a snackbar at the bottom of the screen (read out by screen readers);
+  a success message goes away by itself, an error stays until you close it. Without JavaScript the line stays at
+  the top of the page as before.
+- **"Are you sure?" questions** open one shared dialog on every page instead of a bar under the button; Cancel has
+  the focus and Esc closes it. The confirm button is red only when something is deleted.
+- **MQTT users, Miniservers, My dashboards and Administration › Modules** are rebuilt on the design system. Switching
+  a module on is green and switching it off is neutral (no longer yellow).
+- **File uploads** (KNX ETS import, Backup restore, Languages, Driving import, Energy-manager modules, Commands) show
+  a translated *Choose file* button with the chosen file name, aligned with the action button. The upload and
+  download icons are redrawn.
+- **Notification bell**: *Read* and *Clear* are at the top of the panel, *View all* stays at the bottom.
+
+### Fixed
+- Search boxes followed the browser's own light look in the dark theme; they now match the other fields.
+- The gauge and car icons (for example in the notification categories) looked cut off at small sizes.
+- Half-translated texts in Dutch, such as the KNX gateway timeout and the show-password button: the translation
+  catalog for texts in the browser is up to date again.
+
+## [0.69.2-alpha.1] - 2026-12-16
+
 ### Fixed
 - **Loxone hardware notifications are bundled per Miniserver**: a Loxone update changes the firmware of the
   Miniserver's Tree, Air and Audio devices in the same poll, and each device sent its own notification (about 19

@@ -29,6 +29,7 @@ const TILES = [
   { key: 'modules', group: 'system', href: '/admin/modules', icon: '🧩', show: admin, kw: 'modules aan uit onderdelen' },
   { key: 'backup', group: 'system', href: '/admin/backup', icon: '💾', show: admin, kw: 'back-up backup herstellen restore rclone' },
   { key: 'languages', group: 'system', href: '/admin/languages', icon: '🌐', show: admin, kw: 'talen taal standaardtaal' },
+  { key: 'styleguide', group: 'system', href: '/admin/styleguide', icon: '🎨', show: admin, kw: 'stijlgids style guide ontwerp design system kleuren tokens componenten knoppen' },
   { key: 'translations', group: 'system', href: '/translations', icon: '🔤', show: (c) => c.canView('translations') && c.multiLang, kw: 'vertalingen vertalen' },
   { key: 'notifications', group: 'notify', href: '/admin/notifications', icon: '🔔', show: admin, kw: 'meldingen kanalen regels templates push' },
   { key: 'energy', group: 'energy', href: '/settings/energy', icon: '⚡', show: energyOn, kw: 'energie laden prijzen agenda kalenders vakantie zon' },
@@ -49,6 +50,7 @@ function labels(t) {
       modules: [t('Modules'), t('Switch parts of LoxSuite on and off.')],
       backup: [t('Backups'), t('Automatic backups, offsite copy and restore.')],
       languages: [t('Languages'), t('Which languages there are and the default.')],
+      styleguide: [t('Style guide'), t('Colours, type and every component of the interface, with examples.')],
       translations: [t('Translations'), t('Translate the texts of LoxSuite.')],
       notifications: [t('Notifications'), t('Channels, rules and message templates.')],
       energy: [t('Energy & charging'), t('Prices, calendars, smart charging and consumers.')],
@@ -148,6 +150,9 @@ const STATUS = {
     const on = i18n.enabledLanguages();
     const def = on.find((l) => l.isDefault) || on[0];
     return { text: [on.length === 1 ? t('1 language') : t('{n} languages', { n: on.length }), def ? t('default {name}', { name: def.name }) : null] };
+  },
+  async styleguide(t) {
+    return { text: [t('Design system')] };
   },
   async translations(t) {
     const i18n = require('./i18n');

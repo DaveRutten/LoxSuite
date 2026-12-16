@@ -163,10 +163,8 @@
     <div class="add-panel-body">
       <div class="row-actions" style="margin-bottom:0.85rem;">
         <button type="button" class="btn-soft" id="add-data-family-btn"><%- icon('plus') %> <%= t('Add device type') %></button>
-        <label class="btn-soft inline-file-btn">
-          <%- icon('upload') %> <%= t('Import data device (JSON/XML)') %>
-          <input type="file" id="import-data-file" accept=".json,.xml" hidden>
-        </label>
+        <%# A picker without a name: the file is read in the browser straight into the editor, nothing is chosen "for later" %>
+        <%- field({ type: 'file', id: 'import-data-file', label: t('Import data device (JSON/XML)'), hideLabel: true, noName: true, accept: '.json,.xml', chooseLabel: t('Import data device (JSON/XML)') }) %>
         <a href="#" id="download-data-example-json" class="btn-soft"><%- icon('download') %> <%= t('Example .json') %></a>
         <a href="#" id="download-data-example-xml" class="btn-soft"><%- icon('download') %> <%= t('Example .xml') %></a>
       </div>
@@ -191,10 +189,7 @@
     <div class="add-panel-body">
       <div class="row-actions" style="margin-bottom:0.85rem;">
         <button type="button" class="btn-soft" id="add-command-family-btn"><%- icon('plus') %> <%= t('Add device type') %></button>
-        <label class="btn-soft inline-file-btn">
-          <%- icon('upload') %> <%= t('Import command device (JSON/XML)') %>
-          <input type="file" id="import-commands-file" accept=".json,.xml" hidden>
-        </label>
+        <%- field({ type: 'file', id: 'import-commands-file', label: t('Import command device (JSON/XML)'), hideLabel: true, noName: true, accept: '.json,.xml', chooseLabel: t('Import command device (JSON/XML)') }) %>
         <a href="#" id="download-commands-example-json" class="btn-soft"><%- icon('download') %> <%= t('Example .json') %></a>
         <a href="#" id="download-commands-example-xml" class="btn-soft"><%- icon('download') %> <%= t('Example .xml') %></a>
       </div>
