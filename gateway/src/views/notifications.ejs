@@ -127,7 +127,21 @@
       .catch(function (e) { msg.textContent = PM.failed + ' ' + e.message; ev.target.checked = !ev.target.checked; });
   });
   document.getElementById('nc-all-read').addEventListener('click', function () {
-    post('/notifications/mark-read').then(function () { return post('/notifications/dismiss-all'); }).then(function () { items.forEach(markRead); document.getElementById('nc-all-read').disabled = true; apply(); });
+    // read, not removed: the notifications stay in the bell's list, just no longer as new — up to the
+    // newest one on this page, so one that arrived since is still new
+    var upTo = 0;
+    items.forEach(function (el) { upTo = Math.max(upTo, Number(el.getAttribute('data-id')) || 0); });
+    fetch('/notifications/mark-read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ upTo: upTo }) }).then(function () {
+      items.forEach(markRead); document.getElementById('nc-all-read').disabled = true; apply();
+      // the bell on this same page: its marks and badge follow now, not at the next poll
+      document.querySelectorAll('.notification-center-item-unread').forEach(function (el) {
+        if (Number(el.getAttribute('data-notification-id')) <= upTo) el.classList.remove('notification-center-item-unread');
+      });
+      return fetch('/notifications/unread-count').then(function (r) { return r.json(); }).then(function (d) {
+        var badge = document.getElementById('notification-center-badge');
+        if (badge && !d.count) badge.remove(); else if (badge) badge.textContent = d.count > 99 ? '99+' : String(d.count);
+      });
+    }).catch(function () {});
   });
 })();
 </script>

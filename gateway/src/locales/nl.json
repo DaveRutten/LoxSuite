@@ -5517,6 +5517,7 @@
   "All parts": "Alle onderdelen",
   "Administration home": "Beheer-startpagina",
   "no other languages on": "geen andere talen aan",
+  "Remove all notifications from this list": "Alle meldingen uit deze lijst weghalen",
   "/set takes a plain value (1, 0, 21.5, text) or JSON {\"value\": 21.5}.": "/set accepteert een gewone waarde (1, 0, 21.5, tekst) of JSON {\"value\": 21.5}.",
   "← All KNX gateways": "← Alle KNX-gateways",
   "A gateway connected": "Een gateway verbonden",
