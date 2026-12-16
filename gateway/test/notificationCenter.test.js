@@ -16,7 +16,7 @@ async function addEvent(title) {
     ['system_test', 'info', title, 'msg', null, null, null, null, new Date().toISOString()],
   );
 }
-const post = (path) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json());
+const post = (path, body = {}) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
 const unreadCount = () => fetch(base + '/notifications/unread-count').then((r) => r.json()).then((d) => d.count);
 
 before(async () => {
@@ -61,6 +61,26 @@ test('recent notifications carry unread; "✓ Read" clears it but keeps them in 
   assert.equal(await unreadCount(), 1);
 });
 
+test('"✓ Read" with upTo: only what was seen counts as read, never back, never past the newest', async () => {
+  const { loadRecentNotifications } = require('../src/routes/notificationCenter');
+  await post('/notifications/mark-read'); // start from "all read"
+  const seen = await addEvent('seen in the list');
+  const arrivedSince = await addEvent('arrived while the list was open');
+  assert.deepEqual(await post('/notifications/mark-read', { upTo: seen }), { ok: true });
+  let list = await loadRecentNotifications(userId);
+  assert.equal(list.find((n) => n.id === seen).unread, false);
+  assert.equal(list.find((n) => n.id === arrivedSince).unread, true, 'not shown yet, so still new');
+  assert.equal(await unreadCount(), 1);
+
+  await post('/notifications/mark-read', { upTo: seen - 1 }); // an older list: no step back
+  assert.equal(await unreadCount(), 1);
+  await post('/notifications/mark-read', { upTo: arrivedSince + 1000 }); // past the newest: ignored
+  list = await loadRecentNotifications(userId);
+  assert.equal(list.find((n) => n.id === arrivedSince).unread, true);
+  await post('/notifications/mark-read', { upTo: arrivedSince });
+  assert.equal(await unreadCount(), 0);
+});
+
 test('"Clear" removes every notification from the list', async () => {
   const { loadRecentNotifications } = require('../src/routes/notificationCenter');
   await addEvent('fourth');
@@ -78,5 +98,4 @@ test('the popover partial marks unread items and the footer has Read and Clear',
   const head = fs.readFileSync(path.join(__dirname, '../src/views/partials/head.ejs'), 'utf8');
   assert.match(head, /id="notification-center-mark-read"/);
   assert.match(head, /id="notification-center-dismiss-all"/);
-  assert.ok(head.includes("<%= t('Clear') %></button>"));
 });

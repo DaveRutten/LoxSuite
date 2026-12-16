@@ -18,14 +18,20 @@ const router = express.Router();
 // not in this list at all), so the popover can mark what is new and "✓ Read" can clear just that.
 async function loadRecentNotifications(userId) {
   const muted = await mutedTypes(userId);
-  const user = await db.prepare('SELECT last_seen_notification_id FROM users WHERE id = ?').get(userId);
-  const seenUpTo = Number(user?.last_seen_notification_id) || 0;
+  const seenUpTo = await readUpTo(userId);
   const rows = await db.prepare(`
     SELECT * FROM notification_events
     WHERE id NOT IN (SELECT notification_event_id FROM notification_dismissals WHERE user_id = ?)${muted.length ? ` AND event_type NOT IN (${muted.map(() => '?').join(', ')})` : ''}
     ORDER BY id DESC LIMIT 15
   `).all(userId, ...muted);
   return rows.map((r) => ({ ...r, unread: r.id > seenUpTo }));
+}
+
+// The user's "read up to here" watermark: every notification with a higher id is new for them
+// (unless dismissed). req.user (loadUserContext.js) doesn't carry it, so it is read here.
+async function readUpTo(userId) {
+  const user = await db.prepare('SELECT last_seen_notification_id FROM users WHERE id = ?').get(userId);
+  return Number(user?.last_seen_notification_id) || 0;
 }
 
 // ---- What each user wants to get, per category (the Notifications page, "What do I want to get"):
@@ -63,14 +69,12 @@ async function prefsFor(userId) {
 // id — confirmed as a real bug (two unread events, clicking the newer one's source cleared the
 // badge to 0 even though the older one had never been looked at).
 router.get('/unread-count', asyncHandler(async (req, res) => {
-  // req.user (loadUserContext.js) doesn't carry last_seen_notification_id — re-read it directly
-  // rather than widening that object for a value nothing else currently needs.
-  const user = await db.prepare('SELECT last_seen_notification_id FROM users WHERE id = ?').get(req.user.id);
+  const seenUpTo = await readUpTo(req.user.id);
   const muted = await mutedTypes(req.user.id);
   const row = await db.prepare(`
     SELECT COUNT(*) AS n FROM notification_events
     WHERE id > ? AND id NOT IN (SELECT notification_event_id FROM notification_dismissals WHERE user_id = ?)${muted.length ? ` AND event_type NOT IN (${muted.map(() => '?').join(', ')})` : ''}
-  `).get(user.last_seen_notification_id, req.user.id, ...muted);
+  `).get(seenUpTo, req.user.id, ...muted);
   res.json({ count: row.n });
 }));
 
@@ -83,8 +87,20 @@ router.get('/recent', asyncHandler(async (req, res) => {
   res.render('partials/notification-center-items', { recentNotifications: await loadRecentNotifications(req.user.id) });
 }));
 
+// Body { upTo }: read up to the newest notification the user actually saw ("✓ Read" in the bell, "Mark
+// all read" on the Notifications page) — that list can be older than the newest event, and one that
+// arrived since must not count as read without being seen. Never moves the watermark back, never past
+// the newest event. Without upTo ("Clear", "View all"): everything up to now.
 router.post('/mark-read', asyncHandler(async (req, res) => {
-  await db.prepare('UPDATE users SET last_seen_notification_id = (SELECT COALESCE(MAX(id), 0) FROM notification_events) WHERE id = ?').run(req.user.id);
+  const upTo = Number(req.body?.upTo);
+  if (Number.isInteger(upTo) && upTo > 0) {
+    await db.prepare(`
+      UPDATE users SET last_seen_notification_id = ?
+      WHERE id = ? AND last_seen_notification_id < ? AND ? <= (SELECT COALESCE(MAX(id), 0) FROM notification_events)
+    `).run(upTo, req.user.id, upTo, upTo);
+  } else {
+    await db.prepare('UPDATE users SET last_seen_notification_id = (SELECT COALESCE(MAX(id), 0) FROM notification_events) WHERE id = ?').run(req.user.id);
+  }
   res.json({ ok: true });
 }));
 
@@ -140,8 +156,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const from = new Date(Date.now() - 60 * 86400000).toISOString();
   const events = await db.prepare('SELECT * FROM notification_events WHERE created_at >= ? ORDER BY id DESC LIMIT 400').all(from);
   const dismissed = new Set((await db.prepare('SELECT notification_event_id AS id FROM notification_dismissals WHERE user_id = ?').all(req.user.id)).map((r) => r.id));
-  const user = await db.prepare('SELECT last_seen_notification_id FROM users WHERE id = ?').get(req.user.id);
-  const seenUpTo = Number(user?.last_seen_notification_id) || 0;
+  const seenUpTo = await readUpTo(req.user.id);
   const list = events.map((e) => ({ ...e, category: categoryOf(e.event_type).key, unread: e.id > seenUpTo && !dismissed.has(e.id) }));
   const dayOf = (iso) => { const q = localParts(Date.parse(iso)); return `${q.y}-${String(q.m).padStart(2, '0')}-${String(q.d).padStart(2, '0')}`; };
   const counts = {};

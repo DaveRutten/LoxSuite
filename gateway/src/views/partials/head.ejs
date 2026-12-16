@@ -315,7 +315,7 @@
               <div class="notification-center-footer">
                 <a href="/notifications" id="notification-center-view-all"><%= t('View all') %></a>
                 <span class="notification-center-footer-actions">
-                  <button type="button" id="notification-center-mark-read" class="btn-soft" title="<%= t('Mark all read') %>" <%= recentNotifications.some((n) => n.unread) ? '' : 'disabled' %>>✓ <%= t('Read') %></button>
+                  <button type="button" id="notification-center-mark-read" class="btn-soft" title="<%= t('Mark all read') %>" <%= recentNotifications.some((n) => n.unread) ? '' : 'disabled' %>><span aria-hidden="true">✓</span> <%= t('Read') %></button>
                   <button type="button" id="notification-center-dismiss-all" class="btn-soft" title="<%= t('Remove all notifications from this list') %>" <%= recentNotifications.length === 0 ? 'disabled' : '' %>><%= t('Clear') %></button>
                 </span>
               </div>

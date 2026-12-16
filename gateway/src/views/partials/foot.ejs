@@ -573,13 +573,14 @@
     var panel = document.getElementById('notification-center-panel');
     if (!btn || !panel) return;
 
-    function markRead() {
+    // upTo: the newest notification the user saw (see /mark-read); left out = everything up to now.
+    function markRead(upTo) {
       var badge = document.getElementById('notification-center-badge');
       if (badge) badge.remove();
       // Content-Type: application/json is what lets this skip the CSRF token entirely (see
       // middleware/csrf.js) — the route reads no request body, same trick the dashboard panel's
       // own save-as-default/reset-to-default fetch() calls already use (see panel-grid.ejs).
-      fetch('/notifications/mark-read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {});
+      fetch('/notifications/mark-read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(upTo ? { upTo: upTo } : {}) }).catch(function () {});
     }
 
     function applyBadgeCount(count) {
@@ -597,7 +598,7 @@
       }
     }
 
-    // Dismissing one item (see the list click handler below) advances the read watermark past it
+    // Dismissing one item (see the list click handler below) takes it out of the unread count
     // server-side (routes/notificationCenter.js's own /:id/dismiss), so the badge can genuinely
     // have changed — but that always happens WHILE the popover is open, unlike poll()'s own
     // periodic badge refresh a little further down (which deliberately skips updating while open,
@@ -640,7 +641,8 @@
 
     function showEmptyState() {
       if (!list || list.querySelector('.notification-center-empty')) return;
-      list.innerHTML = '<p class="hint notification-center-empty" style="margin:0.6rem 0.9rem;">No notifications yet.</p>';
+      list.innerHTML = '<p class="hint notification-center-empty" style="margin:0.6rem 0.9rem;"></p>';
+      list.firstChild.textContent = <%- JSON.stringify(t('No notifications yet.')).replace(/</g, '\\u003c') %>;
       syncFooterButtons();
     }
 
@@ -679,7 +681,9 @@
       markReadBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         if (markReadBtn.disabled) return;
-        markRead();
+        var upTo = 0;
+        if (list) list.querySelectorAll('.notification-center-item').forEach(function (el) { upTo = Math.max(upTo, Number(el.dataset.notificationId) || 0); });
+        markRead(upTo);
         if (list) list.querySelectorAll('.notification-center-item-unread').forEach(function (el) { el.classList.remove('notification-center-item-unread'); });
         syncFooterButtons();
       });
