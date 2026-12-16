@@ -68,8 +68,17 @@ test('topics: default and custom', () => {
 
 test('custom topic validation', () => {
   assert.deepEqual(H.validateCustomTopic(''), { ok: true, topic: null });
-  assert.deepEqual(H.validateCustomTopic(' home/a/b '), { ok: true, topic: 'home/a/b' });
-  for (const bad of ['home/#', 'home/+/x', '$SYS/x', '/home', 'home/', 'a//b', 'home/x/set', 'home/x/read', 'a b']) assert.equal(H.validateCustomTopic(bad).ok, false, bad);
+  assert.deepEqual(H.validateCustomTopic(' loxsuite/knx/a/b '), { ok: true, topic: 'loxsuite/knx/a/b' });
+  assert.deepEqual(H.validateCustomTopic('loxsuite/knx/living/light'), { ok: true, topic: 'loxsuite/knx/living/light' });
+  for (const bad of ['loxsuite/knx/#', 'loxsuite/knx/+/x', '$SYS/x', '/home', 'loxsuite/knx/', 'a//b', 'loxsuite/knx/x/set', 'loxsuite/knx/x/read', 'loxsuite/knx/a b']) assert.equal(H.validateCustomTopic(bad).ok, false, bad);
+});
+
+test('custom topic validation: own topics only live under loxsuite/knx/', () => {
+  for (const bad of ['home/living/light', 'loxsuite/other/x', 'loxsuite/knx', 'loxsuite/knxx/a', 'loxsuite/miniserver/1/x', 'knx/a']) {
+    const r = H.validateCustomTopic(bad);
+    assert.equal(r.ok, false, bad);
+  }
+  assert.match(H.validateCustomTopic('home/living/light').error, /must start with loxsuite\/knx\//);
 });
 
 test('slugs', () => {
@@ -178,6 +187,37 @@ test('paced queue: clear stops what is left; a failing task does not stop the re
   assert.equal(q.pending, 0);
 });
 
+test('paced queue: one waiting task per key, a cap with a drop counter, keys free again once taken', () => {
+  const timers = [];
+  const q = new H.PacedQueue({ perSecond: 10, maxPending: 3, setTimer: (fn) => { const t = { fn }; timers.push(t); return t; }, clearTimer: () => {} });
+  const ran = [];
+  assert.equal(q.add(() => ran.push('first'), { key: 'a' }), 'queued'); // runs at once, so its key is free again
+  assert.equal(q.add(() => ran.push('a2'), { key: 'a' }), 'queued');
+  assert.equal(q.add(() => ran.push('a3'), { key: 'a' }), 'duplicate');
+  assert.equal(q.add(() => ran.push('b'), { key: 'b' }), 'queued');
+  assert.equal(q.add(() => ran.push('c'), { key: 'c' }), 'queued');
+  assert.equal(q.pending, 3);
+  assert.equal(q.add(() => ran.push('d'), { key: 'd' }), 'full');
+  assert.equal(q.dropped, 1);
+  assert.equal(q.add(() => ran.push('nokey')), 'full', 'the cap counts tasks without a key too');
+  assert.equal(q.dropped, 2);
+  while (timers.length) timers.shift().fn();
+  assert.deepEqual(ran, ['first', 'a2', 'b', 'c']);
+  assert.equal(q.add(() => ran.push('a4'), { key: 'a' }), 'queued', 'a key can be queued again after its task was taken');
+  q.clear();
+  assert.equal(q.keys.size, 0);
+});
+
+test('rate budget: at most N per window, a new window starts fresh', () => {
+  let now = 1000;
+  const b = new H.RateBudget({ limit: 3, windowMs: 1000, now: () => now });
+  assert.deepEqual([b.take(), b.take(), b.take(), b.take(), b.take()], [true, true, true, false, false]);
+  now += 999;
+  assert.equal(b.take(), false);
+  now += 1;
+  assert.deepEqual([b.take(), b.take(), b.take(), b.take()], [true, true, true, false]);
+});
+
 test('ring buffer keeps the last 1000', () => {
   const rb = new H.RingBuffer(1000);
   for (let i = 1; i <= 1500; i += 1) rb.push({ seq: i });
@@ -193,6 +233,35 @@ test('error hints: tunnels full, timeout, refused', () => {
   assert.match(H.explainError(new Error('connect ECONNREFUSED 10.0.0.5:3671')).hint, /refused/i);
   assert.match(H.explainError(new Error('Timed out waiting for the gateway')).hint, /did not answer/i);
   assert.equal(H.explainError(new Error('something odd')).hint, null);
+});
+
+test('timeout hint fits the connection type; a secure tunnel may be in use by another connection', () => {
+  const t = new Error('Timed out waiting for the gateway to answer');
+  assert.match(H.explainError(t).hint, /UDP port 3671/);
+  assert.match(H.explainError(t, { mode: 'tunnel_udp' }).hint, /UDP port 3671/);
+  const tcp = H.explainError(t, { mode: 'tunnel_tcp', secure: false }).hint;
+  assert.match(tcp, /TCP port 3671/);
+  assert.ok(!/UDP|Docker|already be in use/.test(tcp));
+  const secure = H.explainError(t, { mode: 'tunnel_tcp', secure: true }).hint;
+  assert.match(secure, /TCP port 3671/);
+  assert.match(secure, /already be in use by another connection \(ETS, another LoxSuite gateway or a Test/);
+  assert.match(secure, /one connection at a time/);
+});
+
+test('runner: the timeout hint of a secure TCP gateway names TCP and the busy tunnel; the Test says the same', async () => {
+  const knx = require('../src/knx');
+  knx._setDeps({ KNXClient: () => FakeClient, publish: () => true, notify() {}, systemLog() {}, backoff: () => 60000 });
+  const row = { id: 6, name: 'S', slug: 's', mode: 'tunnel_tcp', host: 'h', port: 3671, tunnel_password: 'x' };
+  const r = new knx.KnxRunner(row, []);
+  r.onFailure(new Error('Timed out waiting for the gateway to answer'));
+  assert.match(r.status().hint, /TCP port 3671/);
+  assert.match(r.status().hint, /secure tunnel may already be in use/);
+  r.destroy();
+  class Silent extends EventEmitter { Connect() {} Disconnect() { return Promise.resolve(); } }
+  const t = await knx.testConnection({ ...row, tunnel_password: require('../src/secretCrypto').encrypt('pw') }, { ClientClass: Silent, timeoutMs: 40 });
+  assert.equal(t.ok, false);
+  assert.match(t.hint, /TCP port 3671/);
+  assert.match(t.hint, /secure tunnel may already be in use/);
 });
 
 test('duplicate addresses across gateways', () => {
@@ -252,8 +321,49 @@ test('ETS CSV: simple header, comma / tab / semicolon, column order free, missin
   const nodpt = parseEtsExport('Name;Address\nA;1/1/1\nB;1/1/2');
   assert.equal(nodpt.entries.length, 2);
   assert.equal(nodpt.withoutDpt, 2);
-  assert.match(parseEtsCsv('foo;bar\n1;2').error, /address column/i);
+  assert.match(parseEtsCsv('foo;bar\n1;2').error, /group addresses/i);
   assert.match(parseEtsExport('   ').error, /empty/);
+});
+
+// ETS6's default export has no header row. Synthetic rows, shaped like the real thing.
+const q = (cells, sep) => cells.map((c) => `"${c}"`).join(sep);
+const HEADERLESS_11 = [
+  ['Lights', '0/-/-', '', '', '', '', 'Auto'],
+  ['Switch hall', '0/0/1', '', '', '', 'DPST-1-1', 'Auto'],
+  ['Dim hall', '0/0/2', '', '', 'wall dimmer', 'DPST-5-1', 'Auto'],
+  ['Temp, living', '0/1/3', '', '', '', 'DPST-9-1 DPT-9', 'Auto'],
+  ['Spare', '0/1/4', '', '', '', '', 'Auto'],
+  ['Sub line', '0/1/-', '', '', '', '', 'Auto'],
+];
+const HEADERLESS_31 = [
+  ['Lights', '', '', '0/-/-', '', '', '', '', 'Auto'],
+  ['Lights', 'Hall', '', '0/1/-', '', '', '', '', 'Auto'],
+  ['Lights', 'Hall', 'Switch', '0/1/1', '', '', '', 'DPST-1-1', 'Auto'],
+  ['Lights', 'Hall', 'Dim value', '0/1/2', '', '', '', 'DPST-5-1', 'Auto'],
+  ['Lights', 'Hall', 'No type', '0/1/3', '', '', '', '', 'Auto'],
+];
+
+test('ETS CSV without a header row (ETS6 default, format 1/1): tab, ; and , separated, CRLF, quoted, BOM', () => {
+  for (const [sep, bom] of [['\t', ''], [';', ''], [',', ''], ['\t', '\uFEFF']]) {
+    const text = bom + HEADERLESS_11.map((r) => q(r, sep)).join('\r\n') + '\r\n';
+    const r = parseEtsExport(text);
+    assert.equal(r.error, undefined, JSON.stringify(sep));
+    assert.deepEqual(r.entries.map((e) => [e.address, e.name, e.dpt]), [
+      ['0/0/1', 'Switch hall', '1.001'], ['0/0/2', 'Dim hall', '5.001'], ['0/1/3', 'Temp, living', '9.001'], ['0/1/4', 'Spare', null],
+    ], `separator ${JSON.stringify(sep)} bom ${!!bom}`);
+    assert.equal(r.withoutDpt, 1);
+    assert.equal(r.skipped.length, 0, 'the group lines 0/-/- and 0/1/- are no errors');
+  }
+});
+
+test('ETS CSV without a header row, format 3/1 (Main; Middle; Sub; Address): the name is the sub group', () => {
+  const r = parseEtsExport(HEADERLESS_31.map((x) => q(x, ';')).join('\n'));
+  assert.deepEqual(r.entries.map((e) => [e.address, e.name, e.dpt]), [['0/1/1', 'Switch', '1.001'], ['0/1/2', 'Dim value', '5.001'], ['0/1/3', 'No type', null]]);
+  assert.equal(r.withoutDpt, 1);
+});
+
+test('ETS CSV without a header row: nothing that looks like an address is an error that names both layouts', () => {
+  assert.match(parseEtsExport('"a"\t"b"\n"c"\t"d"').error, /with or without a header row/);
 });
 
 test('ETS CSV: a repeated address keeps the last row; bad addresses are reported', () => {
@@ -388,6 +498,53 @@ test('runner: /set writes for write/both; refuses and logs for read-only, bad pa
   runner.destroy();
 });
 
+test('runner: refused messages are logged once per reason category, never keyed by the payload, and the key map is bounded', async () => {
+  const { runner, logs } = setup([A('4/0/1', '9.001', 'both')], { writesPerSecond: 100000 });
+  runner.start();
+  FakeClient.last.up();
+  for (let i = 0; i < 50; i += 1) await runner.handleSet('4/0/1', `junk-${i}-${'x'.repeat(500)}`);
+  assert.equal(runner.status().refused, 50);
+  assert.equal(logs.length, 1, 'one system log line for 50 different bad payloads');
+  assert.ok(logs[0].length < 400, 'the payload is truncated in the message');
+  assert.equal(runner.refusedLogged.size, 1);
+  assert.ok([...runner.refusedLogged.keys()].every((k) => !/junk/.test(k)), 'the key holds no payload text');
+  assert.ok(runner.logLines.every((l) => !l.reason || l.reason.length < 200));
+  // bounded: many addresses with a refusal each
+  const rows = [];
+  for (let i = 1; i <= 300; i += 1) rows.push(A(`7/0/${i}`, '9.001', 'read'));
+  runner.setAddresses(rows);
+  for (let i = 1; i <= 300; i += 1) await runner.handleSet(`7/0/${i}`, '1');
+  assert.ok(runner.refusedLogged.size <= 200);
+  runner.destroy();
+});
+
+test('runner: more than 20 /set per second are dropped and counted, not written', async () => {
+  const { runner, logs } = setup([A('4/0/1', '9.001', 'both')]);
+  runner.start();
+  FakeClient.last.up();
+  for (let i = 0; i < 60; i += 1) await runner.handleSet('4/0/1', String(i % 30));
+  assert.equal(FakeClient.last.writes.length, 20);
+  assert.equal(runner.status().dropped, 40);
+  assert.equal(logs.filter((l) => /dropped/.test(l)).length, 1, 'logged once');
+  runner.destroy();
+});
+
+test('runner: a flood of /read makes one pending read per address and the queue is capped at 500', async () => {
+  const rows = [];
+  for (let i = 1; i <= 700; i += 1) rows.push(A(`8/${Math.floor(i / 200)}/${i % 200 + 1}`, '9.001', 'read'));
+  const { runner } = setup(rows, { readsPerSecond: 0.1 });
+  runner.start();
+  FakeClient.last.up();
+  const addresses = [...runner.addresses.keys()];
+  for (let i = 0; i < 20; i += 1) runner.handleRead(addresses[0]); // the same address again and again
+  assert.ok(runner.status().pendingReads <= 1);
+  for (const a of addresses) runner.handleRead(a);
+  assert.equal(runner.status().pendingReads, 500);
+  assert.ok(runner.status().dropped > 0);
+  assert.equal(runner.status().dropped, 200, '500 wait, the rest of the 699 other addresses is dropped');
+  runner.destroy();
+});
+
 test('runner: retained /set messages are ignored, live ones reach the runner', async () => {
   const { knx, runner } = setup([A('1/0/1', '1.001', 'write')]);
   knx._runners.set(1, runner);
@@ -473,13 +630,12 @@ test('runner: error -> offline, retry with backoff, tunnels-full hint, notificat
   assert.deepEqual(backoffs, [0]);
   assert.ok(runner.status().nextRetryAt);
   await new Promise((r) => setTimeout(r, 60));
-  assert.equal(notes.length, 1);
-  assert.equal(notes[0].status, 'failing');
-  assert.equal(notes[0].gw.name, 'Villa');
+  assert.deepEqual(notes.map((n) => n.status), ['ok', 'failing']); // 'ok' of the first connect, then the outage
+  assert.equal(notes[1].gw.name, 'Villa');
   runner.connect(); // the retry
   FakeClient.last.up();
   await new Promise((r) => setImmediate(r));
-  assert.equal(notes[1].status, 'ok');
+  assert.equal(notes[2].status, 'ok');
   assert.equal(runner.status().attempt, 0);
   runner.destroy();
 });
@@ -492,8 +648,52 @@ test('runner: a short outage raises no notification', async () => {
   runner.connect();
   FakeClient.last.up();
   await new Promise((r) => setTimeout(r, 120));
-  assert.equal(notes.length, 0);
+  assert.ok(notes.every((n) => n.status === 'ok'), 'no failing message for a short outage');
   runner.destroy();
+});
+
+test('runner: every successful connect sends ok, also for a rebuilt runner that never saw the outage', async () => {
+  // The recovery message must not depend on state in the runner (lost when the row is saved or after a restart):
+  // checkKnxGatewayStatus compares with the state kept in the notification rule.
+  const a = setup([A('2/0/1', '9.001')]);
+  a.runner.start();
+  FakeClient.last.up();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(a.notes.map((n) => n.status), ['ok']);
+  a.runner.destroy();
+  const b = setup([A('2/0/1', '9.001')]); // a new runner for the same gateway
+  b.runner.start();
+  FakeClient.last.up();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(b.notes.map((n) => n.status), ['ok']);
+  b.runner.destroy();
+});
+
+test('runner: status() has the address the tunnel assigned (physAddr of the client), only while online', () => {
+  const { runner } = setup([A('2/0/1', '9.001')]);
+  runner.start();
+  assert.equal(runner.status().assignedAddress, null);
+  FakeClient.last.physAddr = { toString: () => '1.1.254' };
+  assert.equal(runner.status().assignedAddress, null, 'not online yet');
+  FakeClient.last.up();
+  assert.equal(runner.status().assignedAddress, '1.1.254');
+  FakeClient.last.physAddr = '';
+  assert.equal(runner.status().assignedAddress, null);
+  runner.destroy();
+});
+
+test('runner: destroy with clearRetained empties the retained value topics of its addresses (not for a plain destroy)', () => {
+  const rows = [A('2/0/1', '9.001'), A('2/0/2', '9.001', 'both', { custom_topic: 'loxsuite/knx/own/t' }), A('2/0/3', '9.001', 'write')];
+  const a = setup(rows);
+  a.runner.start();
+  a.runner.destroy({ offline: true });
+  assert.ok(!a.published.some((p) => p.payload === '' && p.topic !== 'loxsuite/knx/villa/status'), 'a shutdown keeps the values');
+  const b = setup(rows);
+  b.runner.start();
+  b.runner.destroy({ offline: true, clearRetained: true });
+  const cleared = b.published.filter((p) => p.payload === '' && p.opts.retain).map((p) => p.topic).sort();
+  assert.deepEqual(cleared, ['loxsuite/knx/own/t', 'loxsuite/knx/villa/2/0/1'], 'only addresses that publish values');
+  assert.equal(lastPub(b.published, 'loxsuite/knx/villa/status').payload, 'offline');
 });
 
 test('runner: changed addresses clear the retained topic of the old one and move the value to the new topic', () => {
@@ -571,8 +771,9 @@ test('connect test: an error gives message and hint, and still cleans up', async
   resetFake((c) => setImmediate(() => c.emit('error', new Error('connect ECONNREFUSED 10.9.9.9:3671'))));
   const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
   assert.equal(r.ok, false);
-  assert.match(r.error, /ECONNREFUSED/);
-  assert.match(r.hint, /refused the connection/);
+  assert.equal(r.error, 'No KNXnet/IP gateway answered at this address.');
+  assert.ok(!/ECONNREFUSED|10\.9\.9\.9/.test(JSON.stringify(r)), 'no raw socket error');
+  assert.ok(r.hint);
   assert.equal(FakeTestClient.instances[0].disconnects, 1);
   assert.equal(knx._testsRunning.size, 0);
 });
@@ -582,7 +783,7 @@ test('connect test: a client that throws on Connect() is an error too', async ()
   resetFake(() => { throw new Error('socket exploded'); });
   const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
   assert.equal(r.ok, false);
-  assert.match(r.error, /socket exploded/);
+  assert.equal(r.error, 'No KNXnet/IP gateway answered at this address.');
   assert.equal(FakeTestClient.instances[0].disconnects, 1);
 });
 
@@ -591,8 +792,8 @@ test('connect test: a gateway that never answers times out, with a hint, and the
   resetFake(() => {});
   const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 60 });
   assert.equal(r.ok, false);
-  assert.match(r.error, /Timed out/);
-  assert.match(r.hint, /did not answer/);
+  assert.equal(r.error, 'No KNXnet/IP gateway answered at this address.');
+  assert.ok(r.hint);
   assert.equal(FakeTestClient.instances[0].disconnects, 1);
   assert.equal(knx._testsRunning.size, 0);
 });
@@ -607,18 +808,18 @@ test('connect test: a Disconnect that never finishes does not hang the test', as
   assert.ok(Date.now() - t0 < 1500);
 });
 
-test('connect test: a second test of the same host:port is refused while one runs; another host is fine', async () => {
+test('connect test: only one test at a time in the whole app, also for another host', async () => {
   const knx = require('../src/knx');
   resetFake(() => {});
   const first = knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 2000 });
   const second = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 2000 });
   assert.equal(second.ok, false);
   assert.equal(second.busy, true);
+  assert.match(second.error, /test is already running/);
   assert.equal(FakeTestClient.instances.length, 1, 'the refused test never created a client');
-  const other = knx.testConnection({ ...ROW, host: '10.9.9.10' }, { ClientClass: FakeTestClient, timeoutMs: 2000 });
-  assert.equal(FakeTestClient.instances.length, 2);
-  FakeTestClient.instances[1].emit('connected');
-  assert.equal((await other).ok, true);
+  const other = await knx.testConnection({ ...ROW, host: '10.9.9.10' }, { ClientClass: FakeTestClient, timeoutMs: 2000 });
+  assert.equal(other.busy, true, 'another host is refused too');
+  assert.equal(FakeTestClient.instances.length, 1);
   FakeTestClient.instances[0].emit('connected');
   assert.equal((await first).ok, true);
   // after it finished, the same host:port can be tested again
@@ -633,4 +834,15 @@ test('connect test: bad secrets in the row come back as an error, not a throw', 
   assert.equal(r.ok, false);
   assert.ok(r.error);
   assert.equal(knx._testsRunning.size, 0);
+});
+
+test('connect test: KNX-specific errors keep their message and hint (tunnels full, connection type, secure)', async () => {
+  const knx = require('../src/knx');
+  for (const [msg, hint] of [['Invalid Connection Type', /ETS/], ['E_NO_MORE_CONNECTIONS', /tunnels/i], ['Secure session status: authentication failed', /secure session/i]]) {
+    resetFake((c) => setImmediate(() => c.emit('error', new Error(msg))));
+    const r = await knx.testConnection(ROW, { ClientClass: FakeTestClient, timeoutMs: 1000 });
+    assert.equal(r.ok, false);
+    assert.equal(r.error, msg);
+    assert.match(r.hint, hint);
+  }
 });

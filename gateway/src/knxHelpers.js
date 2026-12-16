@@ -253,13 +253,15 @@ function addressTopic(slug, address, customTopic) {
 const setTopic = (slug, address, customTopic) => `${addressTopic(slug, address, customTopic)}/set`;
 const readTopic = (slug, address, customTopic) => `${addressTopic(slug, address, customTopic)}/read`;
 
-// A custom topic must be a plain topic: no wildcards, no $-topics, no empty levels, and not itself a
-// /set or /read topic.
+// A custom topic must be a plain topic under loxsuite/knx/ (so the broker rules that guard the KNX command
+// topics cover it and a custom topic can never point at another module's topics): no wildcards, no
+// $-topics, no empty levels, and not itself a /set or /read topic.
 function validateCustomTopic(input) {
   const t = String(input ?? '').trim();
   if (!t) return { ok: true, topic: null };
   if (/[+#\s]/.test(t)) return { ok: false, error: 'A topic cannot contain wildcards (+ #) or spaces.' };
   if (t.startsWith('$') || t.startsWith('/') || t.endsWith('/') || t.includes('//')) return { ok: false, error: 'Use a plain topic such as home/knx/living/temperature.' };
+  if (!t.startsWith(`${TOPIC_ROOT}/`) || t.length === TOPIC_ROOT.length + 1) return { ok: false, error: `An own topic must start with ${TOPIC_ROOT}/, for example ${TOPIC_ROOT}/living/temperature.` };
   if (/\/(set|read)$/.test(t)) return { ok: false, error: 'The topic cannot end in /set or /read, those are added automatically.' };
   if (t.length > 200) return { ok: false, error: 'The topic is too long.' };
   return { ok: true, topic: t };
@@ -294,37 +296,69 @@ function backoffMs(attempt) {
 
 // Runs queued tasks one at a time, `perSecond` per second at most. The timer functions are injectable
 // so a test can drive it with a fake clock.
+//   maxPending : the queue never grows past this; a task that does not fit is dropped and counted (`dropped`)
+//   add(task, { key }) : at most one waiting task per key (a second one for the same key is coalesced).
+//                        -> 'queued' | 'duplicate' | 'full'
 class PacedQueue {
-  constructor({ perSecond = 10, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+  constructor({ perSecond = 10, maxPending = Infinity, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
     this.intervalMs = Math.max(1, Math.round(1000 / Math.max(0.1, perSecond)));
+    this.maxPending = maxPending;
     this.setTimer = setTimer;
     this.clearTimer = clearTimer;
     this.tasks = [];
+    this.keys = new Set();
+    this.dropped = 0;
     this.timer = null;
     this.running = false;
   }
 
   get pending() { return this.tasks.length; }
 
-  add(task) {
-    this.tasks.push(task);
+  add(task, { key } = {}) {
+    if (key !== undefined && this.keys.has(key)) return 'duplicate';
+    if (this.tasks.length >= this.maxPending) { this.dropped += 1; return 'full'; }
+    this.tasks.push({ task, key });
+    if (key !== undefined) this.keys.add(key);
     if (!this.running) this.run();
+    return 'queued';
   }
 
   run() {
     this.running = true;
     const next = this.tasks.shift();
     if (!next) { this.running = false; this.timer = null; return; }
-    try { const r = next(); if (r && typeof r.catch === 'function') r.catch(() => {}); } catch { /* one task failing must not stop the rest */ }
+    if (next.key !== undefined) this.keys.delete(next.key);
+    try { const r = next.task(); if (r && typeof r.catch === 'function') r.catch(() => {}); } catch { /* one task failing must not stop the rest */ }
     this.timer = this.setTimer(() => this.run(), this.intervalMs);
     this.timer?.unref?.();
   }
 
   clear() {
     this.tasks = [];
+    this.keys.clear();
     if (this.timer) this.clearTimer(this.timer);
     this.timer = null;
     this.running = false;
+  }
+}
+
+// At most `limit` takes per `windowMs` (default 1 s): a fixed window, enough to stop a flood of MQTT
+// commands from becoming a flood of telegrams on the bus. take() -> true when allowed.
+class RateBudget {
+  constructor({ limit = 20, windowMs = 1000, now = Date.now } = {}) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+    this.windowStart = 0;
+    this.used = 0;
+  }
+
+  take() {
+    const t = this.now();
+    if (t - this.windowStart >= this.windowMs) { this.windowStart = t; this.used = 0; }
+    if (this.used >= this.limit) return false;
+    this.used += 1;
+    return true;
   }
 }
 
@@ -342,8 +376,20 @@ class RingBuffer {
 
 // ------------------------------------------------------------------ text helpers
 
-// A connection error -> { message, hint } where the hint tells what to try.
-function explainError(err) {
+// The hint for "the gateway did not answer", per connection type. `ctx`: { mode, secure }.
+// A secure tunnel user allows one connection at a time, and a gateway with its tunnel in use may simply stay silent.
+function timeoutHint({ mode, secure } = {}) {
+  if (mode === 'tunnel_tcp') {
+    let hint = 'The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN) and that TCP port 3671 is not blocked.';
+    if (secure) hint += ' The secure tunnel may already be in use by another connection (ETS, another LoxSuite gateway or a Test with the same tunnel user): each secure tunnel user allows one connection at a time.';
+    return hint;
+  }
+  return 'The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing), and that UDP port 3671 is not blocked.';
+}
+
+// A connection error -> { message, hint } where the hint tells what to try. `ctx` ({ mode, secure }) makes the
+// timeout hint fit the connection type.
+function explainError(err, ctx = {}) {
   const message = String(err?.message || err || 'Unknown error');
   const m = message.toLowerCase();
   let hint = null;
@@ -359,7 +405,7 @@ function explainError(err) {
   } else if (/econnrefused|connection refused/.test(m)) {
     hint = 'The gateway refused the connection. Check the IP address and port (usually 3671) and that it accepts this kind of connection (UDP, TCP or secure).';
   } else if (/etimedout|timed out|timeout|ehostunreach|enetunreach|no response/.test(m)) {
-    hint = 'The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing), and that UDP port 3671 is not blocked.';
+    hint = timeoutHint(ctx);
   } else if (/enotfound|eai_again/.test(m)) {
     hint = 'The host name could not be found. Use the gateway\'s IP address.';
   }
@@ -387,5 +433,5 @@ module.exports = {
   normalizeDpt, isKnownDpt, dptKind, dptOptions,
   parseSetPayload, valueToPayload, decodeValue,
   slugify, slugOk, uniqueSlug, statusTopic, addressTopic, setTopic, readTopic, validateCustomTopic, buildTopicIndex,
-  publishesValues, allowsWrite, backoffMs, PacedQueue, RingBuffer, explainError, findDuplicateAddresses, toHex,
+  publishesValues, allowsWrite, backoffMs, PacedQueue, RateBudget, RingBuffer, explainError, findDuplicateAddresses, toHex,
 };

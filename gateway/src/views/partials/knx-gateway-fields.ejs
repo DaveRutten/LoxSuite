@@ -14,7 +14,7 @@
   </div>
   <div><label><%= t('IP address') %></label><input type="text" name="host" value="<%= gw.host %>" placeholder="192.168.1.50"></div>
   <div><label><%= t('Port') %></label><input type="text" name="port" value="<%= gw.port %>" placeholder="3671"></div>
-  <div><label><%= t('Individual address') %></label><input type="text" name="physical_address" value="<%= gw.physical_address || '' %>" placeholder="1.1.250"></div>
+  <div><label><%= t('Individual address') %></label><input type="text" name="physical_address" value="<%= gw.physical_address || '' %>" placeholder="1.1.250"><span class="hint"><%= t('Tunnelling: the gateway assigns a free tunnel, so this is only a preference (KNX Secure: it selects the tunnel from the keyring). Routing: the sender address LoxSuite uses on the line.') %></span></div>
   <div><label><%= t('Enabled') %></label><%- toggleSwitch('enabled', !!gw.enabled) %></div>
 </div>
 <p class="hint"><%= t('Tunnelling uses one of the tunnels of the gateway (a KNX IP interface has only a few). Routing needs an individual address for LoxSuite that is free on your line, and a router that passes multicast; in Docker that needs host networking or a macvlan network (the default bridge network does not pass multicast). Tunnelling works from a bridge network.') %></p>
@@ -34,5 +34,6 @@
   </div>
   <% if (!isNew && (gw.has_keyring || gw.has_tunnel_password || gw.has_keyring_password || gw.has_tunnel_user)) { %>
     <label style="display:block; margin-top:0.5rem;"><input type="checkbox" name="clear_secrets" value="1"> <%= t('Remove the stored secure settings') %></label>
+    <p class="hint"><%= t('Changing the connection type, IP address or port also removes the stored secure settings: enter them again for the new address.') %></p>
   <% } %>
 </details>

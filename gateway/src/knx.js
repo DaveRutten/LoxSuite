@@ -10,6 +10,8 @@
 //                 for addresses whose direction is not write/both. <topic>/read sends a GroupValueRead
 //                 (the answer arrives as a normal telegram). Retained /set messages are ignored, so a
 //                 stale command on the broker can never replay itself on the bus after a restart.
+//                 Flood protection per gateway: max 20 /set per second (the rest is dropped and counted),
+//                 at most one pending GroupValueRead per address, a read queue of max 500.
 //   status        loxsuite/knx/<slug>/status = online/offline (retained). More than 5 minutes offline, and
 //                 the recovery, raise a notification (notifications.checkKnxGatewayStatus).
 //
@@ -33,6 +35,10 @@ const READS_PER_SECOND = 10;
 const MONITOR_MAX = 1000;
 const LOG_MAX = 200;
 const REFUSED_LOG_EVERY_MS = 10 * 60 * 1000;
+const REFUSED_LOG_KEYS_MAX = 200;
+const READ_QUEUE_MAX = 500;
+const WRITES_PER_SECOND = 20;
+const REFUSED_DETAIL_MAX = 100;
 const TEST_TIMEOUT_MS = 10 * 1000;
 const TEST_CLOSE_MS = 2 * 1000;
 
@@ -56,6 +62,7 @@ const defaultDeps = {
   testTimeoutMs: TEST_TIMEOUT_MS,
   offlineNotifyMs: OFFLINE_NOTIFY_MS,
   readsPerSecond: READS_PER_SECOND,
+  writesPerSecond: WRITES_PER_SECOND,
   backoff: H.backoffMs,
   extraClientOptions: {}, // tests: { localIPAddress: '127.0.0.1' }
 };
@@ -79,20 +86,20 @@ function buildClientOptions(row, { decryptFn = decrypt } = {}) {
   const individual = H.normalizeIndividualAddress(row.physical_address);
   const port = Number(row.port) || H.DEFAULT_PORT;
 
+  // The ETS keyring (file content + its password) is the same for routing and TCP tunnelling.
+  const withKeyring = (opts, extra = {}) => Object.assign(opts, {
+    isSecureKNXEnabled: true,
+    secureTunnelConfig: { knxkeys_buffer: Buffer.from(keyring, 'utf8'), knxkeys_password: keyringPassword, ...extra },
+  });
+
   if (row.mode === 'routing') {
     const opts = { ...base, hostProtocol: 'Multicast', ipAddr: row.host || H.DEFAULT_MULTICAST, ipPort: port, physAddr: individual || undefined };
-    if (keyring) {
-      opts.isSecureKNXEnabled = true;
-      opts.secureTunnelConfig = { knxkeys_buffer: Buffer.from(keyring, 'utf8'), knxkeys_password: keyringPassword };
-    }
-    return opts;
+    return keyring ? withKeyring(opts) : opts;
   }
   if (row.mode === 'tunnel_tcp') {
     const opts = { ...base, hostProtocol: 'TunnelTCP', ipAddr: row.host, ipPort: port, isSecureKNXEnabled: false };
     if (keyring) {
-      opts.isSecureKNXEnabled = true;
-      opts.secureTunnelConfig = { knxkeys_buffer: Buffer.from(keyring, 'utf8'), knxkeys_password: keyringPassword };
-      if (individual) opts.secureTunnelConfig.tunnelInterfaceIndividualAddress = individual;
+      withKeyring(opts, individual ? { tunnelInterfaceIndividualAddress: individual } : {});
     } else if (tunnelPassword) {
       opts.isSecureKNXEnabled = true;
       opts.secureTunnelConfig = { tunnelUserPassword: tunnelPassword };
@@ -109,12 +116,20 @@ function buildClientOptions(row, { decryptFn = decrypt } = {}) {
 // ------------------------------------------------------------------ connection test
 
 // "Test" button: connect once with a temporary client, wait for 'connected' (default 10 s), close again.
-// Never touches the running runners or the database. One test per host:port at a time (a KNX IP interface
-// has only a few tunnels). The client is always closed, also after an error or a timeout.
+// Never touches the running runners or the database. One test at a time in the whole app (a KNX IP interface
+// has only a few tunnels, and the endpoint must not be usable to scan the network in parallel). The client
+// is always closed, also after an error or a timeout.
 //   row  : a gateway row-like object (secrets encrypted, as stored) -> buildClientOptions
 //   opts : { ClientClass, timeoutMs, closeMs, extraClientOptions } (tests inject a fake client class)
 // -> { ok: true, ms } | { ok: false, error, hint, busy? }
+// Only errors that tell something about KNX itself (tunnels full, tunnel type refused, secure session or keyring
+// problems) are passed on; a refused socket, a timeout or an unexpected reply says nothing about KNX and must
+// not turn the endpoint into a port scanner for the internal network, so those get one generic answer.
+const TEST_KEY = 'test'; // a Set, so the tests can see that it is empty again
 const testsRunning = new Set();
+const KNX_SPECIFIC_ERROR = /no more connections|e_no_more|0x24\b|invalid connection type|e_connection_type|0x22\b|keyring|signature verification|secure session|session.*(auth|denied)|unauthor|user.?id|wrong.*password/i;
+const GENERIC_TEST_ERROR = 'No KNXnet/IP gateway answered at this address.';
+const GENERIC_TEST_HINT = 'Check the IP address and port (usually 3671), that LoxSuite can reach the gateway (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing) and that the gateway accepts this kind of connection.';
 
 async function closeQuietly(client, closeMs) {
   if (!client) return;
@@ -132,16 +147,20 @@ async function closeQuietly(client, closeMs) {
 async function testConnection(row, opts = {}) {
   const timeoutMs = opts.timeoutMs ?? deps.testTimeoutMs;
   const closeMs = opts.closeMs ?? TEST_CLOSE_MS;
-  const key = `${row.host || H.DEFAULT_MULTICAST}:${Number(row.port) || H.DEFAULT_PORT}`;
-  if (testsRunning.has(key)) {
-    return { ok: false, busy: true, error: 'A test of this gateway is already running.', hint: 'Wait for it to finish: a KNX IP interface has only a few tunnels.' };
+  if (testsRunning.has(TEST_KEY)) {
+    return { ok: false, busy: true, error: 'A test is already running.', hint: 'Wait for it to finish: a KNX IP interface has only a few tunnels.' };
   }
-  testsRunning.add(key);
+  testsRunning.add(TEST_KEY);
   const started = Date.now();
+  const ctx = { mode: row.mode, secure: !!(row.keyring || row.tunnel_password) };
   let client = null;
   try {
+    let clientOptions;
+    try { clientOptions = buildClientOptions(row); } catch {
+      return { ok: false, error: 'The stored secrets could not be read.', hint: 'Enter the keyring, its password or the tunnel password again and save.' };
+    }
     const KNXClient = opts.ClientClass || deps.KNXClient();
-    client = new KNXClient({ ...buildClientOptions(row), ...(opts.extraClientOptions || deps.extraClientOptions) });
+    client = new KNXClient({ ...clientOptions, ...(opts.extraClientOptions || deps.extraClientOptions) });
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Timed out waiting for the gateway to answer')), timeoutMs);
       const fail = (e) => { clearTimeout(timer); reject(e instanceof Error ? e : new Error(String(e?.message || e || 'Unknown error'))); };
@@ -152,12 +171,31 @@ async function testConnection(row, opts = {}) {
     });
     return { ok: true, ms: Date.now() - started };
   } catch (err) {
-    const { message, hint } = H.explainError(err);
-    return { ok: false, error: message, hint };
+    if (KNX_SPECIFIC_ERROR.test(String(err?.message || err))) {
+      const { message, hint } = H.explainError(err, ctx);
+      return { ok: false, error: message, hint };
+    }
+    // the hint of a timeout is the one of the runner (TCP vs UDP, busy secure tunnel); other errors get the general one
+    return { ok: false, error: GENERIC_TEST_ERROR, hint: H.explainError(err, ctx).hint || GENERIC_TEST_HINT };
   } finally {
     await closeQuietly(client, closeMs);
-    testsRunning.delete(key);
+    testsRunning.delete(TEST_KEY);
   }
+}
+
+// A Test of a stored gateway whose runner is online must not open a second connection: a KNX IP interface
+// (and above all a secure tunnel user, one connection at a time) may never answer it, which looks like a failure
+// of a gateway that works. `row` = the settings under test, `existing` = the stored row.
+//   -> null (go ahead and test) | { ok: true, alreadyConnected: true, assignedAddress }
+//      | { ok: false, collides: true } (settings changed on a secure gateway that is online)
+const CONNECTION_FIELDS = ['mode', 'host', 'port', 'physical_address', 'tunnel_user_id', 'tunnel_password', 'keyring', 'keyring_name', 'keyring_password'];
+function liveTestAnswer(id, row, existing) {
+  const runner = runners.get(Number(id));
+  if (!runner || runner.state !== 'online') return null;
+  const same = CONNECTION_FIELDS.every((f) => String(row[f] ?? '') === String(existing[f] ?? ''));
+  if (same) return { ok: true, alreadyConnected: true, assignedAddress: runner.assignedAddress() };
+  if (runner.row.keyring || runner.row.tunnel_password) return { ok: false, collides: true };
+  return null; // a plain tunnel with other settings: a second tunnel is normally available
 }
 
 // ------------------------------------------------------------------ runner
@@ -182,12 +220,15 @@ class KnxRunner {
     this.tx = 0;
     this.lastTelegramAt = null;
     this.refused = 0;
-    this.refusedLogged = new Map();
+    this.dropped = 0; // /set messages over the write budget
+    this.droppedLoggedAt = 0;
+    this.refusedLogged = new Map(); // "address|category" -> time of the last system log line (bounded)
     this.destroyed = false;
     this.offlineSince = Date.now();
     this.offlineNotified = false;
     this.timers = { connect: null, retry: null, offline: null };
-    this.readQueue = new H.PacedQueue({ perSecond: deps.readsPerSecond });
+    this.readQueue = new H.PacedQueue({ perSecond: deps.readsPerSecond, maxPending: READ_QUEUE_MAX });
+    this.writeBudget = new H.RateBudget({ limit: deps.writesPerSecond });
     this.setAddresses(addressRows || [], { initial: true });
   }
 
@@ -262,17 +303,18 @@ class KnxRunner {
     this.offlineSince = null;
     this.log('connected');
     this.publishStatus();
-    if (this.offlineNotified) {
-      this.offlineNotified = false;
-      this.notify('ok', 'connected again');
-    }
+    this.offlineNotified = false;
+    // Every successful connect says 'ok'. checkKnxGatewayStatus only acts on a change from 'failing' (kept
+    // in the notification rule, not here), so a rebuilt runner or a restart after a long outage still
+    // sends the recovery message, and a plain reconnect sends nothing.
+    this.notify('ok', 'connected again');
     this.queueReads([...this.addresses.keys()]);
   }
 
   // Any error or disconnect: go offline (once), drop the client and retry later with backoff.
   onFailure(err) {
     if (this.destroyed) return;
-    const { message, hint } = H.explainError(err);
+    const { message, hint } = H.explainError(err, { mode: this.mode, secure: !!(this.row.keyring || this.row.tunnel_password) });
     const wasOnline = this.state === 'online';
     this.lastError = message;
     this.hint = hint;
@@ -337,8 +379,13 @@ class KnxRunner {
   queueReads(addresses) {
     for (const address of addresses) {
       const a = this.addresses.get(address);
-      if (a && a.dpt && a.read_on_start) this.readQueue.add(() => this.sendRead(address));
+      if (a && a.dpt && a.read_on_start) this.enqueueRead(address);
     }
+  }
+
+  // One pending GroupValueRead per address; a full queue drops the request (counted).
+  enqueueRead(address) {
+    if (this.readQueue.add(() => this.sendRead(address), { key: address }) === 'full') this.dropped += 1;
   }
 
   sendRead(address) {
@@ -382,23 +429,29 @@ class KnxRunner {
     else this.handleRead(address);
   }
 
-  refuse(address, reason) {
+  // `category` is a fixed text (it keys the "log once per 10 minutes" rule); `detail` may hold something derived
+  // from the payload, so it only goes into a truncated message and never into the key. The key map is bounded.
+  refuse(address, category, detail = '') {
     this.refused += 1;
-    this.log('refused', { address, reason });
-    const key = `${address}|${reason}`;
+    const text = detail ? `${category}: ${String(detail).slice(0, REFUSED_DETAIL_MAX)}` : category;
+    this.log('refused', { address, reason: text });
+    const key = `${address}|${category}`;
     const now = Date.now();
     if (now - (this.refusedLogged.get(key) || 0) < REFUSED_LOG_EVERY_MS) return;
+    this.refusedLogged.delete(key);
     this.refusedLogged.set(key, now);
-    Promise.resolve(deps.systemLog(`KNX gateway "${this.row.name}": a message on the /set topic of ${address} was refused (${reason})`)).catch(() => {});
+    while (this.refusedLogged.size > REFUSED_LOG_KEYS_MAX) this.refusedLogged.delete(this.refusedLogged.keys().next().value);
+    Promise.resolve(deps.systemLog(`KNX gateway "${this.row.name}": a message on the /set topic of ${address} was refused (${text})`)).catch(() => {});
   }
 
   async handleSet(address, payload) {
     const a = this.addresses.get(address);
     if (!a) return;
+    if (!this.writeBudget.take()) { this.noteDropped(); return; }
     if (!H.allowsWrite(a.direction)) { this.refuse(address, 'its direction is "read", not "write" or "both"'); return; }
     if (this.state !== 'online' || !this.client) { this.refuse(address, 'the gateway is offline'); return; }
     const parsed = H.parseSetPayload(payload, a.dpt);
-    if (!parsed.ok) { this.refuse(address, parsed.error); return; }
+    if (!parsed.ok) { this.refuse(address, 'the payload was refused', parsed.error); return; }
     try {
       await this.client.write(address, parsed.value, parsed.dpt);
     } catch (e) {
@@ -407,32 +460,54 @@ class KnxRunner {
     }
   }
 
+  // Over the write budget: dropped, counted, and one system log line per 10 minutes at most.
+  noteDropped() {
+    this.dropped += 1;
+    const now = Date.now();
+    if (now - this.droppedLoggedAt < REFUSED_LOG_EVERY_MS) return;
+    this.droppedLoggedAt = now;
+    Promise.resolve(deps.systemLog(`KNX gateway "${this.row.name}": more than ${deps.writesPerSecond} /set messages per second, the rest is dropped`)).catch(() => {});
+  }
+
   handleRead(address) {
     const a = this.addresses.get(address);
     if (!a) return;
     if (!a.dpt) { this.refuse(address, 'the address has no DPT to decode the answer'); return; }
     if (this.state !== 'online') { this.refuse(address, 'the gateway is offline'); return; }
-    this.readQueue.add(() => this.sendRead(address));
+    this.enqueueRead(address);
   }
 
   // ---------------- status
+
+  // The individual address the connection uses: for tunnelling the one the gateway assigned (knxultimate
+  // sets client.physAddr once the tunnel is up), for routing the configured one.
+  assignedAddress() {
+    if (this.state !== 'online') return null;
+    const text = this.client?.physAddr ? String(this.client.physAddr) : '';
+    return /^\d{1,2}\.\d{1,2}\.\d{1,3}$/.test(text) ? text : null;
+  }
 
   status() {
     return {
       id: this.row.id, slug: this.slug, mode: this.mode, state: this.state, since: new Date(this.stateSince).toISOString(),
       attempt: this.attempt, nextRetryAt: this.nextRetryAt ? new Date(this.nextRetryAt).toISOString() : null,
       lastError: this.lastError, hint: this.hint, rx: this.rx, tx: this.tx, lastTelegramAt: this.lastTelegramAt,
-      refused: this.refused, addresses: this.addresses.size, pendingReads: this.readQueue.pending, secure: !!(this.row.keyring || this.row.tunnel_password),
+      refused: this.refused, dropped: this.dropped, assignedAddress: this.assignedAddress(), addresses: this.addresses.size, pendingReads: this.readQueue.pending, secure: !!(this.row.keyring || this.row.tunnel_password),
     };
   }
 
   // Stops everything. `offline`: say so on MQTT (a switch-off or shutdown; not an edit that reconnects at once).
-  destroy({ offline = false } = {}) {
+  // `clearRetained`: the gateway was deleted or disabled, so the retained values of its addresses go too
+  // (nobody updates them any more, and a stale value looks current).
+  destroy({ offline = false, clearRetained = false } = {}) {
     this.destroyed = true;
     for (const k of Object.keys(this.timers)) { clearTimeout(this.timers[k]); this.timers[k] = null; }
     this.readQueue.clear();
     this.dropClient();
     if (offline) deps.publish(H.statusTopic(this.slug), 'offline', { qos: 1, retain: true });
+    if (clearRetained) {
+      for (const a of this.addresses.values()) if (H.publishesValues(a.direction)) deps.publish(H.addressTopic(this.slug, a.address, a.custom_topic), '', { retain: true });
+    }
   }
 }
 
@@ -453,7 +528,23 @@ async function loadAddresses(gatewayId) {
   return db.prepare('SELECT * FROM knx_group_addresses WHERE gateway_id = ? ORDER BY id').all(gatewayId);
 }
 
-async function syncRunners() {
+// Serialised: the loop awaits the database between get and set of the runner map, so two overlapping calls
+// (the 30 s rescan and a save in the UI) could both build a runner for the same gateway. While a sync runs, a
+// new call only marks "again" and the running one repeats once more when it is done.
+let syncing = null;
+let syncAgain = false;
+
+function syncRunners() {
+  if (syncing) { syncAgain = true; return syncing; }
+  syncing = (async () => {
+    try {
+      do { syncAgain = false; await syncOnce(); } while (syncAgain);
+    } finally { syncing = null; }
+  })();
+  return syncing;
+}
+
+async function syncOnce() {
   let rows;
   try { rows = await db.prepare('SELECT * FROM knx_gateways').all(); } catch { return; } // DB not ready
   const seen = new Set();
@@ -468,7 +559,7 @@ async function syncRunners() {
     runner.start();
   }
   for (const [id, runner] of runners) {
-    if (!seen.has(id)) { runner.destroy({ offline: true }); runners.delete(id); }
+    if (!seen.has(id)) { runner.destroy({ offline: true, clearRetained: true }); runners.delete(id); }
   }
   rebuildRouteIndex();
 }
@@ -555,5 +646,5 @@ function latestSeq() { return seqCounter; }
 module.exports = {
   startKnx, stopKnx, syncRunners, refreshAddresses, handleMqttMessage,
   getStatus, getLog, getValues, getTelegrams, latestSeq,
-  buildClientOptions, testConnection, KnxRunner, _setDeps, _runners: runners, _rebuildRouteIndex: rebuildRouteIndex, _testsRunning: testsRunning,
+  buildClientOptions, testConnection, liveTestAnswer, KnxRunner, _setDeps, _runners: runners, _rebuildRouteIndex: rebuildRouteIndex, _testsRunning: testsRunning,
 };

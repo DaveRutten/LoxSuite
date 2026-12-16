@@ -66,7 +66,7 @@ function parseEtsCsv(text) {
   const header = rows[headerIndex].map(norm);
   const col = (...tests) => header.findIndex((h) => tests.some((t) => (t instanceof RegExp ? t.test(h) : h === t)));
   const iAddress = col(/^(address|adres|adresse|group address|groupaddress|ga|groepsadres|gruppenadresse)$/);
-  if (iAddress < 0) return { format: 'csv', entries: [], skipped: [], withoutDpt: 0, error: 'No address column found. Export the group addresses from ETS as CSV with a header row.' };
+  if (iAddress < 0) return parseHeaderlessCsv(rows);
   const iDpt = col(/dpt|datapoint|datenpunkt|datapunt/);
   const iName = col('name', 'group name', 'groupname', 'groepsnaam', 'gruppenname', 'naam');
   const iDesc = col('description', 'omschrijving', 'beschreibung', 'comment');
@@ -96,6 +96,44 @@ function parseEtsCsv(text) {
     if (!dpt) withoutDpt += 1;
     entries.push({ address, name, dpt, description });
   }
+  return { format: 'csv', entries, skipped, withoutDpt };
+}
+
+// ETS6 exports without a header row (its default): the address column is the one where most rows hold a group
+// address (x/y/z; the group lines x/-/- and x/y/- do not count), the DPT column the one with DPST-/DPT- values.
+// The name is the last non-empty cell before the address: the Name column of format "1/1", the sub group of
+// format "3/1" (Main; Middle; Sub; Address; ...).
+const GA_CELL = /^\d{1,2}\/\d{1,4}(\/\d{1,3})?$/;
+const DPT_CELL = /^(DPST-\d+-\d+|DPT-\d+|\d+\.\d{3})\b/i;
+
+function parseHeaderlessCsv(rows) {
+  const width = Math.max(...rows.map((r) => r.length));
+  const countCol = (test) => {
+    const counts = new Array(width).fill(0);
+    for (const row of rows) row.forEach((c, i) => { if (test(String(c ?? '').trim())) counts[i] += 1; });
+    const best = Math.max(...counts);
+    return best > 0 ? counts.indexOf(best) : -1;
+  };
+  const iAddress = countCol((v) => GA_CELL.test(v) && !!normalizeGroupAddress(v));
+  if (iAddress < 0) return { format: 'csv', entries: [], skipped: [], withoutDpt: 0, error: 'No group addresses found in that file. Export the group addresses from ETS as CSV (with or without a header row).' };
+  const iDpt = countCol((v) => DPT_CELL.test(v));
+  const entries = [];
+  const skipped = [];
+  let withoutDpt = 0;
+  rows.forEach((row, r) => {
+    const rawAddress = String(row[iAddress] ?? '').trim();
+    if (!rawAddress) return;
+    const address = GA_CELL.test(rawAddress) ? normalizeGroupAddress(rawAddress) : null;
+    if (!address) {
+      if (!/-/.test(rawAddress)) skipped.push({ line: r + 1, reason: `"${rawAddress.slice(0, 30)}" is not a group address` });
+      return;
+    }
+    let name = '';
+    for (let i = iAddress - 1; i >= 0; i -= 1) { const v = String(row[i] ?? '').trim(); if (v) { name = v; break; } }
+    const dpt = iDpt >= 0 ? firstDpt(row[iDpt]) : null;
+    if (!dpt) withoutDpt += 1;
+    entries.push({ address, name, dpt, description: '' });
+  });
   return { format: 'csv', entries, skipped, withoutDpt };
 }
 

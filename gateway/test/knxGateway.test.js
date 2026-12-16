@@ -144,7 +144,7 @@ test('gateway form: validation, secrets kept when empty, replaced when typed, cl
   assert.match(parseGatewayForm({ name: 'A', mode: 'tunnel_udp', host: 'h', physical_address: '1/1/1' }, null, null).error, /1\.1\.250/);
   const routing = parseGatewayForm({ name: 'A', mode: 'routing', host: '', physical_address: '1.1.250' }, null, null);
   assert.equal(routing.values.host, '224.0.23.12');
-  const existing = { tunnel_password: encrypt('old'), tunnel_user_id: null, keyring: null, keyring_name: null, keyring_password: null };
+  const existing = { mode: 'tunnel_tcp', host: 'h', port: 3671, tunnel_password: encrypt('old'), tunnel_user_id: null, keyring: null, keyring_name: null, keyring_password: null };
   const keep = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', tunnel_password: '' }, null, existing);
   assert.equal(decrypt(keep.values.tunnel_password), 'old');
   const replaced = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', tunnel_password: 'new' }, null, existing);
@@ -182,8 +182,9 @@ test('the KNX pages render (page chrome stubbed), and never show a stored secret
   const includer = (original) => (STUBS.includes(original) ? { template: ' ' } : undefined);
   const locals = (extra) => ({ enIcon: () => '', assetVersion: 1, t: (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined ? p[k] : m)), icon: () => '', canEdit: () => true, toggleSwitch, ...extra });
   const gw = { id: 1, name: 'Villa', slug: 'villa', mode: 'tunnel_tcp', host: '10.0.0.5', port: 3671, physical_address: '1.1.250', enabled: true, has_tunnel_user: true, has_tunnel_password: true, has_keyring: true, keyring_name: 'house.knxkeys', has_keyring_password: true, status: null };
-  const list = await ejs.renderFile(path.join(views, 'knx.ejs'), locals({ duplicates: [{ address: '1/0/1', gateways: ['A', 'B'] }], error: null }), { views: [views], includer });
+  const list = await ejs.renderFile(path.join(views, 'knx.ejs'), locals({ duplicates: [{ address: '1/0/1', gateways: ['A', 'B'] }], error: null, saved: true }), { views: [views], includer });
   assert.match(list, /1\/0\/1 \(A, B\)/);
+  assert.match(list, /Saved\./, 'the saved message of /role without return_to');
   assert.match(list, /class="add-panel"/);
   assert.match(list, /id="add-knx-test-btn"[^>]*class="btn-test"|class="btn-test"[^>]*id="add-knx-test-btn"|id="add-knx-test-btn" class="btn-test"/);
   assert.match(list, /id="knx-tabulator"/);
@@ -210,6 +211,8 @@ test('the KNX pages render (page chrome stubbed), and never show a stored secret
   assert.match(settings, /id="edit-knx-test-btn"/);
   assert.match(settings, /formaction="\/knx\/1\/delete"/);
   assert.match(settings, /placeholder="stored"/);
+  assert.match(settings, /only a preference/, 'help text under the individual address');
+  assert.match(settings, /also removes the stored secure settings/, 'hint that a changed address clears the secrets');
   assert.ok(!/name="tunnel_password"[^>]*value=/.test(settings));
   assert.ok(!/enc:v1|SECRET/.test(settings));
   const settingsScripts = [...settings.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -225,7 +228,7 @@ async function withApp(fn) {
   const express = require('express');
   const app = express();
   app.use(express.json());
-  app.use((req, res, next) => { req.user = { isAdmin: true, permissions: {} }; res.locals.canEdit = () => true; res.locals.t = (s) => s; next(); });
+  app.use((req, res, next) => { req.user = { isAdmin: true, permissions: {} }; res.locals.canEdit = () => true; res.locals.t = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined ? p[k] : m)); next(); });
   app.use('/knx', require('../src/routes/knx'));
   app.use((err, req, res, next) => res.status(500).json({ error: err.message })); // eslint-disable-line no-unused-vars
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -245,7 +248,7 @@ test('/knx/data.json: the table rows, with no secrets', async () => {
     assert.equal(r.status, 200);
     assert.ok(Array.isArray(r.json) && r.json.length >= 2);
     const secure = r.json.find((g) => g.name === 'Secure');
-    assert.deepEqual(Object.keys(secure).sort(), ['addressCount', 'canEdit', 'connection', 'enabled', 'hint', 'host', 'id', 'lastError', 'lastTelegramAt', 'mode', 'name', 'port', 'rx', 'secure', 'state', 'stateLabel', 'tx']);
+    assert.deepEqual(Object.keys(secure).sort(), ['addressCount', 'canEdit', 'connectedAs', 'connection', 'enabled', 'hint', 'host', 'id', 'lastError', 'lastTelegramAt', 'mode', 'name', 'port', 'rx', 'secure', 'state', 'stateLabel', 'tx']);
     assert.equal(secure.secure, true);
     assert.equal(secure.connection, 'TCP 10.0.0.6:3671');
     assert.equal(secure.state, 'starting', 'enabled but no runner yet');
@@ -323,10 +326,13 @@ test('POST /knx/test and /knx/:id/test: a stored gateway uses its stored secrets
       const b = await call('POST', `/knx/${row.id}/test`, {});
       assert.equal(b.json.ok, true);
       assert.equal(seen[3].secureTunnelConfig.knxkeys_password, 'KEYRINGPW-SECRET');
-      // 5) typed values for the stored gateway on /:id/test
+      // 5) typed values for the stored gateway on /:id/test: a changed address must NOT take the stored secrets along
       await call('POST', `/knx/${row.id}/test`, { name: 'Secure', mode: 'tunnel_tcp', host: '10.0.0.77' });
       assert.equal(seen[4].ipAddr, '10.0.0.77');
-      assert.equal(seen[4].secureTunnelConfig.knxkeys_password, 'KEYRINGPW-SECRET');
+      assert.equal(seen[4].isSecureKNXEnabled, false, 'new host: stored keyring and passwords are not used');
+      // ... and the same values with the stored host keep them
+      await call('POST', `/knx/${row.id}/test`, { name: 'Secure', mode: 'tunnel_tcp', host: '10.0.0.6', port: '3671' });
+      assert.equal(seen[5].secureTunnelConfig.knxkeys_password, 'KEYRINGPW-SECRET');
       // 6) no secret ever comes back
       for (const r of [a, b]) for (const s of SECRETS) assert.ok(!JSON.stringify(r.json).includes(s));
       // 7) unknown id
@@ -375,14 +381,14 @@ test('POST /:id/update goes back to the settings page; delete answers JSON for t
   const app = express();
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
-  app.use((req, res, next) => { req.user = { isAdmin: true, permissions: {} }; res.locals.canEdit = () => true; res.locals.t = (s) => s; req.session = {}; next(); });
+  app.use((req, res, next) => { req.user = { isAdmin: true, permissions: {} }; res.locals.canEdit = () => true; res.locals.t = (s) => s; req.session = { csrfToken: 'tok' }; next(); });
   app.use('/knx', require('../src/routes/knx'));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    const bad = await fetch(`${base}/knx/${id}/update`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: '', mode: 'tunnel_udp', host: 'h' }) });
+    const bad = await fetch(`${base}/knx/${id}/update`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _csrf: 'tok', name: '', mode: 'tunnel_udp', host: 'h' }) });
     assert.match(bad.headers.get('location'), new RegExp(`^/knx/${id}/settings\\?error=`));
-    const good = await fetch(`${base}/knx/${id}/update`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Tmp2', mode: 'tunnel_udp', host: '10.0.0.10', port: '3671', enabled: '' }) });
+    const good = await fetch(`${base}/knx/${id}/update`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _csrf: 'tok', name: 'Tmp2', mode: 'tunnel_udp', host: '10.0.0.10', port: '3671', enabled: '' }) });
     assert.equal(good.headers.get('location'), `/knx/${id}/settings?saved=1`);
     assert.equal((await db.prepare('SELECT name FROM knx_gateways WHERE id = ?').get(id)).name, 'Tmp2');
     const del = await fetch(`${base}/knx/${id}/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
@@ -392,6 +398,311 @@ test('POST /:id/update goes back to the settings page; delete answers JSON for t
     await new Promise((resolve) => server.close(resolve));
     await knx.stopKnx();
     knx._setDeps(null);
+  }
+});
+
+// ---------------------------------------------------------------- review fixes
+
+class NullClient extends require('events') { constructor(o) { super(); NullClient.instances.push(o); } Connect() {} Disconnect() { return Promise.resolve(); } }
+NullClient.instances = [];
+
+// An app like the real one for the routes that need a session: JSON, urlencoded and multipart bodies, CSRF token 'tok'.
+async function withSessionApp(fn) {
+  const express = require('express');
+  const app = express();
+  app.use(express.urlencoded({ extended: false }));
+  app.use(express.json());
+  app.use((req, res, next) => { req.user = { isAdmin: true, permissions: {} }; res.locals.canEdit = () => true; res.locals.t = (s) => s; req.session = { csrfToken: 'tok' }; next(); });
+  app.use('/knx', require('../src/routes/knx'));
+  app.use((err, req, res, next) => res.status(500).json({ error: err.message })); // eslint-disable-line no-unused-vars
+  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = (url, body, { csrf = 'tok' } = {}) => fetch(base + url, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(csrf === null ? body : { _csrf: csrf, ...body }) });
+  const upload = (url, fields, files = {}, { csrf = 'tok' } = {}) => {
+    const fd = new FormData();
+    if (csrf !== null) fd.append('_csrf', csrf);
+    for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+    for (const [k, v] of Object.entries(files)) fd.append(k, new Blob([v.content]), v.name);
+    return fetch(base + url, { method: 'POST', redirect: 'manual', body: fd });
+  };
+  try { return await fn({ post, upload, base }); } finally { await new Promise((resolve) => server.close(resolve)); }
+}
+
+const insertGateway = (name, slug, extra = {}) => {
+  const now = new Date().toISOString();
+  return db.insertReturningId('INSERT INTO knx_gateways (name, slug, mode, host, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [name, slug, 'tunnel_udp', extra.host || '10.1.1.1', extra.enabled ?? 1, now, now]);
+};
+
+test('multipart routes (create, update, import) refuse a missing or wrong CSRF token and accept the right one', async () => {
+  const knx = require('../src/knx');
+  knx._setDeps({ KNXClient: () => NullClient, publish: () => true, mqttConnected: () => true, notify() {}, systemLog() {} });
+  const id = await insertGateway('Csrf', 'csrf', { enabled: 0 });
+  try {
+    await withSessionApp(async ({ upload, post }) => {
+      const csv = { file: { name: 'x.csv', content: 'Name,Address,DPT\nT,9/1/1,9.001' } };
+      for (const csrf of [null, 'wrong']) {
+        assert.equal((await upload(`/knx/${id}/import`, {}, csv, { csrf })).status, 403, `import with csrf ${csrf}`);
+        assert.equal((await upload(`/knx/${id}/update`, { name: 'Hacked', mode: 'tunnel_udp', host: 'evil' }, {}, { csrf })).status, 403, `update with csrf ${csrf}`);
+        assert.equal((await upload('/knx', { name: 'Evil', mode: 'tunnel_udp', host: 'evil' }, {}, { csrf })).status, 403, `create with csrf ${csrf}`);
+      }
+      assert.equal((await post(`/knx/${id}/update`, { name: 'Hacked', mode: 'tunnel_udp', host: 'evil' }, { csrf: null })).status, 403, 'a JSON body gets no exemption either');
+      assert.equal((await db.prepare('SELECT name FROM knx_gateways WHERE id = ?').get(id)).name, 'Csrf');
+      assert.equal(await db.prepare("SELECT id FROM knx_gateways WHERE slug = 'evil'").get(), undefined);
+      assert.equal(Number((await db.prepare('SELECT COUNT(*) AS n FROM knx_group_addresses WHERE gateway_id = ?').get(id)).n), 0);
+      // the right token goes through, the file field is read as well
+      const ok = await upload(`/knx/${id}/import`, {}, csv);
+      assert.equal(ok.status, 302);
+      assert.match(ok.headers.get('location'), /imported=1\+added/);
+      assert.equal(Number((await db.prepare('SELECT COUNT(*) AS n FROM knx_group_addresses WHERE gateway_id = ?').get(id)).n), 1);
+      const upd = await upload(`/knx/${id}/update`, { name: 'Csrf2', mode: 'tunnel_udp', host: '10.1.1.2', port: '3671' });
+      assert.equal(upd.headers.get('location'), `/knx/${id}/settings?saved=1`);
+      const created = await upload('/knx', { name: 'Csrf3', mode: 'tunnel_udp', host: '10.1.1.3' });
+      assert.equal(created.status, 302);
+      await db.prepare("DELETE FROM knx_gateways WHERE slug = 'csrf3'").run();
+    });
+  } finally {
+    await knx.stopKnx();
+    knx._setDeps(null);
+    await db.prepare('DELETE FROM knx_group_addresses WHERE gateway_id = ?').run(id);
+    await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(id);
+  }
+});
+
+test('gateway form: stored secrets are dropped when the type, address or port changes, unless new ones are typed', () => {
+  const { parseGatewayForm } = require('../src/routes/knx')._test;
+  const { encrypt, decrypt } = require('../src/secretCrypto');
+  const stored = { mode: 'tunnel_tcp', host: '10.0.0.6', port: 3671, tunnel_user_id: encrypt('3'), tunnel_password: encrypt('pw'), keyring: encrypt('<Keyring/>'), keyring_name: 'house.knxkeys', keyring_password: encrypt('kp') };
+  const form = (extra) => parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: '10.0.0.6', port: '3671', ...extra }, null, stored).values;
+  // unchanged connection: everything is kept
+  const same = form({});
+  assert.equal(decrypt(same.tunnel_password), 'pw');
+  assert.equal(decrypt(same.keyring_password), 'kp');
+  assert.equal(same.keyring_name, 'house.knxkeys');
+  // a changed host, port or type: everything stored is cleared
+  for (const change of [{ host: '10.9.9.9' }, { port: '3672' }, { mode: 'routing', physical_address: '1.1.250' }]) {
+    const v = form(change);
+    assert.equal(v.tunnel_user_id, null, JSON.stringify(change));
+    assert.equal(v.tunnel_password, null);
+    assert.equal(v.keyring, null);
+    assert.equal(v.keyring_name, null);
+    assert.equal(v.keyring_password, null);
+  }
+  // typed new secrets survive the change, the others still go
+  const typed = form({ host: '10.9.9.9', tunnel_password: 'new' });
+  assert.equal(decrypt(typed.tunnel_password), 'new');
+  assert.equal(typed.keyring, null);
+  const file = { buffer: Buffer.from('<?xml version="1.0"?><Keyring xmlns="http://knx.org/xml/keyring/1"></Keyring>'), originalname: 'new.knxkeys' };
+  const withFile = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: '10.9.9.9', keyring_password: 'x' }, file, stored).values;
+  assert.match(decrypt(withFile.keyring), /<Keyring/);
+  assert.equal(withFile.keyring_name, 'new.knxkeys');
+  assert.equal(decrypt(withFile.keyring_password), 'x');
+  assert.equal(withFile.tunnel_password, null);
+});
+
+test('syncRunners: overlapping calls build one runner per gateway, and a call during a sync is not lost', async () => {
+  const knx = require('../src/knx');
+  NullClient.instances = [];
+  knx._setDeps({ KNXClient: () => NullClient, publish: () => true, mqttConnected: () => true, notify() {}, systemLog() {} });
+  const first = await insertGateway('Race', 'race');
+  try {
+    await Promise.all([knx.syncRunners(), knx.syncRunners(), knx.syncRunners(), knx.syncRunners()]);
+    const enabled = Number((await db.prepare('SELECT COUNT(*) AS n FROM knx_gateways WHERE enabled = 1').get()).n);
+    assert.equal(knx._runners.size, enabled);
+    assert.equal(NullClient.instances.length, enabled, 'one connection per enabled gateway, not one per call');
+    // a gateway added while a sync is running is picked up by the repeat of that sync
+    const running = knx.syncRunners();
+    const second = await insertGateway('Race2', 'race2');
+    await Promise.all([running, knx.syncRunners()]);
+    assert.ok(knx._runners.has(second));
+    assert.equal(NullClient.instances.length, enabled + 1);
+    await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(second);
+  } finally {
+    await knx.stopKnx();
+    knx._setDeps(null);
+    await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(first);
+  }
+});
+
+test('disabling or deleting a gateway clears the retained values of its addresses', async () => {
+  const knx = require('../src/knx');
+  const published = [];
+  knx._setDeps({ KNXClient: () => NullClient, publish: (topic, payload, opts) => { published.push({ topic, payload, opts }); return true; }, mqttConnected: () => true, notify() {}, systemLog() {} });
+  const id = await insertGateway('Gone', 'gone');
+  const now = new Date().toISOString();
+  const add = (address, direction, custom) => db.prepare('INSERT INTO knx_group_addresses (gateway_id, address, dpt, direction, custom_topic, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, address, '9.001', direction, custom, now, now);
+  await add('4/0/1', 'read', null);
+  await add('4/0/2', 'both', 'loxsuite/knx/own/gone');
+  await add('4/0/3', 'write', null);
+  const cleared = () => published.filter((p) => p.payload === '' && p.opts.retain).map((p) => p.topic).sort();
+  try {
+    await withSessionApp(async ({ post }) => {
+      await knx.syncRunners();
+      assert.deepEqual(cleared(), []);
+      await post(`/knx/${id}/update`, { name: 'Gone', mode: 'tunnel_udp', host: '10.1.1.1', port: '3671', enabled: '' }); // switched off
+      assert.deepEqual(cleared(), ['loxsuite/knx/gone/4/0/1', 'loxsuite/knx/own/gone']);
+      assert.equal(published.filter((p) => p.topic === 'loxsuite/knx/gone/status').pop().payload, 'offline');
+      published.length = 0;
+      await post(`/knx/${id}/update`, { name: 'Gone', mode: 'tunnel_udp', host: '10.1.1.1', port: '3671', enabled: '1' }); // on again
+      await post(`/knx/${id}/delete`, {}); // deleted while running
+      assert.deepEqual(cleared(), ['loxsuite/knx/gone/4/0/1', 'loxsuite/knx/own/gone']);
+    });
+  } finally {
+    await knx.stopKnx();
+    knx._setDeps(null);
+    await db.prepare('DELETE FROM knx_group_addresses WHERE gateway_id = ?').run(id);
+    await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(id);
+  }
+});
+
+test('ETS import: all or nothing, and read on start only for an accepted DPT', async () => {
+  const knx = require('../src/knx');
+  const H = require('../src/knxHelpers');
+  knx._setDeps({ KNXClient: () => NullClient, publish: () => true, mqttConnected: () => true, notify() {}, systemLog() {} });
+  const id = await insertGateway('Imp', 'imp', { enabled: 0 });
+  const count = async () => Number((await db.prepare('SELECT COUNT(*) AS n FROM knx_group_addresses WHERE gateway_id = ?').get(id)).n);
+  const csv = { file: { name: 'x.csv', content: 'Name,Address,DPT\nTemp,9/1/1,9.001\nOdd,9/1/2,777.001\nNone,9/1/3,' } };
+  const realIsKnown = H.isKnownDpt;
+  try {
+    await withSessionApp(async ({ upload }) => {
+      // a failure halfway: nothing of the file is kept
+      let calls = 0;
+      H.isKnownDpt = (d) => { calls += 1; if (calls === 2) throw new Error('boom'); return realIsKnown(d); };
+      assert.equal((await upload(`/knx/${id}/import`, {}, csv)).status, 500);
+      H.isKnownDpt = realIsKnown;
+      assert.equal(await count(), 0, 'rolled back');
+      // normal run
+      const ok = await upload(`/knx/${id}/import`, {}, csv);
+      assert.equal(ok.status, 302);
+      const rows = await db.prepare('SELECT address, dpt, read_on_start FROM knx_group_addresses WHERE gateway_id = ? ORDER BY address').all(id);
+      assert.deepEqual(rows.map((r) => [r.address, r.dpt, Number(r.read_on_start)]), [['9/1/1', '9.001', 1], ['9/1/2', null, 0], ['9/1/3', null, 0]]);
+    });
+  } finally {
+    H.isKnownDpt = realIsKnown;
+    knx._setDeps(null);
+    await db.prepare('DELETE FROM knx_group_addresses WHERE gateway_id = ?').run(id);
+    await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(id);
+  }
+});
+
+test('/monitor.json returns up to 1000 telegrams, as many as the buffer holds', async () => {
+  const knx = require('../src/knx');
+  knx._setDeps({ KNXClient: () => NullClient, publish: () => true, mqttConnected: () => true, notify() {}, systemLog() {} });
+  const runner = new knx.KnxRunner({ id: 4242, name: 'Mon', slug: 'mon', mode: 'tunnel_udp', host: 'h', port: 3671 }, []);
+  knx._runners.set(4242, runner);
+  for (let i = 1; i <= 1200; i += 1) runner.ring.push({ seq: i });
+  try {
+    await withApp(async (call) => {
+      const r = await call('GET', '/knx/monitor.json?gateway=4242');
+      assert.equal(r.json.telegrams.length, 1000);
+    });
+  } finally {
+    knx._runners.delete(4242);
+    runner.destroy();
+    knx._setDeps(null);
+  }
+});
+
+test('Test of a stored gateway that is online: no second connection; changed settings on a secure one are refused with a clear message', async () => {
+  const knx = require('../src/knx');
+  const created = [];
+  class Spy extends require('events') { constructor(o) { super(); created.push(o); } Connect() {} Disconnect() { return Promise.resolve(); } }
+  knx._setDeps({ KNXClient: () => Spy, publish: () => true, mqttConnected: () => true, notify() {}, systemLog() {}, testTimeoutMs: 50 });
+  const { encrypt } = require('../src/secretCrypto');
+  const now = new Date().toISOString();
+  const secureId = await db.insertReturningId(
+    "INSERT INTO knx_gateways (name, slug, mode, host, tunnel_password, enabled, created_at, updated_at) VALUES ('Live', 'live', 'tunnel_tcp', '10.2.2.2', ?, 1, ?, ?)", [encrypt('pw'), now, now]);
+  const plainId = await insertGateway('LivePlain', 'liveplain', { host: '10.2.2.3' });
+  try {
+    await knx.syncRunners();
+    await withApp(async (call) => {
+      created.length = 0;
+      // not online yet: a normal test
+      const offline = await call('POST', `/knx/${secureId}/test`, {});
+      assert.equal(created.length, 1);
+      assert.equal(offline.json.alreadyConnected, undefined);
+      created.length = 0;
+      for (const id of [secureId, plainId]) {
+        const r = knx._runners.get(id);
+        r.client.physAddr = '1.1.255';
+        r.onConnected();
+      }
+      // stored settings (no form values, or the same values with empty secret fields): answered from the runner
+      const a = await call('POST', `/knx/${secureId}/test`, {});
+      assert.equal(a.json.ok, true);
+      assert.equal(a.json.alreadyConnected, true);
+      assert.equal(a.json.assignedAddress, '1.1.255');
+      assert.match(a.json.message, /already connected \(as 1\.1\.255\)/);
+      const b = await call('POST', `/knx/${secureId}/test`, { name: 'Live', mode: 'tunnel_tcp', host: '10.2.2.2', port: '3671', tunnel_password: '' });
+      assert.equal(b.json.alreadyConnected, true);
+      const c = await call('POST', '/knx/test', { id: secureId, name: 'Live', mode: 'tunnel_tcp', host: '10.2.2.2' });
+      assert.equal(c.json.alreadyConnected, true);
+      assert.equal(created.length, 0, 'no second connection was opened');
+      // changed settings on a secure gateway: refused, nothing opened
+      for (const change of [{ host: '10.2.2.9' }, { tunnel_password: 'typed' }, { port: '3672' }]) {
+        const d = await call('POST', `/knx/${secureId}/test`, { name: 'Live', mode: 'tunnel_tcp', host: '10.2.2.2', ...change });
+        assert.equal(d.json.ok, false, JSON.stringify(change));
+        assert.equal(d.json.collides, true);
+        assert.match(d.json.hint, /Save the changes first/);
+      }
+      assert.equal(created.length, 0);
+      // a plain tunnel with other settings is tested normally; so is a new gateway without id
+      await call('POST', `/knx/${plainId}/test`, { name: 'LivePlain', mode: 'tunnel_udp', host: '10.2.2.4' });
+      assert.equal(created.length, 1);
+      assert.equal(created[0].ipAddr, '10.2.2.4');
+    });
+  } finally {
+    await knx.stopKnx();
+    knx._setDeps(null);
+    await db.prepare('DELETE FROM knx_gateways WHERE id IN (?, ?)').run(secureId, plainId);
+  }
+});
+
+test('POST /knx/test: only one test at a time answers with a clear message; socket errors come back generic', async () => {
+  const knx = require('../src/knx');
+  let release;
+  class Hanging extends require('events') { Connect() { release = () => this.emit('connected'); } Disconnect() { return Promise.resolve(); } }
+  class Refused extends require('events') { Connect() { setImmediate(() => this.emit('error', new Error('connect ECONNREFUSED 10.9.9.9:3671'))); } Disconnect() { return Promise.resolve(); } }
+  knx._setDeps({ KNXClient: () => Hanging });
+  try {
+    await withApp(async (call) => {
+      const body = { name: 'x', mode: 'tunnel_udp', host: '10.9.9.9' };
+      const first = call('POST', '/knx/test', body);
+      await waitFor(() => release);
+      const second = await call('POST', '/knx/test', { ...body, host: '10.9.9.10' });
+      assert.equal(second.json.busy, true);
+      assert.match(second.json.error, /test is already running/);
+      release();
+      assert.equal((await first).json.ok, true);
+      knx._setDeps({ KNXClient: () => Refused });
+      const refused = await call('POST', '/knx/test', body);
+      assert.equal(refused.json.ok, false);
+      assert.equal(refused.json.error, 'No KNXnet/IP gateway answered at this address.');
+      assert.ok(!/ECONNREFUSED/.test(JSON.stringify(refused.json)));
+    });
+  } finally {
+    knx._setDeps(null);
+  }
+});
+
+test('checkKnxGatewayStatus: ok on every connect is filtered, only a recovery after a reported outage is sent', async () => {
+  const { checkKnxGatewayStatus } = require('../src/notifications');
+  const now = new Date().toISOString();
+  const ruleId = await db.insertReturningId("INSERT INTO notification_rules (name, trigger_type, config, enabled, created_at) VALUES ('knx-h', 'knx_gateway_status', '{}', 1, ?)", [now]);
+  const gw = { id: 4711, name: 'H gateway', slug: 'h' };
+  const events = async () => (await db.prepare('SELECT title FROM notification_events WHERE rule_id = ? ORDER BY id').all(ruleId)).map((e) => e.title);
+  try {
+    await checkKnxGatewayStatus(gw, 'ok', 'connected again'); // first connect ever
+    await checkKnxGatewayStatus(gw, 'ok', 'connected again'); // a plain reconnect
+    assert.deepEqual(await events(), [], 'no message for connects without a reported outage');
+    await checkKnxGatewayStatus(gw, 'failing', 'no connection');
+    await checkKnxGatewayStatus(gw, 'failing', 'no connection');
+    assert.deepEqual(await events(), ['KNX gateway H gateway: offline'], 'the outage once');
+    await checkKnxGatewayStatus(gw, 'ok', 'connected again'); // the runner may be a new one: the state is in the rule
+    await checkKnxGatewayStatus(gw, 'ok', 'connected again');
+    assert.deepEqual(await events(), ['KNX gateway H gateway: offline', 'KNX gateway H gateway: back online']);
+  } finally {
+    await db.prepare('DELETE FROM notification_events WHERE rule_id = ?').run(ruleId);
+    await db.prepare('DELETE FROM notification_rules WHERE id = ?').run(ruleId);
   }
 });
 

@@ -43,6 +43,7 @@
     var cls = v.state === 'online' ? 'badge-ok' : v.state === 'offline' ? 'badge-off' : 'badge-neutral';
     var wrap = el('div');
     wrap.appendChild(el('span', 'badge badge-live ' + cls, v.stateLabel));
+    if (v.connectedAs) { var as = el('div', 'hint', v.connectedAs); as.style.cssText = 'margin:0.25rem 0 0; white-space:normal;'; wrap.appendChild(as); }
     if (v.lastError) {
       var err = el('div', 'hint', v.lastError);
       err.style.cssText = 'margin:0.25rem 0 0; white-space:normal;';

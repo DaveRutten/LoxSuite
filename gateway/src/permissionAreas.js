@@ -57,7 +57,8 @@ const AREAS = [
   { key: 'energy_manager', label: 'Energy manager', module: 'energy_manager' },
   { key: 'ocpp', label: 'OCPP & charging costs', module: 'ocpp' },
   // New in the KNX module: no backfill migration (like ai_chat): a role without a row has no access,
-  // an Administrator always has. Backfilled by backfillNewAreaPermissions() for the admin role.
+  // an Administrator always has (requirePermission lets isAdmin through without a row). Only the legacy
+  // SQLite schema (db/legacy-sqlite-schema.js) has a backfillNewAreaPermissions() that adds rows.
   { key: 'knx', label: 'KNX (gateways, group addresses, bus monitor)', module: 'knx' },
   // View = see the Translations page, Edit = translate (Administration > Languages stays admin-only).
   { key: 'translations', label: 'Translate' },

@@ -2,13 +2,13 @@
 // Viewing needs knx/view, every change knx/edit. Secrets (tunnel user/password, keyring and its
 // password) are write-only: stored encrypted, never put into a page or JSON answer; leaving a field
 // empty keeps what is stored. JSON and multipart POSTs are CSRF-exempt (middleware/csrf.js); the
-// multipart routes check the token themselves (verifyCsrfToken after multer, like routes/backup.js).
+// multipart routes check the token themselves (verifyMultipartCsrf after multer, like routes/backup.js).
 const express = require('express');
 const multer = require('multer');
 const db = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
 const { requirePermission } = require('../middleware/requirePermission');
-const { verifyCsrfToken } = require('../middleware/csrf');
+const { verifyMultipartCsrf } = require('../middleware/csrf');
 const { encrypt } = require('../secretCrypto');
 const { logSystemEvent } = require('../auditLog');
 const knx = require('../knx');
@@ -18,8 +18,8 @@ const { parseEtsExport } = require('../knxEts');
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 const ROLE = 'knx_write';
-const who = (req) => req.session?.username || 'unknown user';
-const bit = (v) => (v === '1' || v === 1 || v === true || v === 'on' ? 1 : 0);
+const actor = (req) => req.session?.username || 'unknown user';
+const toFlag = (v) => (v === '1' || v === 1 || v === true || v === 'on' ? 1 : 0);
 
 // ------------------------------------------------------------------ helpers
 
@@ -56,10 +56,13 @@ function parseGatewayForm(body, file, existing) {
   const physical = physRaw ? H.normalizeIndividualAddress(physRaw) : '';
   if (physRaw && !physical) return { error: 'The individual address must look like 1.1.250.' };
   if (mode === 'routing' && !physical) return { error: 'Routing needs an individual address for LoxSuite that is free on your line, for example 1.1.250.' };
-  const values = { name, mode, host: host || (mode === 'routing' ? H.DEFAULT_MULTICAST : ''), port, physical_address: physical || null, enabled: bit(body.enabled) };
+  const values = { name, mode, host: host || (mode === 'routing' ? H.DEFAULT_MULTICAST : ''), port, physical_address: physical || null, enabled: toFlag(body.enabled) };
 
-  // secrets: empty = keep, "clear_secrets" = remove, a new value = encrypt
-  const clear = bit(body.clear_secrets) === 1;
+  // secrets: empty = keep, "clear_secrets" = remove, a new value = encrypt. Stored secrets are only kept while
+  // the connection (type, address, port) is the one they were stored for: otherwise saving or testing a new
+  // address would send the old gateway's keyring or tunnel password to whatever answers there.
+  const connectionChanged = !!existing && (existing.mode !== values.mode || String(existing.host || '') !== values.host || Number(existing.port) !== values.port);
+  const clear = toFlag(body.clear_secrets) === 1 || connectionChanged;
   const keep = (field) => (clear ? null : existing?.[field] || null);
   const typed = (field) => String(body[field] || '').trim();
   values.tunnel_user_id = typed('tunnel_user_id') ? encrypt(typed('tunnel_user_id')) : keep('tunnel_user_id');
@@ -88,9 +91,10 @@ function parseAddressBody(body) {
   const direction = H.DIRECTIONS.includes(body.direction) ? body.direction : 'read';
   const topic = H.validateCustomTopic(body.custom_topic);
   if (!topic.ok) return { error: topic.error };
-  return { values: { address, name: String(body.name || '').trim().slice(0, 120), dpt, direction, read_on_start: bit(body.read_on_start), custom_topic: topic.topic } };
+  return { values: { address, name: String(body.name || '').trim().slice(0, 120), dpt, direction, read_on_start: toFlag(body.read_on_start), custom_topic: topic.topic } };
 }
 
+const findGateway = (id) => db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(id);
 const back = (res, id, params) => res.redirect(`/knx/${id}?${new URLSearchParams(params).toString()}`);
 const backToSettings = (res, id, params) => res.redirect(`/knx/${id}/settings?${new URLSearchParams(params).toString()}`);
 
@@ -98,7 +102,7 @@ const backToSettings = (res, id, params) => res.redirect(`/knx/${id}/settings?${
 
 // The overview page is only the shell (add panel + Tabulator table); the rows come from /data.json.
 router.get('/', asyncHandler(async (req, res) => {
-  res.render('knx', { duplicates: await duplicateAddresses(), error: req.query.error || null });
+  res.render('knx', { duplicates: await duplicateAddresses(), error: req.query.error || null, saved: req.query.saved === '1' });
 }));
 
 const CONNECTION_LABEL = { tunnel_udp: 'UDP', tunnel_tcp: 'TCP', routing: 'routing' };
@@ -114,6 +118,8 @@ function dataRow(row, addressCount, canEdit, t) {
     secure: !!(row.keyring || row.tunnel_password),
     enabled: !!row.enabled,
     state, stateLabel: t(label),
+    // the individual address the gateway assigned to this connection ("Connected as 1.1.254")
+    connectedAs: state === 'online' && status?.assignedAddress ? t('Connected as {address}', { address: status.assignedAddress }) : null,
     lastError: state === 'offline' ? status?.lastError || null : null,
     hint: state === 'offline' ? status?.hint || null : null,
     addressCount,
@@ -136,7 +142,7 @@ router.get('/data.json', asyncHandler(async (req, res) => {
 // ------------------------------------------------------------------ connection test (JSON)
 
 // Tries a connection with a temporary client and the values as typed (or the stored gateway when only
-// `existing` is given). Empty secret fields fall back to the stored secrets of `existing`, server-side:
+// `existing` is given; a gateway that is already connected is not tested again, see knx.liveTestAnswer). Empty secret fields fall back to the stored secrets of `existing`, server-side:
 // stored secrets never go to the browser. Does not touch the running runners or the database.
 async function runTest(req, res, existing) {
   const body = req.body || {};
@@ -150,19 +156,32 @@ async function runTest(req, res, existing) {
     if (parsed.error) return res.status(400).json({ ok: false, error: parsed.error });
     row = parsed.values;
   }
+  const t = res.locals.t || ((text) => text);
+  const live = existing && knx.liveTestAnswer(existing.id, row, existing);
+  if (live && live.ok) {
+    const message = live.assignedAddress ? t('Connected: this gateway is already connected (as {address}).', { address: live.assignedAddress }) : t('Connected: this gateway is already connected.');
+    return res.json({ ok: true, alreadyConnected: true, assignedAddress: live.assignedAddress, message });
+  }
+  if (live) {
+    return res.json({
+      ok: false, collides: true,
+      error: t('This gateway is connected with other settings and uses a secure tunnel.'),
+      hint: t('Save the changes first. A test now would open a second connection on the same tunnel, and the gateway may not answer it.'),
+    });
+  }
   return res.json(await knx.testConnection(row));
 }
 
 router.post('/test', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
   let existing = null;
   if (req.body && req.body.id) {
-    existing = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.body.id);
+    existing = await findGateway(req.body.id);
     if (!existing) return res.status(404).json({ ok: false, error: 'That gateway no longer exists. Reload the page.' });
   }
   return runTest(req, res, existing);
 }));
 
-router.post('/', requirePermission('knx', 'edit'), upload.single('keyring'), verifyCsrfToken, asyncHandler(async (req, res) => {
+router.post('/', requirePermission('knx', 'edit'), upload.single('keyring'), verifyMultipartCsrf, asyncHandler(async (req, res) => {
   const { values, error } = parseGatewayForm(req.body, req.file, null);
   if (error) return res.redirect(`/knx?error=${encodeURIComponent(error)}`);
   const taken = new Set((await db.prepare('SELECT slug FROM knx_gateways').all()).map((r) => r.slug));
@@ -174,7 +193,7 @@ router.post('/', requirePermission('knx', 'edit'), upload.single('keyring'), ver
     [values.name, slug, values.mode, values.host, values.port, values.physical_address, values.enabled, values.tunnel_user_id, values.tunnel_password,
       values.keyring, values.keyring_name, values.keyring_password, now, now]
   );
-  await logSystemEvent(`KNX gateway "${values.name}" created by ${who(req)}`).catch(() => {});
+  await logSystemEvent(`KNX gateway "${values.name}" created by ${actor(req)}`).catch(() => {});
   await knx.syncRunners();
   return res.redirect(`/knx/${id}`);
 }));
@@ -184,14 +203,14 @@ router.post('/', requirePermission('knx', 'edit'), upload.single('keyring'), ver
 router.get('/monitor.json', asyncHandler(async (req, res) => {
   const after = Number(req.query.after) || 0;
   const gatewayId = req.query.gateway ? Number(req.query.gateway) : null;
-  const telegrams = knx.getTelegrams({ after, gatewayId, limit: 500 });
+  const telegrams = knx.getTelegrams({ after, gatewayId, limit: 1000 });
   res.json({ latest: knx.latestSeq(), telegrams });
 }));
 
 // ------------------------------------------------------------------ one gateway
 
 async function loadGateway(req, res) {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const gw = await findGateway(req.params.id);
   if (!gw) { res.status(404).render('forbidden', { message: 'KNX gateway not found.' }); return null; }
   return gw;
 }
@@ -206,7 +225,7 @@ router.get('/:id/settings', asyncHandler(async (req, res) => {
 }));
 
 router.post('/:id/test', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
-  const existing = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const existing = await findGateway(req.params.id);
   if (!existing) return res.status(404).json({ ok: false, error: 'That gateway no longer exists. Reload the page.' });
   return runTest(req, res, existing);
 }));
@@ -232,13 +251,13 @@ router.get('/:id', asyncHandler(async (req, res) => {
 }));
 
 router.get('/:id/status.json', asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT id FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const gw = await findGateway(req.params.id);
   if (!gw) return res.status(404).json({ error: 'Not found.' });
   return res.json({ status: knx.getStatus(gw.id), values: knx.getValues(gw.id), log: knx.getLog(gw.id).slice(-30) });
 }));
 
-router.post('/:id/update', requirePermission('knx', 'edit'), upload.single('keyring'), verifyCsrfToken, asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+router.post('/:id/update', requirePermission('knx', 'edit'), upload.single('keyring'), verifyMultipartCsrf, asyncHandler(async (req, res) => {
+  const gw = await findGateway(req.params.id);
   if (!gw) return res.redirect('/knx');
   const { values, error } = parseGatewayForm(req.body, req.file, gw);
   if (error) return backToSettings(res, gw.id, { error });
@@ -247,17 +266,17 @@ router.post('/:id/update', requirePermission('knx', 'edit'), upload.single('keyr
        keyring = ?, keyring_name = ?, keyring_password = ?, updated_at = ? WHERE id = ?`
   ).run(values.name, values.mode, values.host, values.port, values.physical_address, values.enabled, values.tunnel_user_id, values.tunnel_password,
     values.keyring, values.keyring_name, values.keyring_password, new Date().toISOString(), gw.id);
-  await logSystemEvent(`KNX gateway "${values.name}" changed by ${who(req)}`).catch(() => {});
+  await logSystemEvent(`KNX gateway "${values.name}" changed by ${actor(req)}`).catch(() => {});
   await knx.syncRunners();
   return backToSettings(res, gw.id, { saved: 1 });
 }));
 
 router.post('/:id/delete', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const gw = await findGateway(req.params.id);
   if (gw) {
     await db.prepare('DELETE FROM knx_group_addresses WHERE gateway_id = ?').run(gw.id);
     await db.prepare('DELETE FROM knx_gateways WHERE id = ?').run(gw.id);
-    await logSystemEvent(`KNX gateway "${gw.name}" deleted by ${who(req)}`).catch(() => {});
+    await logSystemEvent(`KNX gateway "${gw.name}" deleted by ${actor(req)}`).catch(() => {});
     await knx.syncRunners();
   }
   if (req.is('application/json')) return res.json({ ok: true });
@@ -267,7 +286,7 @@ router.post('/:id/delete', requirePermission('knx', 'edit'), asyncHandler(async 
 // ------------------------------------------------------------------ group addresses (JSON)
 
 router.post('/:id/addresses', requirePermission('knx', 'edit'), asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const gw = await findGateway(req.params.id);
   if (!gw) return res.status(404).json({ ok: false, message: 'Not found.' });
   const { values, error } = parseAddressBody(req.body || {});
   if (error) return res.json({ ok: false, message: error });
@@ -304,8 +323,8 @@ router.post('/:id/addresses/:aid/delete', requirePermission('knx', 'edit'), asyn
 
 // ETS import (XML or CSV). New addresses: direction read, read on start on. Existing ones: only name and
 // DPT are refreshed, never the direction or topic someone set by hand.
-router.post('/:id/import', requirePermission('knx', 'edit'), upload.single('file'), verifyCsrfToken, asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+router.post('/:id/import', requirePermission('knx', 'edit'), upload.single('file'), verifyMultipartCsrf, asyncHandler(async (req, res) => {
+  const gw = await findGateway(req.params.id);
   if (!gw) return res.redirect('/knx');
   if (!req.file) return back(res, gw.id, { error: 'Choose an ETS export (.xml or .csv) first.' });
   const parsed = parseEtsExport(req.file.buffer.toString('utf8'));
@@ -314,19 +333,23 @@ router.post('/:id/import', requirePermission('knx', 'edit'), upload.single('file
   const now = new Date().toISOString();
   let added = 0;
   let updated = 0;
-  for (const e of parsed.entries) {
-    const existing = await db.prepare('SELECT id FROM knx_group_addresses WHERE gateway_id = ? AND address = ?').get(gw.id, e.address);
-    if (existing) {
-      await db.prepare('UPDATE knx_group_addresses SET name = ?, dpt = COALESCE(?, dpt), updated_at = ? WHERE id = ?').run(e.name || '', e.dpt && H.isKnownDpt(e.dpt) ? e.dpt : null, now, existing.id);
-      updated += 1;
-    } else {
-      await db.prepare(
-        'INSERT INTO knx_group_addresses (gateway_id, address, name, dpt, direction, read_on_start, custom_topic, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)'
-      ).run(gw.id, e.address, e.name || '', e.dpt && H.isKnownDpt(e.dpt) ? e.dpt : null, 'read', e.dpt ? 1 : 0, now, now);
-      added += 1;
+  // One transaction: a file that fails halfway leaves the address list as it was, not half imported.
+  await db.transaction(async (tx) => {
+    for (const e of parsed.entries) {
+      const dpt = e.dpt && H.isKnownDpt(e.dpt) ? e.dpt : null; // an unknown type is not stored, and then there is nothing to read on start
+      const existing = await tx.prepare('SELECT id FROM knx_group_addresses WHERE gateway_id = ? AND address = ?').get(gw.id, e.address);
+      if (existing) {
+        await tx.prepare('UPDATE knx_group_addresses SET name = ?, dpt = COALESCE(?, dpt), updated_at = ? WHERE id = ?').run(e.name || '', dpt, now, existing.id);
+        updated += 1;
+      } else {
+        await tx.prepare(
+          'INSERT INTO knx_group_addresses (gateway_id, address, name, dpt, direction, read_on_start, custom_topic, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)'
+        ).run(gw.id, e.address, e.name || '', dpt, 'read', dpt ? 1 : 0, now, now);
+        added += 1;
+      }
     }
-  }
-  await logSystemEvent(`KNX gateway "${gw.name}": ETS import by ${who(req)} (${added} added, ${updated} updated)`).catch(() => {});
+  });
+  await logSystemEvent(`KNX gateway "${gw.name}": ETS import by ${actor(req)} (${added} added, ${updated} updated)`).catch(() => {});
   await knx.refreshAddresses(gw.id);
   const parts = [`${added} added`, `${updated} updated`];
   if (parsed.withoutDpt) parts.push(`${parsed.withoutDpt} without a datapoint type (set it per address, or they only show in the bus monitor)`);
@@ -336,7 +359,7 @@ router.post('/:id/import', requirePermission('knx', 'edit'), upload.single('file
 
 // "Create monitor": the chosen addresses as MQTT monitors (Monitor page / dashboards). JSON.
 router.post('/:id/monitor', requirePermission('monitor', 'edit'), asyncHandler(async (req, res) => {
-  const gw = await db.prepare('SELECT * FROM knx_gateways WHERE id = ?').get(req.params.id);
+  const gw = await findGateway(req.params.id);
   if (!gw) return res.status(404).json({ ok: false, message: 'Not found.' });
   const rows = await db.prepare('SELECT * FROM knx_group_addresses WHERE gateway_id = ?').all(gw.id);
   const byAddress = new Map(rows.map((r) => [r.address, r]));
@@ -369,7 +392,7 @@ async function roleState() {
 // an MQTT client that should be able to write to KNX gets this role in addition, nothing else.
 router.post('/role', requirePermission('mqtt_roles', 'edit'), asyncHandler(async (req, res) => {
   const dyn = require('../dynamicSecurity');
-  const back2 = (msg, ok) => res.redirect(`/knx${req.body.return_to && /^\d+$/.test(req.body.return_to) ? `/${req.body.return_to}` : ''}?${ok ? 'saved=1' : `error=${encodeURIComponent(msg)}`}`);
+  const redirectBack = (msg, ok) => res.redirect(`/knx${req.body.return_to && /^\d+$/.test(req.body.return_to) ? `/${req.body.return_to}` : ''}?${ok ? 'saved=1' : `error=${encodeURIComponent(msg)}`}`);
   try {
     const roles = await dyn.listRolesVerbose();
     const existing = roles.find((r) => r.rolename === ROLE);
@@ -379,10 +402,10 @@ router.post('/role', requirePermission('mqtt_roles', 'edit'), asyncHandler(async
     for (const acl of existing?.acls || []) {
       if (acl.acltype === 'publishClientSend' && /\/set$/.test(acl.topic) && !wanted.includes(acl.topic)) await dyn.removeRoleAcl(ROLE, 'publishClientSend', acl.topic);
     }
-    await logSystemEvent(`MQTT role "${ROLE}" (KNX write access) ${existing ? 'updated' : 'created'} by ${who(req)}`).catch(() => {});
-    return back2('', true);
+    await logSystemEvent(`MQTT role "${ROLE}" (KNX write access) ${existing ? 'updated' : 'created'} by ${actor(req)}`).catch(() => {});
+    return redirectBack('', true);
   } catch (err) {
-    return back2(`The MQTT role could not be created: ${err.message}`, false);
+    return redirectBack(`The MQTT role could not be created: ${err.message}`, false);
   }
 }));
 

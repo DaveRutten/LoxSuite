@@ -9,8 +9,11 @@ var KnxTest = (function () {
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  // data = { ok, ms } | { ok:false, error, hint }
+  // data = { ok, ms } | { ok, message } (already connected) | { ok:false, error, hint }
   function render(data) {
+    if (data && data.ok && data.message) {
+      return '<div style="display:flex; align-items:center; gap:0.4rem; color:var(--accent);">' + OK + '<strong style="color:var(--text);">Gateway</strong><span>' + esc(data.message) + '</span></div>';
+    }
     if (data && data.ok) {
       return '<div style="display:flex; align-items:center; gap:0.4rem; color:var(--accent);">' + OK + '<strong style="color:var(--text);">Gateway</strong><span>' + esc(data.ms) + ' ms</span></div>';
     }

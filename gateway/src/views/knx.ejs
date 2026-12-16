@@ -1,6 +1,7 @@
 <%- include('partials/head', { pageTitle: 'KNX gateways', active: 'knx' }) %>
 
 <% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (saved) { %><p class="hint" style="color: var(--success);"><%= t('Saved.') %></p><% } %>
 
 <%- include('partials/page-intro', { text: t('Connects KNX IP gateways and routers and turns group addresses into MQTT topics and back.'), more: true }) %>
 <p class="hint page-intro-more" data-hint-keep hidden>
