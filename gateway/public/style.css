@@ -1151,6 +1151,12 @@ button:not(.icon-btn):not(.notification-center-btn):not(.topbar-support-btn):not
 }
 
 .notification-center-item-title { font-size: 0.85rem; font-weight: 600; }
+/* New since "✓ Read": a dot before the title and a light tint, like the "new" cards on the Notifications page. */
+.notification-center-item-unread { background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; }
+.notification-center-item-unread .notification-center-item-title::before {
+  content: ""; display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.35rem; border-radius: 50%;
+  background: var(--accent); vertical-align: 0.1em;
+}
 .notification-center-item-message { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
 .notification-center-item-time { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; }
 
@@ -1184,6 +1190,7 @@ button:not(.icon-btn):not(.notification-center-btn):not(.topbar-support-btn):not
   gap: 0.4rem;
   padding: 0.5rem 0.9rem 0.2rem;
 }
+.notification-center-footer-actions { display: flex; gap: 0.4rem; }
 .notification-center-panel .notification-center-footer a,
 .notification-center-panel .notification-center-footer button {
   width: auto;

@@ -127,7 +127,8 @@
       .catch(function (e) { msg.textContent = PM.failed + ' ' + e.message; ev.target.checked = !ev.target.checked; });
   });
   document.getElementById('nc-all-read').addEventListener('click', function () {
-    post('/notifications/mark-read').then(function () { return post('/notifications/dismiss-all'); }).then(function () { items.forEach(markRead); document.getElementById('nc-all-read').disabled = true; apply(); });
+    // read, not removed: the notifications stay in the bell's list, just no longer as new
+    post('/notifications/mark-read').then(function () { items.forEach(markRead); document.getElementById('nc-all-read').disabled = true; apply(); });
   });
 })();
 </script>

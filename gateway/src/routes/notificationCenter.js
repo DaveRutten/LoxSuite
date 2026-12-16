@@ -14,13 +14,18 @@ const router = express.Router();
 // Shared with middleware/loadUserContext.js (the initial page-load render) so the popover's list
 // is never a second, drifting copy of this query — this file owns it since it's also what the
 // /recent poll below re-runs on every fetch.
+// Each row carries `unread` (newer than the user's "read up to here" watermark — dismissed ones are
+// not in this list at all), so the popover can mark what is new and "✓ Read" can clear just that.
 async function loadRecentNotifications(userId) {
   const muted = await mutedTypes(userId);
-  return db.prepare(`
+  const user = await db.prepare('SELECT last_seen_notification_id FROM users WHERE id = ?').get(userId);
+  const seenUpTo = Number(user?.last_seen_notification_id) || 0;
+  const rows = await db.prepare(`
     SELECT * FROM notification_events
     WHERE id NOT IN (SELECT notification_event_id FROM notification_dismissals WHERE user_id = ?)${muted.length ? ` AND event_type NOT IN (${muted.map(() => '?').join(', ')})` : ''}
     ORDER BY id DESC LIMIT 15
   `).all(userId, ...muted);
+  return rows.map((r) => ({ ...r, unread: r.id > seenUpTo }));
 }
 
 // ---- What each user wants to get, per category (the Notifications page, "What do I want to get"):
