@@ -67,13 +67,17 @@
   // Success: <p class="hint" style="color: var(--success)"> (or .ds-flash-success), error: <p class="error">
   // (or .ds-flash-danger), direct children of <main>. The original stays in the DOM but is hidden.
   function takeOver() {
-    if (!/[?&](saved|error|changed|wiped)(=|&|$)/.test(location.search)) return;
+    // .ds-flash is always a result message (also when a route renders it straight after a POST, without a
+    // redirect); the legacy p.error / p.hint lines only count after a ?saved=-style redirect, because the
+    // same markup is also used for standing explanations.
+    var redirected = /[?&](saved|error|changed|wiped)(=|&|$)/.test(location.search);
     var main = document.querySelector('main');
     if (!main) return;
     var found = [];
     Array.prototype.forEach.call(main.children, function (c) {
       var tone = null;
       if (c.classList.contains('ds-flash')) tone = c.classList.contains('ds-flash-danger') ? 'danger' : 'success';
+      else if (!redirected) return;
       else if (c.tagName === 'P' && c.classList.contains('error')) tone = 'danger';
       else if (c.tagName === 'P' && c.classList.contains('hint') && /--success/.test(c.getAttribute('style') || '')) tone = 'success';
       if (tone && (c.textContent || '').replace(/\s+/g, '')) found.push({ el: c, tone: tone });
