@@ -29,6 +29,7 @@
     "express-session": "^1.18.0",
     "fast-xml-parser": "^5.10.1",
     "knex": "^3.1.0",
+    "knxultimate": "^6.4.4",
     "maxmind": "^5.0.7",
     "mqtt": "^5.10.1",
     "multer": "^1.4.5-lts.1",
