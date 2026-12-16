@@ -1,0 +1,228 @@
+<%- include('partials/head', { pageTitle: 'KNX gateway: ' + gw.name, active: 'knx' }) %>
+
+<p style="margin:0 0 0.8rem;"><a href="/knx"><%= t('← All KNX gateways') %></a></p>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (saved) { %><p class="hint" style="color: var(--success);"><%= t('Saved.') %></p><% } %>
+<% if (imported) { %><p class="hint" style="color: var(--success);"><%= t('ETS import:') %> <%= imported %>.</p><% } %>
+<% if (duplicates.length) { %>
+<p class="error"><%= t('These addresses also exist on another gateway:') %> <%= duplicates.map(d => d.address).join(', ') %>. <%= t('If both gateways are on the same KNX installation, every telegram is published twice.') %></p>
+<% } %>
+
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Status') %></h2>
+  <div id="knx-status"><p class="hint" style="margin:0;"><%= gw.enabled ? t('Loading…') : t('Disabled.') %></p></div>
+  <p class="hint" style="margin:0.6rem 0 0;"><%= t('Gateway status topic:') %> <code><%= statusTopic %></code> (<%= t('retained, online/offline') %>)</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Group addresses') %></h2>
+  <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('Direction: "read" publishes bus values to MQTT; "write" lets MQTT write to the bus through the /set topic; "both" does both. Imported addresses start as "read". Read on start asks the bus for the value when the gateway connects (max 10 requests per second).') %></p>
+  <datalist id="knx-dpts"><% dptOptions.forEach(o => { %><option value="<%= o.id %>"><%= o.name %></option><% }) %></datalist>
+  <div style="overflow-x:auto;">
+  <table id="knx-addresses">
+    <thead><tr>
+      <% if (canEdit('monitor')) { %><th></th><% } %>
+      <th><%= t('Address') %></th><th><%= t('Name') %></th><th><%= t('DPT') %></th><th><%= t('Direction') %></th><th><%= t('Read on start') %></th><th><%= t('Own topic (optional)') %></th><th><%= t('Last value') %></th><th></th>
+    </tr></thead>
+    <tbody>
+      <% rows.forEach(r => { %>
+        <tr data-id="<%= r.id %>" data-address="<%= r.address %>">
+          <% if (canEdit('monitor')) { %><td><% if (r.monitorId) { %><a href="/monitor" title="<%= t('Already a monitor') %>"><%- icon('check') %></a><% } else { %><input type="checkbox" class="knx-pick" title="<%= t('Select to create a monitor') %>"><% } %></td><% } %>
+          <td><input type="text" data-f="address" value="<%= r.address %>" style="width:6.5rem;"></td>
+          <td><input type="text" data-f="name" value="<%= r.name %>"></td>
+          <td><input type="text" data-f="dpt" list="knx-dpts" value="<%= r.dpt || '' %>" style="width:6rem;" placeholder="9.001"></td>
+          <td><select data-f="direction"><% ['read','write','both'].forEach(d => { %><option value="<%= d %>" <%= r.direction === d ? 'selected' : '' %>><%= t(d === 'read' ? 'read' : d === 'write' ? 'write' : 'both') %></option><% }) %></select></td>
+          <td><input type="checkbox" data-f="read_on_start" <%= r.read_on_start ? 'checked' : '' %>></td>
+          <td><input type="text" data-f="custom_topic" value="<%= r.custom_topic || '' %>" placeholder="<%= r.topic %>" title="<%= r.topic %>"></td>
+          <td data-last><%= r.last ? r.last.payload : '' %></td>
+          <td class="btn-row" style="white-space:nowrap;">
+            <% if (canEdit('knx')) { %><button type="button" class="btn-soft" data-save><%- icon('check') %></button><button type="button" class="danger" data-del><%- icon('trash') %></button><% } %>
+            <span class="hint" data-msg></span>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!rows.length) { %><tr data-empty><td colspan="9" class="hint"><%= t('No group addresses yet. Add one below, import an ETS export, or add addresses seen in the bus monitor.') %></td></tr><% } %>
+      <% if (canEdit('knx')) { %>
+        <tr data-id="" id="knx-new">
+          <% if (canEdit('monitor')) { %><td></td><% } %>
+          <td><input type="text" data-f="address" placeholder="1/2/3" style="width:6.5rem;"></td>
+          <td><input type="text" data-f="name" placeholder="<%= t('Name') %>"></td>
+          <td><input type="text" data-f="dpt" list="knx-dpts" style="width:6rem;" placeholder="9.001"></td>
+          <td><select data-f="direction"><option value="read"><%= t('read') %></option><option value="write"><%= t('write') %></option><option value="both"><%= t('both') %></option></select></td>
+          <td><input type="checkbox" data-f="read_on_start"></td>
+          <td><input type="text" data-f="custom_topic" placeholder="<%= t('default topic') %>"></td>
+          <td></td>
+          <td class="btn-row"><button type="button" data-save><%- icon('plus') %> <%= t('Add') %></button><span class="hint" data-msg></span></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+  </div>
+  <% if (canEdit('monitor') && rows.length) { %>
+  <div class="btn-row" style="margin-top:0.8rem;">
+    <button type="button" class="btn-soft" id="knx-monitor-btn"><%- icon('plus') %> <%= t('Create monitor for the selected addresses') %></button>
+    <span id="knx-monitor-result" class="hint"></span>
+  </div>
+  <% } %>
+  <p class="hint" style="margin:0.6rem 0 0;"><%= t('Topics:') %> <code>loxsuite/knx/<%= gw.slug %>/&lt;main&gt;/&lt;middle&gt;/&lt;sub&gt;</code>, <code>…/set</code>, <code>…/read</code>. <%= t('/set takes a plain value (1, 0, 21.5, text) or JSON {"value": 21.5}.') %></p>
+</div>
+
+<% if (canEdit('knx')) { %>
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Import from ETS') %></h2>
+  <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('In ETS: export the group addresses as XML or CSV (with the datapoint type column). New addresses are added as "read"; existing ones only get their name and datapoint type refreshed. Addresses without a datapoint type are kept but need one before they publish values.') %></p>
+  <form method="post" action="/knx/<%= gw.id %>/import" enctype="multipart/form-data" class="btn-row" style="align-items:flex-end;">
+    <div><input type="file" name="file" accept=".xml,.csv,.txt" required></div>
+    <button type="submit"><%- icon('upload') %> <%= t('Import') %></button>
+  </form>
+</div>
+<% } %>
+
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Bus monitor') %></h2>
+  <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('The last 1000 telegrams, kept in memory only (gone after a restart). Unknown addresses are shown in raw hex; use Add to put them in the table above.') %></p>
+  <div class="btn-row"><button type="button" class="btn-soft" id="knx-mon-pause"><%= t('Pause') %></button><button type="button" class="btn-soft" id="knx-mon-clear"><%= t('Clear') %></button></div>
+  <div style="overflow-x:auto; max-height:26rem; overflow-y:auto; margin-top:0.6rem;">
+    <table id="knx-monitor"><thead><tr><th><%= t('Time') %></th><th></th><th><%= t('From') %></th><th><%= t('To') %></th><th><%= t('Type') %></th><th><%= t('Value') %></th><th><%= t('Raw') %></th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+
+<% if (canEdit('mqtt_roles')) { %>
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Write access over MQTT (optional)') %></h2>
+  <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('LoxSuite itself, and clients with the shared client role, can already publish to /set topics. To give another MQTT client write access to KNX and nothing else, create the role {role} (publish on the /set topics only, including the own topics of addresses set to write or both) and give that role to the client in MQTT Access. The existing client role is not changed.', { role: roleName }) %>
+  <% if (!role.available) { %> <em><%= t('The broker\'s user management could not be reached right now.') %></em><% } else if (role.exists && role.inSync) { %> <strong><%= t('The role exists and is up to date.') %></strong><% } else if (role.exists) { %> <strong><%= t('The role exists but is out of date: update it.') %></strong><% } %></p>
+  <form method="post" action="/knx/role" class="btn-row">
+    <input type="hidden" name="return_to" value="<%= gw.id %>">
+    <button type="submit" class="btn-soft" <%= role.available ? '' : 'disabled' %>><%- icon('shield') %> <%= role.exists ? t('Update role') : t('Create role') %></button>
+  </form>
+</div>
+<% } %>
+
+<% if (canEdit('knx')) { %>
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Gateway settings') %></h2>
+  <form method="post" action="/knx/<%= gw.id %>/update" enctype="multipart/form-data">
+    <%- include('partials/knx-gateway-fields', { gw, isNew: false }) %>
+    <div class="btn-row form-actions" style="margin-top:0.8rem;">
+      <button type="submit"><%- icon('check') %> <%= t('Save') %></button>
+      <button type="submit" class="danger" formaction="/knx/<%= gw.id %>/delete" formenctype="application/x-www-form-urlencoded" onclick="return confirm(<%= JSON.stringify(t('Delete this gateway and its group addresses?')) %>);"><%- icon('trash') %> <%= t('Delete') %></button>
+    </div>
+  </form>
+  <p class="hint" style="margin:0.6rem 0 0;"><%= t('MQTT topic name of this gateway:') %> <code>loxsuite/knx/<%= gw.slug %></code> (<%= t('fixed after creation') %>)</p>
+</div>
+<% } %>
+
+<script>
+(function () {
+  var GW = <%- JSON.stringify(gw.id) %>;
+  var CAN_EDIT = <%- JSON.stringify(canEdit('knx')) %>;
+  var L = <%- JSON.stringify({ saved: t('Saved'), reload: t('Reload'), confirmDel: t('Delete this address?'), add: t('Add'), none: t('Pick at least one address.'), state: { online: t('Connected'), connecting: t('Connecting…'), offline: t('Offline') }, retry: t('next try'), telegrams: t('Telegrams'), errorLabel: t('Last error') }) %>;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
+
+  // --- status
+  function status() {
+    fetch('/knx/' + GW + '/status.json').then(function (r) { return r.json(); }).then(function (d) {
+      var s = d.status; var el = document.getElementById('knx-status'); if (!el) return;
+      if (!s) { el.innerHTML = '<p class="hint" style="margin:0;"><%= t('Not running (disabled, or the KNX module just started).') %></p>'; return; }
+      var color = s.state === 'online' ? 'var(--success)' : s.state === 'offline' ? 'var(--danger)' : 'inherit';
+      var h = '<p style="margin:0;"><strong style="color:' + color + '">' + esc(L.state[s.state] || s.state) + '</strong> <span class="hint">' + esc(s.rx + ' in / ' + s.tx + ' out') + (s.refused ? ', ' + esc(s.refused) + ' refused /set' : '') + '</span></p>';
+      if (s.state === 'offline' && s.lastError) h += '<p class="error" style="margin:0.4rem 0 0;">' + esc(s.lastError) + (s.nextRetryAt ? ' <span class="hint">(' + esc(L.retry) + ' ' + esc(new Date(s.nextRetryAt).toLocaleTimeString()) + ')</span>' : '') + '</p>';
+      if (s.hint) h += '<p class="hint" style="margin:0.4rem 0 0;">' + esc(s.hint) + '</p>';
+      el.innerHTML = h;
+      document.querySelectorAll('#knx-addresses tr[data-address]').forEach(function (tr) {
+        var v = d.values[tr.getAttribute('data-address')]; var cell = tr.querySelector('[data-last]'); if (cell && v) cell.textContent = v.payload;
+      });
+    }).catch(function () {});
+  }
+  status(); setInterval(status, 5000);
+
+  // --- address table
+  function rowBody(tr) {
+    var b = { id: tr.getAttribute('data-id') || null };
+    tr.querySelectorAll('[data-f]').forEach(function (el) { b[el.getAttribute('data-f')] = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value; });
+    if (b.custom_topic && b.custom_topic.trim() === defaultTopic(tr)) b.custom_topic = ''; // unchanged suggestion = the default topic
+    return b;
+  }
+
+  // Own topic: the default topic of the row is offered as editable text when the empty field gets focus,
+  // so it can be taken over and changed instead of typed from scratch. Left unchanged, the field is
+  // emptied again on leaving it (the default topic keeps applying).
+  var SLUG = <%- JSON.stringify(gw.slug) %>;
+  function defaultTopic(tr) {
+    var a = tr.querySelector('[data-f=address]'); var v = a ? a.value.trim() : '';
+    return /^\d+\/\d+\/\d+$/.test(v) ? 'loxsuite/knx/' + SLUG + '/' + v : '';
+  }
+  var addrTable = document.getElementById('knx-addresses');
+  addrTable.addEventListener('focusin', function (e) {
+    var el = e.target; if (!el.matches || !el.matches('[data-f=custom_topic]') || el.value) return;
+    var d = defaultTopic(el.closest('tr')); if (!d) return;
+    el.value = d;
+    // Caret at the end. A mouse click would otherwise put it where was clicked (mouseup comes after focus).
+    var toEnd = function () { el.setSelectionRange(el.value.length, el.value.length); };
+    toEnd();
+    if (pointerDown) el.addEventListener('mouseup', function once(ev) { ev.preventDefault(); toEnd(); el.removeEventListener('mouseup', once); });
+  });
+  var pointerDown = false;
+  addrTable.addEventListener('mousedown', function () { pointerDown = true; });
+  document.addEventListener('mouseup', function () { setTimeout(function () { pointerDown = false; }, 0); });
+  addrTable.addEventListener('focusout', function (e) {
+    var el = e.target; if (!el.matches || !el.matches('[data-f=custom_topic]')) return;
+    if (el.value.trim() === defaultTopic(el.closest('tr'))) el.value = '';
+  });
+  document.getElementById('knx-addresses').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr'); if (!tr) return;
+    var msg = tr.querySelector('[data-msg]');
+    if (e.target.closest('[data-save]')) {
+      post('/knx/' + GW + '/addresses', rowBody(tr)).then(function (r) {
+        if (!r.ok) { msg.style.color = 'var(--danger)'; msg.textContent = r.message; return; }
+        if (!tr.getAttribute('data-id')) { location.reload(); return; }
+        msg.style.color = 'var(--success)'; msg.textContent = L.saved;
+        tr.setAttribute('data-address', r.address); setTimeout(function () { msg.textContent = ''; }, 2500);
+      }).catch(function () { msg.textContent = 'Error'; });
+    } else if (e.target.closest('[data-del]')) {
+      if (!confirm(L.confirmDel)) return;
+      post('/knx/' + GW + '/addresses/' + tr.getAttribute('data-id') + '/delete').then(function () { tr.remove(); });
+    }
+  });
+  var mb = document.getElementById('knx-monitor-btn');
+  if (mb) mb.addEventListener('click', function () {
+    var picked = Array.prototype.map.call(document.querySelectorAll('#knx-addresses .knx-pick:checked'), function (c) { return c.closest('tr').getAttribute('data-address'); });
+    var out = document.getElementById('knx-monitor-result');
+    if (!picked.length) { out.textContent = L.none; return; }
+    post('/knx/' + GW + '/monitor', { addresses: picked }).then(function (r) {
+      if (!r.ok) { out.textContent = r.message; return; }
+      out.textContent = r.created.length + ' monitor(s) created' + (r.skipped.length ? ', ' + r.skipped.length + ' already existed' : '') + '.';
+      setTimeout(function () { location.reload(); }, 1200);
+    });
+  });
+
+  // --- bus monitor
+  var after = 0; var paused = false; var tb = document.querySelector('#knx-monitor tbody'); var known = {};
+  document.querySelectorAll('#knx-addresses tr[data-address]').forEach(function (tr) { known[tr.getAttribute('data-address')] = true; });
+  document.getElementById('knx-mon-pause').addEventListener('click', function (e) { paused = !paused; e.currentTarget.textContent = paused ? <%- JSON.stringify(t('Resume')) %> : <%- JSON.stringify(t('Pause')) %>; });
+  document.getElementById('knx-mon-clear').addEventListener('click', function () { tb.innerHTML = ''; });
+  tb.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    var row = document.getElementById('knx-new'); if (!row) return;
+    row.querySelector('[data-f=address]').value = b.getAttribute('data-add'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.querySelector('[data-f=name]').focus();
+  });
+  function poll() {
+    if (paused) return;
+    fetch('/knx/monitor.json?gateway=' + GW + '&after=' + after).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.latest < after) after = 0; // the service restarted
+      var html = '';
+      d.telegrams.forEach(function (t) {
+        after = Math.max(after, t.seq);
+        var unknown = !t.known;
+        html = '<tr' + (unknown ? ' style="opacity:0.75"' : '') + '><td>' + esc(new Date(t.ts).toLocaleTimeString()) + '</td><td>' + (t.dir === 'tx' ? '&rarr;' : '&larr;') + '</td><td>' + esc(t.src) + '</td><td><code>' + esc(t.dst) + '</code>' + (t.name ? ' ' + esc(t.name) : '') + '</td><td>' + esc(t.type) + '</td><td>' + esc(t.value != null ? t.value : (t.error ? '(' + t.error + ')' : '')) + '</td><td><code>' + esc(t.raw) + '</code></td><td>' + (unknown && !known[t.dst] && CAN_EDIT ? '<button type="button" class="btn-soft" data-add="' + esc(t.dst) + '">' + esc(L.add) + '</button>' : '') + '</td></tr>' + html;
+      });
+      if (html) { tb.insertAdjacentHTML('afterbegin', html); while (tb.rows.length > 300) tb.deleteRow(tb.rows.length - 1); }
+    }).catch(function () {});
+  }
+  poll(); setInterval(poll, 2000);
+})();
+</script>
+
+<%- include('partials/foot') %>

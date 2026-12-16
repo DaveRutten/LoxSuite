@@ -1,0 +1,57 @@
+<%- include('partials/head', { pageTitle: 'KNX gateways', active: 'knx' }) %>
+
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<%- include('partials/page-intro', { text: t('Connects KNX IP gateways and routers and turns group addresses into MQTT topics and back.'), more: true }) %>
+<p class="hint page-intro-more" data-hint-keep hidden>
+  <%= t('Each gateway gets its own MQTT topics under loxsuite/knx/<gateway>/…: the value of a group address (retained, plain text), a /set topic to write to the bus, a /read topic to ask for the current value and a status topic (online/offline). Add the group addresses by hand or import them from an ETS export. This module is a beta: it has not been tested against every gateway type yet.') %>
+</p>
+
+<% if (duplicates.length) { %>
+<div class="card">
+  <p class="error" style="margin:0;">
+    <strong><%= t('The same group address exists on more than one gateway:') %></strong>
+    <%= duplicates.map(d => d.address + ' (' + d.gateways.join(', ') + ')').join('; ') %>.
+    <%= t('If both gateways are on the same KNX installation, every telegram is published twice. Remove the address from one of them.') %>
+  </p>
+</div>
+<% } %>
+
+<div class="card">
+  <% if (!gateways.length) { %>
+    <p class="hint" style="margin:0;"><%= t('No KNX gateways yet.') %></p>
+  <% } else { %>
+    <table>
+      <thead><tr><th><%= t('Name') %></th><th><%= t('Connection') %></th><th><%= t('Status') %></th><th><%= t('Addresses') %></th><th><%= t('Telegrams') %></th></tr></thead>
+      <tbody>
+        <% gateways.forEach(g => { const s = g.status; %>
+          <tr>
+            <td><a href="/knx/<%= g.id %>"><%= g.name %></a></td>
+            <td><code><%= g.mode === 'routing' ? t('routing') + ' ' + g.host : (g.mode === 'tunnel_tcp' ? 'TCP ' : 'UDP ') + g.host + ':' + g.port %></code><% if (s && s.secure) { %> <span class="badge"><%= t('secure') %></span><% } %></td>
+            <td>
+              <% if (!g.enabled) { %><%= t('Disabled') %>
+              <% } else if (!s) { %><%= t('Starting…') %>
+              <% } else if (s.state === 'online') { %><span style="color: var(--success);"><%= t('Connected') %></span>
+              <% } else if (s.state === 'connecting') { %><%= t('Connecting…') %>
+              <% } else { %><span style="color: var(--danger);"><%= t('Offline') %></span><% if (s.lastError) { %> <span class="hint"><%= s.lastError %></span><% } %><% } %>
+            </td>
+            <td><%= g.addressCount %></td>
+            <td><%= s ? s.rx + ' in / ' + s.tx + ' out' : '–' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (canEdit('knx')) { %>
+<div class="card">
+  <h2 style="margin-top:0;"><%= t('Add a gateway') %></h2>
+  <form method="post" action="/knx" enctype="multipart/form-data">
+    <%- include('partials/knx-gateway-fields', { gw: { name: '', mode: 'tunnel_udp', host: '', port: 3671, physical_address: '', enabled: true }, isNew: true }) %>
+    <div class="btn-row" style="margin-top:0.8rem;"><button type="submit"><%- icon('plus') %> <%= t('Add gateway') %></button></div>
+  </form>
+</div>
+<% } %>
+
+<%- include('partials/foot') %>

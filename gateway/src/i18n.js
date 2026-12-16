@@ -115,6 +115,7 @@ const VIEW_MODULE = [
   [/^energy-manager|^partials\/energy-load/, 'energy_manager'],
   [/^energy/, 'energy'],
   [/^ocpp|^partials\/ocpp/, 'ocpp'],
+  [/^knx/, 'knx'],
   [/^(monitor|dashboard)/, 'monitor'],
   [/^(mappings|incoming|mqtt-|transformations|logs-mqtt|logs-loxone-commands|settings-broker)/, 'mqtt'],
   [/^logs-loxone/, 'loxone_logs'],
