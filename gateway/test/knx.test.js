@@ -846,3 +846,65 @@ test('connect test: KNX-specific errors keep their message and hint (tunnels ful
     assert.match(r.hint, hint);
   }
 });
+
+// ---------------------------------------------------------------- keyring tunnels (0.69.3)
+
+// Synthetic keyring: made-up addresses, passwords and hashes, only the shape of an ETS .knxkeys file.
+const KEYRING = `<?xml version="1.0" encoding="utf-8"?>
+<Keyring Project="Test" xmlns="http://knx.org/xml/keyring/1">
+  <Backbone MulticastAddress="224.0.23.12" Latency="1000" Key="FAKE=" />
+  <Interface IndividualAddress="1.1.255" Type="Tunneling" Host="1.1.0" UserID="2" Password="SECRET-ONE" Authentication="SECRET-AUTH" />
+  <Interface Type='Tunneling' Password='SECRET-TWO' IndividualAddress='1.1.254' Host='1.1.0'
+      UserID='3'></Interface>
+  <Interface IndividualAddress="1.1.253" Type="USB" Host="1.1.0" UserID="9" />
+  <Interface IndividualAddress="1.1.252" Type="Tunneling" Host="1.1.0" />
+  <GroupAddresses><Group Address="1/0/1" Key="FAKE=" /></GroupAddresses>
+</Keyring>`;
+
+test('keyringTunnels: tunnels only, any attribute order and quotes, never a password', () => {
+  const tunnels = H.keyringTunnels(KEYRING);
+  assert.deepEqual(tunnels, [
+    { address: '1.1.255', userId: 2 },
+    { address: '1.1.254', userId: 3 },
+    { address: '1.1.252', userId: null },
+  ]);
+  assert.ok(!/SECRET|FAKE/.test(JSON.stringify(tunnels)));
+  assert.deepEqual(H.keyringTunnels(''), []);
+  assert.deepEqual(H.keyringTunnels(null), []);
+  assert.deepEqual(H.keyringTunnels('<Keyring></Keyring>'), []);
+  assert.equal(H.describeTunnels(tunnels), '1.1.255 (user 2), 1.1.254 (user 3), 1.1.252');
+});
+
+test('client options: a typed tunnel user ID is passed on with a keyring', () => {
+  const { buildClientOptions } = require('../src/knx');
+  const dec = (s) => String(s).replace(/^enc:/, '');
+  const base = { mode: 'tunnel_tcp', host: 'h', port: 3671, keyring: 'enc:<Keyring/>', keyring_password: 'enc:kp', physical_address: '1.1.254' };
+  const withId = buildClientOptions({ ...base, tunnel_user_id: 'enc:2' }, { decryptFn: dec });
+  assert.equal(withId.secureTunnelConfig.tunnelUserId, 2);
+  assert.equal(withId.secureTunnelConfig.tunnelInterfaceIndividualAddress, '1.1.254');
+  assert.equal(withId.secureTunnelConfig.knxkeys_password, 'kp');
+  const without = buildClientOptions(base, { decryptFn: dec });
+  assert.ok(!('tunnelUserId' in without.secureTunnelConfig), 'the keyring supplies its own');
+  const junk = buildClientOptions({ ...base, tunnel_user_id: 'enc:abc' }, { decryptFn: dec });
+  assert.ok(!('tunnelUserId' in junk.secureTunnelConfig));
+});
+
+test('explainError: the missing tunnel user ID of knxultimate names the keyring\'s tunnels', () => {
+  const err = new Error('KNX/IP Secure requires tunnelUserId when a keyring is provided but the keyring lacks the interface user ID.');
+  const withList = H.explainError(err, { mode: 'tunnel_tcp', secure: true, address: '1.1.254', tunnels: [{ address: '1.1.255', userId: 2 }] });
+  assert.equal(withList.hint, 'The keyring has no tunnel 1.1.254. Tunnels in this keyring: 1.1.255 (user 2). Choose one of those as the individual address, or enter the tunnel user ID.');
+  assert.match(H.explainError(err, { tunnels: [] }).hint, /no tunnels/);
+  assert.match(H.explainError(err, {}).hint, /enter the tunnel user ID/); // keyring unreadable: still guidance
+});
+
+test('connect test: the missing tunnel user ID comes back with the tunnels of the stored keyring', async () => {
+  const knx = require('../src/knx');
+  const { encrypt } = require('../src/secretCrypto');
+  resetFake((c) => setImmediate(() => c.emit('error', new Error('KNX/IP Secure requires tunnelUserId when a keyring is provided but the keyring lacks the interface user ID.'))));
+  const row = { mode: 'tunnel_tcp', host: '10.9.9.9', port: 3671, physical_address: '1.1.250', keyring: encrypt(KEYRING), keyring_password: encrypt('kp') };
+  const r = await knx.testConnection(row, { ClientClass: FakeTestClient, timeoutMs: 1000 });
+  assert.equal(r.ok, false);
+  assert.match(r.hint, /no tunnel 1\.1\.250\. Tunnels in this keyring: 1\.1\.255 \(user 2\), 1\.1\.254 \(user 3\), 1\.1\.252\./);
+  assert.ok(!/SECRET/.test(JSON.stringify(r)));
+  assert.equal(FakeTestClient.instances[0].options.secureTunnelConfig.tunnelInterfaceIndividualAddress, '1.1.250');
+});

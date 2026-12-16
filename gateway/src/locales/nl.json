@@ -5645,5 +5645,10 @@
   "Save the changes first. A test now would open a second connection on the same tunnel, and the gateway may not answer it.": "Sla de wijzigingen eerst op. Een test zou nu een tweede verbinding op dezelfde tunnel openen en de gateway antwoordt daar mogelijk niet op.",
   "The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN) and that TCP port 3671 is not blocked.": "De gateway antwoordde niet. Controleer het IP-adres, of LoxSuite de gateway kan bereiken (zelfde netwerk of VLAN) en dat TCP-poort 3671 niet geblokkeerd is.",
   "Show password": "Wachtwoord tonen",
-  "Hide password": "Wachtwoord verbergen"
+  "Hide password": "Wachtwoord verbergen",
+  "Tunnels in this keyring:": "Tunnels in deze keyring:",
+  "Search address, name, DPT…": "Zoek op adres, naam, DPT…",
+  "{shown} of {total}": "{shown} van {total}",
+  "Search group addresses": "Zoek in groepsadressen",
+  "Search the bus monitor": "Zoek in de busmonitor"
 }
