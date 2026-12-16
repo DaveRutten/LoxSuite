@@ -1,7 +1,7 @@
 const { XMLParser } = require('fast-xml-parser');
 const db = require('./db');
 const { fetchMiniserver } = require('./loxone');
-const { checkBatteryWeak, checkDeviceFirmwareChanged, checkDeviceOffline } = require('./notifications');
+const { checkBatteryWeak, checkDeviceFirmwareChanged, checkDeviceOffline, hardwareLabel } = require('./notifications');
 const { getStructure } = require('./loxoneStructure');
 const { ensureConnection, getLiveValue } = require('./loxoneWebSocket');
 
@@ -349,6 +349,34 @@ const insertLogLine = db.prepare(
   'INSERT INTO log_entries (source, source_id, source_label, line, recorded_at) VALUES (?, ?, ?, ?, ?)'
 );
 
+// Pure: what changed between the previous poll's stored rows (Map device_key → row) and this
+// poll's items, grouped per kind so pollMiniserver can send one firmware and one offline/online
+// notification per poll instead of one per device (battery_weak still goes per device). Transition-only, same reasoning as checkFirmwareChanged's own !miniserver.firmware_version
+// guard — a device seen for the first time ever (no previous row) has nothing to have "changed"
+// from, so it never shows up here.
+function hardwareTransitions(items, previous) {
+  const out = { firmware: [], batteryWeak: [], offline: [], online: [] };
+  for (const item of items) {
+    const prev = previous.get(item.deviceKey);
+    if (!prev) continue;
+
+    if (item.version && prev.version && extractFirmwareVersion(item.version) !== extractFirmwareVersion(prev.version)) {
+      out.firmware.push({ item, previousVersion: prev.version });
+    }
+
+    const wasWeak = !!prev.batt_weak || !!prev.bat_too_weak_for_update;
+    const isWeak = item.battWeak || item.batTooWeakForUpdate;
+    if (isWeak && !wasWeak) out.batteryWeak.push(item);
+
+    // null on either side means "this category never reports Online at all" (Audioserver/Zone/
+    // some Plugins) — not a genuine transition to detect.
+    if (item.online !== null && prev.online !== null && Number(prev.online) !== (item.online ? 1 : 0)) {
+      (item.online ? out.online : out.offline).push(item);
+    }
+  }
+  return out;
+}
+
 async function pollMiniserver(miniserver) {
   // Skip entirely while the Miniserver itself is known to be offline (per healthcheck.js's own
   // ping, the same status checkMiniserverStatus's own "Miniserver online/offline" rule already
@@ -435,32 +463,28 @@ async function pollMiniserver(miniserver) {
     // choice routes/hardware.js's display-side dedup already makes.
     const skipNotify = !!miniserver.gateway_client_of;
 
-    // Transition-only, same reasoning as checkFirmwareChanged's own !miniserver.firmware_version
-    // guard — a device seen for the first time ever (no `prev` row) has nothing to have "changed"
-    // from, so it never fires here.
-    for (const item of items) {
-      const prev = previous.get(item.deviceKey);
-      if (!prev) continue;
-      const label = item.name || item.type || item.deviceKey;
-
-      if (item.version && prev.version && extractFirmwareVersion(item.version) !== extractFirmwareVersion(prev.version)) {
-        await insertLogLine.run('loxone', miniserver.id, miniserver.name, `Hardware: "${label}" firmware changed from ${prev.version} to ${item.version}.`, now);
-        if (!skipNotify) await checkDeviceFirmwareChanged(miniserver, item, prev.version);
-      }
-
-      const wasWeak = !!prev.batt_weak || !!prev.bat_too_weak_for_update;
-      const isWeak = item.battWeak || item.batTooWeakForUpdate;
-      if (isWeak && !wasWeak) {
-        await insertLogLine.run('loxone', miniserver.id, miniserver.name, `Hardware: "${label}" battery weak${item.battery != null ? ` (${item.battery}%)` : ''}.`, now);
-        if (!skipNotify) await checkBatteryWeak(miniserver, item);
-      }
-
-      // null on either side means "this category never reports Online at all" (Audioserver/Zone/
-      // some Plugins) — not a genuine transition to detect.
-      if (item.online !== null && prev.online !== null && Number(prev.online) !== (item.online ? 1 : 0)) {
-        await insertLogLine.run('loxone', miniserver.id, miniserver.name, `Hardware: "${label}" is now ${item.online ? 'online' : 'offline'}.`, now);
-        if (!skipNotify) await checkDeviceOffline(miniserver, item, item.online);
-      }
+    // Every transition gets its own log line; the firmware and online/offline notifications go out
+    // once per poll as a list (one summary when several devices changed at once — a Loxone update,
+    // a failing Tree Extension; see notifications.js's own hardware-notification comment).
+    const transitions = hardwareTransitions(items, previous);
+    const log = (line) => insertLogLine.run('loxone', miniserver.id, miniserver.name, line, now);
+    for (const { item, previousVersion } of transitions.firmware) {
+      await log(`Hardware: "${hardwareLabel(item)}" firmware changed from ${previousVersion} to ${item.version}.`);
+    }
+    for (const item of transitions.batteryWeak) {
+      await log(`Hardware: "${hardwareLabel(item)}" battery weak${item.battery != null ? ` (${item.battery}%)` : ''}.`);
+      if (!skipNotify) await checkBatteryWeak(miniserver, item);
+    }
+    for (const item of [...transitions.offline, ...transitions.online]) {
+      await log(`Hardware: "${hardwareLabel(item)}" is now ${item.online ? 'online' : 'offline'}.`);
+    }
+    if (!skipNotify) {
+      // Each on its own: one failing must not swallow the others (the stored rows are already
+      // overwritten, so a lost notification never comes back on the next poll).
+      const notify = (p) => p.catch((err) => console.error(`Hardware notification failed for miniserver ${miniserver.id} (${miniserver.name}):`, err.message));
+      await notify(checkDeviceFirmwareChanged(miniserver, transitions.firmware));
+      await notify(checkDeviceOffline(miniserver, transitions.offline, false));
+      await notify(checkDeviceOffline(miniserver, transitions.online, true));
     }
   } catch (err) {
     console.error(`Failed to fetch Loxone hardware status for miniserver ${miniserver.id} (${miniserver.name}):`, err.message);
@@ -477,4 +501,4 @@ function startHardwarePolling() {
   setInterval(pollAllMiniservers, POLL_MS);
 }
 
-module.exports = { startHardwarePolling, flattenStatus };
+module.exports = { startHardwarePolling, flattenStatus, hardwareTransitions };
