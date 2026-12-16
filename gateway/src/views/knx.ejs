@@ -1,0 +1,78 @@
+<%- include('partials/head', { pageTitle: 'KNX gateways', active: 'knx' }) %>
+
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (saved) { %><p class="hint" style="color: var(--success);"><%= t('Saved.') %></p><% } %>
+
+<%- include('partials/page-intro', { text: t('Connects KNX IP gateways and routers and turns group addresses into MQTT topics and back.'), more: true }) %>
+<p class="hint page-intro-more" data-hint-keep hidden>
+  <%= t('Each gateway gets its own MQTT topics under loxsuite/knx/<gateway>/…: the value of a group address (retained, plain text), a /set topic to write to the bus, a /read topic to ask for the current value and a status topic (online/offline). Add the group addresses by hand or import them from an ETS export. This module is a beta: it has not been tested against every gateway type yet.') %>
+</p>
+
+<% if (duplicates.length) { %>
+<div class="card">
+  <p class="error" style="margin:0;">
+    <strong><%= t('The same group address exists on more than one gateway:') %></strong>
+    <%= duplicates.map(d => d.address + ' (' + d.gateways.join(', ') + ')').join('; ') %>.
+    <%= t('If both gateways are on the same KNX installation, every telegram is published twice. Remove the address from one of them.') %>
+  </p>
+</div>
+<% } %>
+
+<% if (canEdit('knx')) { %>
+<details class="add-panel">
+  <summary><%= t('Add KNX gateway') %></summary>
+  <div class="add-panel-body">
+    <form method="post" action="/knx" enctype="multipart/form-data" id="add-knx-form">
+      <%- include('partials/knx-gateway-fields', { gw: { name: '', mode: 'tunnel_udp', host: '', port: 3671, physical_address: '', enabled: true }, isNew: true }) %>
+      <p class="hint" style="margin-top:0.5rem;"><%= t('Test connects once with these values (and closes the connection again) without saving anything. It uses one tunnel of the gateway for a moment.') %></p>
+      <div class="btn-row" style="margin-top:0.9rem;">
+        <button type="button" id="add-knx-test-btn" class="btn-test"><%- icon('refresh') %> <%= t('Test') %></button>
+        <button type="submit" class="primary"><%- icon('plus') %> <%= t('Add') %></button>
+      </div>
+      <div id="add-knx-test-result" style="margin-top:0.6rem;"></div>
+    </form>
+  </div>
+</details>
+<% } %>
+
+<div class="filterable-table-card">
+  <div class="table-toolbar">
+    <div class="columns-menu columns-menu-inline" id="knx-columns-menu">
+      <button type="button" class="btn-soft" id="knx-columns-btn"><%- icon('columns') %> <%= t('Columns') %></button>
+      <div class="columns-menu-panel" id="knx-columns-panel" hidden></div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <div id="knx-tabulator"></div>
+  </div>
+</div>
+
+<dialog id="knx-test-dialog" class="update-changelog-dialog">
+  <h2 class="en-h" id="knx-test-dialog-title"><%- enIcon('activity', 'var(--en-import)') %><%= t('Test') %></h2>
+  <div id="knx-test-dialog-result" style="margin-top:0.6rem;"></div>
+  <p class="hint" style="margin-top:0.6rem; margin-bottom:0;"><%= t('Test connects once and closes the connection again. It uses one tunnel of the gateway for a moment.') %></p>
+  <div style="display:flex; justify-content:flex-end; margin-top:0.9rem;">
+    <button type="button" class="btn-soft" id="knx-test-dialog-close"><%= t('Close') %></button>
+  </div>
+</dialog>
+
+<link rel="stylesheet" href="/vendor/tabulator.min.css?v=<%= assetVersion %>">
+<link rel="stylesheet" href="/tabulator-theme.css?v=<%= assetVersion %>">
+<script src="/vendor/tabulator.min.js?v=<%= assetVersion %>"></script>
+<script src="/vendor/floating-ui.core.umd.min.js?v=<%= assetVersion %>"></script>
+<script src="/vendor/floating-ui.dom.umd.min.js?v=<%= assetVersion %>"></script>
+<script src="/tabulator-table.js?v=<%= assetVersion %>"></script>
+<script src="/knx-test.js?v=<%= assetVersion %>"></script>
+<script src="/knx-tabulator.js?v=<%= assetVersion %>"></script>
+<script>
+  (function () {
+    var form = document.getElementById('add-knx-form');
+    var btn = document.getElementById('add-knx-test-btn');
+    if (!form || !btn) return;
+    btn.addEventListener('click', function () {
+      KnxTest.run({ form: form, btn: btn, resultEl: document.getElementById('add-knx-test-result') });
+    });
+  })();
+</script>
+
+<%- include('partials/foot') %>

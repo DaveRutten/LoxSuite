@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample group address export in the layout of ETS "Export group addresses" (XML). Made by hand for
+     LoxSuite's KNX module; not an export of a real project. DPTs: DPST-<main>-<sub> or DPT-<main>. -->
+<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">
+  <GroupRange Name="Lighting" RangeStart="2048" RangeEnd="4095">
+    <GroupRange Name="Living room" RangeStart="2048" RangeEnd="2303">
+      <GroupAddress Name="Ceiling light switch" Address="1/0/1" DPTs="DPST-1-1" />
+      <GroupAddress Name="Ceiling light status" Address="1/0/2" DPTs="DPST-1-1" />
+      <GroupAddress Name="Ceiling light dim value" Address="1/0/3" DPTs="DPST-5-1" />
+    </GroupRange>
+  </GroupRange>
+  <GroupRange Name="Heating" RangeStart="4096" RangeEnd="6143">
+    <GroupRange Name="Living room" RangeStart="4096" RangeEnd="4351">
+      <GroupAddress Name="Temperature" Address="2/0/1" DPTs="DPST-9-1" />
+      <GroupAddress Name="Setpoint" Address="2/0/2" DPTs="DPST-9-1" />
+      <GroupAddress Name="Valve position" Address="2/0/3" DPTs="DPST-5-1" />
+      <GroupAddress Name="Mode text" Address="2/0/4" DPTs="DPT-16" />
+    </GroupRange>
+  </GroupRange>
+  <GroupRange Name="Energy" RangeStart="6144" RangeEnd="8191">
+    <GroupAddress Name="Meter total (kWh)" Address="3/0/1" DPTs="DPST-13-10" />
+    <GroupAddress Name="Address without a datapoint type" Address="3/0/2" Description="No DPT set in ETS" />
+  </GroupRange>
+</GroupAddress-Export>

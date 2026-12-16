@@ -23,7 +23,7 @@
     <% g.modules.forEach(m => { %>
       <div class="card" id="mod-<%= m.key %>" style="margin:0; <%= m.enabled ? 'border-color: var(--accent);' : '' %>">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem;">
-          <h3 style="margin:0;"><%= t(m.label) %></h3>
+          <h3 style="margin:0;"><%= t(m.label) %><% if (m.beta) { %> <span class="badge badge-warning" title="<%= t('Not tested against real hardware yet; expect rough edges.') %>"><%= t('beta') %></span><% } %></h3>
           <form method="post" action="/admin/modules/<%= m.key %>" style="margin:0;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="enabled" value="<%= m.enabled ? '0' : '1' %>">

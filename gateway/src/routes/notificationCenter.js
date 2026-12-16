@@ -27,7 +27,7 @@ async function loadRecentNotifications(userId) {
 //   bell  — off: that category is left out of this user's bell (the page still shows it)
 //   push  — on: LoxSuite makes personal rules ("My rules") for the category's kinds, so they also go to
 //           the user's own channel (Telegram …) and/or push on their devices (Profile → Notifications)
-const PUSH_CATEGORIES = ['energy', 'quality', 'charging', 'loxone', 'system']; // Monitor needs a monitor and a value per rule
+const PUSH_CATEGORIES = ['energy', 'quality', 'charging', 'loxone', 'knx', 'system']; // Monitor needs a monitor and a value per rule
 const AUTO_PREFIX = 'Auto · ';
 async function mutedCategories(userId) {
   const all = await require('../wallboxSettings').get('notify_muted', {}).catch(() => ({}));

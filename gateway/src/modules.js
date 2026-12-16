@@ -60,6 +60,16 @@ const MODULES = [
     inUse: async () => (await count('SELECT COUNT(*) AS n FROM ai_settings WHERE enabled = 1')) > 0,
   },
   {
+    key: 'knx', group: 'integration', label: 'KNX', defaultOn: false, requires: ['mqtt'], beta: true,
+    description: 'Connect KNX IP gateways and routers and turn group addresses into MQTT topics and back (read, write, bus monitor), so KNX is available to Monitor, dashboards, notifications and, through the MQTT mappings, to the Miniserver.',
+    parts: ['KNX gateways (tunnelling UDP/TCP, routing, KNX Secure)', 'Group addresses with datapoint type, import from an ETS export', 'MQTT topics: value, set, read, gateway status', 'Bus monitor'],
+    routes: ['/knx'],
+    workers: [
+      { start: lazy('./knx', 'startKnx'), stop: lazy('./knx', 'stopKnx') },
+    ],
+    inUse: async () => (await count('SELECT COUNT(*) AS n FROM knx_gateways')) > 0,
+  },
+  {
     key: 'energy', group: 'energy', label: 'Energy', defaultOn: false, requires: [],
     description: 'Meters for grid, solar, Wallbox and home battery, hourly values, energy prices and the solar forecast. The base for charging and the energy manager.',
     parts: ['Meters and hourly values, import from Loxone', 'Energy prices (dynamic or fixed)', 'Solar forecast with learned correction', 'House consumption profile'],
@@ -260,7 +270,7 @@ function overview() {
   return GROUPS.map((g) => ({
     ...g,
     modules: MODULES.filter((m) => m.group === g.key).map((m) => ({
-      key: m.key, label: m.label, description: m.description, parts: m.parts, enabled: isOn(m.key), running: running.has(m.key),
+      key: m.key, label: m.label, description: m.description, parts: m.parts, beta: !!m.beta, enabled: isOn(m.key), running: running.has(m.key),
       requires: m.requires.map((r) => byKey.get(r).label), neededBy: [...dependents(m.key)].map((d) => byKey.get(d).label),
       hasWorkers: !!(m.workers || []).length,
     })),
