@@ -6,7 +6,7 @@
   <p class="error"><%= error %></p>
 <% } %>
 <% if (testResult) { %>
-  <p class="hint" style="<%= testResult.ok ? 'color: var(--success);' : 'color: var(--danger);' %>">
+  <p class="ds-flash <%= testResult.ok ? 'ds-flash-success' : 'ds-flash-danger' %>">
     <% if (testResult.ok) { %>
       <%= t('Connection test for "') %><%= testResult.username %><%= t('" succeeded (') %><%= testResult.ms %> <%= t('ms).') %>
     <% } else { %>
@@ -20,32 +20,19 @@
 </p>
 
 <% if (canEdit('mqtt_users')) { %>
-<details class="add-panel">
+<details class="add-panel" id="add-mqtt-user">
   <summary><%= t('Add user') %></summary>
   <div class="add-panel-body">
     <form method="post" action="/mqtt-users">
       <div class="form-grid">
-        <div><label><%= t('Username') %></label><input type="text" name="username" required></div>
-        <div><label><%= t('Password') %></label><input type="password" name="password" required></div>
-        <div>
-          <label><%= t('Role') %></label>
-          <select name="rolename">
-            <% roles.forEach(r => { %>
-              <option value="<%= r %>" <%= r === 'client' ? 'selected' : '' %>><%= r %></option>
-            <% }) %>
-          </select>
-        </div>
+        <%- field({ name: 'username', id: 'add-mqtt-username', label: t('Username'), required: true }) %>
+        <%- field({ type: 'password', name: 'password', id: 'add-mqtt-password', label: t('Password'), required: true }) %>
+        <%- field({ type: 'select', name: 'rolename', id: 'add-mqtt-role', label: t('Role'), value: 'client', options: roles }) %>
         <% if (autoScopeDeviceRoles) { %>
-        <div>
-          <label><%= t('Device topic prefix') %> <span class="hint" style="margin:0;display:inline;"><%= t('(optional)') %></span></label>
-          <input type="text" name="device_topic_prefix" placeholder="<%= t('shellies/shellydimmer-Toilet') %>">
-          <p class="hint">
-            <%= t('Filled in, this creates (or reuses) a role scoped to just') %> <code>&lt;prefix&gt;/#</code>
-            <%= t('and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.') %>
-          </p>
-        </div>
+        <%- field({ name: 'device_topic_prefix', id: 'add-mqtt-prefix', label: t('Device topic prefix') + ' ' + t('(optional)'), placeholder: t('shellies/shellydimmer-Toilet'),
+                    hint: t('Filled in, this creates (or reuses) a role scoped to just') + ' <prefix>/# ' + t('and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.') }) %>
         <% } %>
-        <button type="submit" class="primary"><%- icon('plus') %> <%= t('Add') %></button>
+        <%- button({ label: t('Add'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
       </div>
     </form>
   </div>
@@ -65,13 +52,10 @@
           <td><%= c.username %></td>
           <td>
             <% if (!protectedUsernames.includes(c.username) && canEdit('mqtt_users')) { %>
-              <form id="role-form-<%= c.username %>" method="post" action="/mqtt-users/<%= c.username %>/role" style="display:inline;">
+              <form id="role-form-<%= c.username %>" method="post" action="/mqtt-users/<%= c.username %>/role" class="ds-inline">
                 <input type="hidden" name="previous_roles" value="<%= (c.baseRoles || []).map(r => r.rolename).join(',') %>">
-                <select name="rolename">
-                  <% roles.forEach(r => { %>
-                    <option value="<%= r %>" <%= (c.baseRoles || []).some(cr => cr.rolename === r) ? 'selected' : '' %>><%= r %></option>
-                  <% }) %>
-                </select>
+                <%- field({ type: 'select', name: 'rolename', id: 'mqtt-role-' + c.username, label: t('Roles'), hideLabel: true,
+                            options: roles.map(r => ({ value: r, label: r, selected: (c.baseRoles || []).some(cr => cr.rolename === r) })) }) %>
               </form>
             <% } else { %>
               <%= (c.baseRoles || []).map(r => r.rolename).join(', ') || '-' %>
@@ -80,23 +64,23 @@
           <td><%= (c.connections || []).length %></td>
           <td>
             <% if (c.lastSeen && c.lastSeen.status === 'connected') { %>
-              <span class="badge badge-live badge-ok"><%= t('Connected now') %></span>
+              <%- badge({ label: t('Connected now'), tone: 'success' }) %>
             <% } else if (c.lastSeen) { %>
-              <span class="badge badge-neutral"><%= formatDateTime(c.lastSeen.at) %></span>
+              <%- badge({ label: formatDateTime(c.lastSeen.at) }) %>
             <% } else { %>
-              <span class="badge badge-neutral"><%= t('Not seen yet') %></span>
+              <%- badge({ label: t('Not seen yet') }) %>
             <% } %>
           </td>
           <td>
             <div class="row-actions">
               <% if (!protectedUsernames.includes(c.username)) { %>
-                <button type="button" class="btn-edit" data-toggle-row="mqtt-perms-<%= c.username %>"><%- icon('edit') %> <%= t('Permissions') %><% if (ownAcls.length) { %> (<%= ownAcls.length %>)<% } %></button>
+                <%- button({ label: t('Permissions') + (ownAcls.length ? ' (' + ownAcls.length + ')' : ''), role: 'change', icon: 'edit', attrs: { 'data-toggle-row': 'mqtt-perms-' + c.username } }) %>
               <% } %>
               <% if (!protectedUsernames.includes(c.username) && canEdit('mqtt_users')) { %>
-                <button type="submit" form="role-form-<%= c.username %>" class="btn-edit"><%- icon('edit') %> <%= t('Save role') %></button>
-                <button type="button" class="btn-edit" data-toggle-row="mqtt-reset-pw-<%= c.username %>"><%- icon('edit') %> <%= t('Reset password') %></button>
+                <%- button({ label: t('Save role'), role: 'change', icon: 'edit', type: 'submit', attrs: { form: 'role-form-' + c.username } }) %>
+                <%- button({ label: t('Reset password'), role: 'change', icon: 'edit', attrs: { 'data-toggle-row': 'mqtt-reset-pw-' + c.username } }) %>
                 <form class="inline" method="post" action="/mqtt-users/<%= c.username %>/delete" data-confirm="<%= t('Delete this user?') %>">
-                  <button type="submit" class="danger"><%- icon('trash') %> <%= t('Delete') %></button>
+                  <%- button({ label: t('Delete'), role: 'delete', icon: 'trash', type: 'submit' }) %>
                 </form>
               <% } %>
             </div>
@@ -105,10 +89,9 @@
         <% if (!protectedUsernames.includes(c.username) && canEdit('mqtt_users')) { %>
         <tr class="expand-row" id="mqtt-reset-pw-<%= c.username %>">
           <td colspan="5">
-            <form method="post" action="/mqtt-users/<%= c.username %>/password" style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-              <label style="margin:0; font-size:0.85rem; color:var(--text-muted);"><%= t('New password:') %></label>
-              <input type="password" name="password" required style="max-width:14rem;">
-              <button type="submit" class="btn-edit"><%- icon('edit') %> <%= t('Set password') %></button>
+            <form method="post" action="/mqtt-users/<%= c.username %>/password" class="ds-cluster">
+              <%- field({ type: 'password', name: 'password', id: 'mqtt-pw-' + c.username, label: t('New password:'), required: true, layout: 'inline', width: 'md' }) %>
+              <%- button({ label: t('Set password'), role: 'change', icon: 'edit', type: 'submit' }) %>
             </form>
           </td>
         </tr>
@@ -116,7 +99,7 @@
         <% if (!protectedUsernames.includes(c.username)) { %>
         <tr class="expand-row" id="mqtt-perms-<%= c.username %>">
           <td colspan="5">
-            <p class="hint" style="margin-top:0;">
+            <p class="hint ds-mt-0">
               <%= t('Inherited from') %> <%= (c.baseRoles || []).map(r => r.rolename).join(', ') || 'its role' %> <%= t('(read-only here — edit on') %>
               <a href="/mqtt-roles"><%= t('MQTT Roles') %></a> <%= t('if this should change for everyone with that role):') %>
             </p>
@@ -130,7 +113,7 @@
                     <tr>
                       <td><%= acl.acltype %></td>
                       <td><code><%= acl.topic %></code></td>
-                      <td><span class="badge <%= acl.allow ? 'badge-ok' : 'badge-off' %>"><%= acl.allow ? 'Allow' : 'Deny' %></span></td>
+                      <td><%- badge({ label: acl.allow ? 'Allow' : 'Deny', tone: acl.allow ? 'success' : 'danger' }) %></td>
                       <td><%= acl.fromRole %></td>
                     </tr>
                   <% }) %>
@@ -155,15 +138,15 @@
                     <tr>
                       <td><%= acl.acltype %></td>
                       <td><code><%= acl.topic %></code></td>
-                      <td><span class="badge <%= acl.allow ? 'badge-ok' : 'badge-off' %>"><%= acl.allow ? 'Allow' : 'Deny' %></span></td>
+                      <td><%- badge({ label: acl.allow ? 'Allow' : 'Deny', tone: acl.allow ? 'success' : 'danger' }) %></td>
                       <td>
                         <% if (canEdit('mqtt_users')) { %>
                         <div class="row-actions">
-                          <button type="button" class="btn-edit" data-toggle-row="<%= editRowId %>"><%- icon('edit') %> <%= t('Edit') %></button>
+                          <%- button({ label: t('Edit'), role: 'change', icon: 'edit', attrs: { 'data-toggle-row': editRowId } }) %>
                           <form class="inline" method="post" action="/mqtt-users/<%= c.username %>/acls/delete">
                             <input type="hidden" name="acltype" value="<%= acl.acltype %>">
                             <input type="hidden" name="topic" value="<%= acl.topic %>">
-                            <button type="submit" class="danger"><%- icon('trash') %> <%= t('Remove') %></button>
+                            <%- button({ label: t('Remove'), role: 'delete', icon: 'trash', type: 'submit' }) %>
                           </form>
                         </div>
                         <% } %>
@@ -172,26 +155,13 @@
                     <% if (canEdit('mqtt_users')) { %>
                     <tr class="expand-row" id="<%= editRowId %>">
                       <td colspan="4">
-                        <form method="post" action="/mqtt-users/<%= c.username %>/acls/edit" class="form-grid" style="gap:0.6rem;">
+                        <form method="post" action="/mqtt-users/<%= c.username %>/acls/edit" class="form-grid">
                           <input type="hidden" name="old_acltype" value="<%= acl.acltype %>">
                           <input type="hidden" name="old_topic" value="<%= acl.topic %>">
-                          <div>
-                            <label><%= t('ACL type') %></label>
-                            <select name="acltype">
-                              <% aclTypes.forEach(tt => { %>
-                                <option value="<%= tt %>" <%= tt === acl.acltype ? 'selected' : '' %>><%= tt %></option>
-                              <% }) %>
-                            </select>
-                          </div>
-                          <div><label><%= t('Topic filter') %></label><input type="text" name="topic" value="<%= acl.topic %>" required></div>
-                          <div>
-                            <label><%= t('Effect') %></label>
-                            <select name="allow">
-                              <option value="1" <%= acl.allow ? 'selected' : '' %>><%= t('Allow') %></option>
-                              <option value="0" <%= !acl.allow ? 'selected' : '' %>><%= t('Deny') %></option>
-                            </select>
-                          </div>
-                          <button type="submit" class="btn-edit"><%- icon('edit') %> <%= t('Save') %></button>
+                          <%- field({ type: 'select', name: 'acltype', id: editRowId + '-type', label: t('ACL type'), options: aclTypes, value: acl.acltype }) %>
+                          <%- field({ name: 'topic', id: editRowId + '-topic', label: t('Topic filter'), value: acl.topic, required: true }) %>
+                          <%- field({ type: 'select', name: 'allow', id: editRowId + '-allow', label: t('Effect'), value: acl.allow ? '1' : '0', options: [{ value: '1', label: t('Allow') }, { value: '0', label: t('Deny') }] }) %>
+                          <%- button({ label: t('Save'), role: 'change', icon: 'edit', type: 'submit' }) %>
                         </form>
                       </td>
                     </tr>
@@ -207,23 +177,10 @@
             <% if (canEdit('mqtt_users')) { %>
             <form method="post" action="/mqtt-users/<%= c.username %>/acls">
               <div class="form-grid">
-                <div>
-                  <label><%= t('ACL type') %></label>
-                  <select name="acltype">
-                    <% aclTypes.forEach(tt => { %>
-                      <option value="<%= tt %>"><%= tt %></option>
-                    <% }) %>
-                  </select>
-                </div>
-                <div><label><%= t('Topic filter') %></label><input type="text" name="topic" placeholder="<%= t('shared/broadcast/#') %>" required></div>
-                <div>
-                  <label><%= t('Effect') %></label>
-                  <select name="allow">
-                    <option value="1"><%= t('Allow') %></option>
-                    <option value="0"><%= t('Deny') %></option>
-                  </select>
-                </div>
-                <button type="submit" class="primary"><%- icon('plus') %> <%= t('Add permission') %></button>
+                <%- field({ type: 'select', name: 'acltype', id: 'mqtt-acl-type-' + c.username, label: t('ACL type'), options: aclTypes }) %>
+                <%- field({ name: 'topic', id: 'mqtt-acl-topic-' + c.username, label: t('Topic filter'), placeholder: t('shared/broadcast/#'), required: true }) %>
+                <%- field({ type: 'select', name: 'allow', id: 'mqtt-acl-allow-' + c.username, label: t('Effect'), options: [{ value: '1', label: t('Allow') }, { value: '0', label: t('Deny') }] }) %>
+                <%- button({ label: t('Add permission'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
               </div>
             </form>
             <% } %>
@@ -232,7 +189,7 @@
         <% } %>
       <% }) %>
       <% if (clients.length === 0) { %>
-        <tr><td colspan="5" class="empty"><%= t('No devices added yet.') %></td></tr>
+        <tr><td colspan="5" class="empty"><%- include('partials/ds/empty-state', { title: t('No devices added yet.'), action: canEdit('mqtt_users') ? { label: t('Add user'), open: '#add-mqtt-user' } : null }) %></td></tr>
       <% } %>
     </tbody>
   </table>

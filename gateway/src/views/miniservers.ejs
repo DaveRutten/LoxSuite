@@ -10,44 +10,41 @@
   <div class="add-panel-body">
     <form method="post" action="/miniservers" id="add-ms-form">
       <div class="form-grid">
-        <div><label><%= t('Name') %></label><input type="text" name="name" required></div>
+        <%- field({ name: 'name', id: 'add-ms-name', label: t('Name'), required: true }) %>
       </div>
-      <div class="form-grid" style="margin-top:0.85rem;">
-        <div><label><%= t('Host / IP') %></label><input type="text" name="host" required></div>
-        <div><label><%= t('HTTP port') %></label><input type="number" name="http_port" value="80" required></div>
-        <div>
-          <label><%= t('HTTPS') %></label>
-          <%- toggleSwitch('use_https', false) %>
-          <p class="hint" style="margin:0.3rem 0 0;"><%= t('Self-signed certificates are allowed.') %></p>
+      <div class="form-grid ds-mt-3">
+        <%- field({ name: 'host', id: 'add-ms-host', label: t('Host / IP'), required: true }) %>
+        <%- field({ type: 'number', name: 'http_port', id: 'add-ms-port', label: t('HTTP port'), value: '80', required: true }) %>
+        <div class="ds-field">
+          <label for="add-ms-https"><%= t('HTTPS') %></label>
+          <%- toggleSwitch('use_https', false, { id: 'add-ms-https' }) %>
+          <p class="ds-field-hint"><%= t('Self-signed certificates are allowed.') %></p>
         </div>
       </div>
-      <div class="form-grid" style="margin-top:0.85rem;">
-        <div><label><%= t('Username') %></label><input type="text" name="username" required></div>
-        <div><label><%= t('Password') %></label><input type="password" name="password" required></div>
+      <div class="form-grid ds-mt-3">
+        <%- field({ name: 'username', id: 'add-ms-username', label: t('Username'), required: true }) %>
+        <%- field({ type: 'password', name: 'password', id: 'add-ms-password', label: t('Password'), required: true }) %>
       </div>
 
-      <h2 class="en-h" style="margin-top:1.5rem;"><%- enIcon('gear', 'var(--text-muted)') %><%= t('Features') %></h2>
+      <h2 class="en-h ds-mt-5"><%- enIcon('gear', 'var(--text-muted)') %><%= t('Features') %></h2>
       <div class="form-grid">
-        <div><label><%= t('UDP port (optional)') %></label><input type="number" name="udp_port"></div>
-        <div>
-          <label><%= t('External URL (optional)') %></label>
-          <input type="text" name="external_url" placeholder="https://myhome.dyndns.org:8080">
-        </div>
+        <%- field({ type: 'number', name: 'udp_port', id: 'add-ms-udp', label: t('UDP port (optional)') }) %>
+        <%- field({ name: 'external_url', id: 'add-ms-external', label: t('External URL (optional)'), placeholder: 'https://myhome.dyndns.org:8080' }) %>
       </div>
-      <p class="hint" style="margin-top:0.5rem;">
+      <p class="hint ds-mt-2">
         <strong><%= t('UDP port') %></strong> <%= t('is the port') %> <em><%= t('on the Miniserver itself') %></em> <%= t('that Loxone listens on for Virtual UDP Output commands sent by this gateway (configured in Loxone Config\'s Virtual UDP Output, not here) — purely outbound from the gateway\'s side, so nothing needs to change in') %> <code>docker-compose.yml</code> <%= t('for it. That file\'s own') %>
         <code>11885/udp</code> <%= t('mapping is a separate, single, global port this gateway listens on for the opposite direction (Loxone → gateway), configured once for every Miniserver at once (see the Loxone → MQTT mappings page), not per Miniserver here.') %>
         <strong><%= t('External URL') %></strong> <%= t('is used as a fallback whenever the local Host/IP can\'t be reached (e.g. from outside the home network) — Monitor polling, Common commands, log fetching and "Test" all try it automatically if the local address fails.') %>
       </p>
 
-      <h2 class="en-h" style="margin-top:1.5rem;"><%- enIcon('server', 'var(--accent)') %><%= t('Gateway Client setup (optional)') %></h2>
+      <h2 class="en-h ds-mt-5"><%- enIcon('server', 'var(--accent)') %><%= t('Gateway Client setup (optional)') %></h2>
       <div class="form-grid">
-        <div>
-          <label><%= t('This Miniserver is a Gateway') %></label>
+        <div class="ds-field">
+          <label for="add-ms-is-gateway"><%= t('This Miniserver is a Gateway') %></label>
           <%- toggleSwitch('is_gateway', false, { id: 'add-ms-is-gateway' }) %>
         </div>
       </div>
-      <p class="hint" style="margin-top:0.5rem;">
+      <p class="hint ds-mt-2">
         <%= t('Turn this on if this Miniserver is a') %>
         <a href="https://www.loxone.com/enen/kb/gateway-client/" target="_blank" rel="noopener"><%= t('Gateway') %></a>
         <%= t('managing one or more Client Miniservers that share its merged Loxone Config project. Each Client below is added as its own Miniserver here too (everything in LoxSuite — Monitor, Mappings, Hardware, ...— still talks to it directly over its own Host/IP) but reuses this Gateway\'s Username/Password, since Loxone requires identical credentials across the whole group — just give each one its own Name and Host/IP.') %>
@@ -56,14 +53,14 @@
         <div><%= t('Client Name') %></div><div><%= t('Host / IP') %></div><div><%= t('HTTP port') %></div><div><%= t('HTTPS') %></div><div></div>
       </div>
       <div id="add-ms-clients-list"></div>
-      <button type="button" id="add-ms-client-row-btn" class="btn-soft" hidden><%- icon('plus') %> <%= t('Add Client Miniserver') %></button>
+      <%- button({ label: t('Add Client Miniserver'), role: 'neutral', variant: 'text', icon: 'plus', attrs: { id: 'add-ms-client-row-btn', hidden: true } }) %>
 
-      <div class="btn-row" style="margin-top:0.9rem;">
-        <button type="button" id="add-ms-test-btn" class="btn-test"><%- icon('refresh') %> <%= t('Test') %></button>
-        <button type="submit" class="primary"><%- icon('plus') %> <%= t('Add') %></button>
+      <div class="btn-row ds-mt-4">
+        <%- button({ label: t('Test'), role: 'test', icon: 'refresh', attrs: { id: 'add-ms-test-btn' } }) %>
+        <%- button({ label: t('Add'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
       </div>
       <input type="hidden" name="clients_json" id="add-ms-clients-json">
-      <div id="add-ms-test-result" style="margin-top:0.6rem;"></div>
+      <div id="add-ms-test-result" class="ds-mt-3"></div>
     </form>
   </div>
 </details>
@@ -94,14 +91,14 @@
 
 <dialog id="ms-diag-dialog" class="update-changelog-dialog ms-diag-dialog-wide">
   <h2 class="en-h" id="ms-diag-dialog-title"><%- enIcon('activity', 'var(--en-import)') %><%= t('Diagnostics') %></h2>
-  <div class="ms-diagnostics-card" style="border-width:1px;">
+  <div class="ms-diagnostics-card ds-bw-1">
     <div class="ms-diagnostics" id="ms-diag-dialog-stats"></div>
   </div>
   <div class="ms-update-actions" id="ms-diag-dialog-actions"></div>
-  <div class="ms-update-result" id="ms-diag-dialog-result" style="margin-top:0.6rem;"></div>
-  <p class="hint" id="ms-diag-dialog-hint" style="margin-top:0.6rem; margin-bottom:0;"></p>
-  <div style="display:flex; justify-content:flex-end; margin-top:0.9rem;">
-    <button type="button" class="btn-soft" id="ms-diag-dialog-close"><%= t('Close') %></button>
+  <div class="ms-update-result ds-mt-3" id="ms-diag-dialog-result"></div>
+  <p class="hint ds-mt-3 ds-mb-0" id="ms-diag-dialog-hint"></p>
+  <div class="ds-cluster ds-cluster-end ds-mt-4">
+    <%- button({ label: t('Close'), role: 'neutral', variant: 'text', attrs: { id: 'ms-diag-dialog-close' } }) %>
   </div>
 </dialog>
 
@@ -119,13 +116,13 @@
     // the checkmark/cross feedback style the rest of the check* group asked for here.
     function renderLine(label, result) {
       if (!result) return '';
-      var color = result.ok ? 'var(--accent)' : 'var(--danger)';
+      var tone = result.ok ? 'ds-line-ok' : 'ds-line-fail';
       var iconSvg = result.ok
         ? '<svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
         : '<svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
       var detail = result.ok ? (result.ms + ' ms') : (result.error || 'failed');
-      return '<div style="display:flex; align-items:center; gap:0.4rem; color:' + color + ';">' + iconSvg
-        + '<strong style="color:var(--text);">' + label + '</strong><span>' + detail + '</span></div>';
+      return '<div class="ds-cluster ' + tone + '">' + iconSvg
+        + '<strong class="ds-text-body">' + label + '</strong><span>' + detail + '</span></div>';
     }
 
     // Per-row "Test now" (with its own live status/firmware/generation/device-monitor cell
@@ -144,29 +141,29 @@
     function runAddFormTest(host, http_port, username, password, use_https, external_url, resultEl) {
       var payload = { host: host, http_port: http_port, username: username, password: password, use_https: use_https, external_url: external_url };
       if (!payload.host || !payload.username || !payload.password) {
-        resultEl.innerHTML = '<p class="hint" style="margin:0; color:var(--danger);">Fill in Host, Username and Password first.</p>';
+        resultEl.innerHTML = '<p class="hint ds-m-0 ds-text-danger">Fill in Host, Username and Password first.</p>';
         return;
       }
-      resultEl.innerHTML = '<p class="hint" style="margin:0;">Testing&hellip;</p>';
+      resultEl.innerHTML = '<p class="hint ds-m-0">Testing&hellip;</p>';
       // Content-Type: application/json exempts this from the CSRF form-token check server-side
       // (see middleware/csrf.js), same as the per-row test above.
       fetch('/miniservers/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data.error) {
-            resultEl.innerHTML = '<p class="hint" style="margin:0; color:var(--danger);">' + data.error + '</p>';
+            resultEl.innerHTML = '<p class="hint ds-m-0 ds-text-danger">' + data.error + '</p>';
             return;
           }
-          var html = '<div style="display:flex; gap:1.5rem; flex-wrap:wrap; align-items:center;">';
+          var html = '<div class="ds-cluster ds-cluster-lg">';
           html += renderLine('Local', data.local);
-          html += data.external ? renderLine('External', data.external) : '<div class="hint" style="margin:0;">External: not configured</div>';
+          html += data.external ? renderLine('External', data.external) : '<div class="hint ds-m-0">External: not configured</div>';
           html += renderLine('Loxone API', data.api);
           html += renderLine('Logbook reachable', data.logbook);
           html += '</div>';
           resultEl.innerHTML = html;
         })
         .catch(function () {
-          resultEl.innerHTML = '<p class="hint" style="margin:0; color:var(--danger);">Test failed to run.</p>';
+          resultEl.innerHTML = '<p class="hint ds-m-0 ds-text-danger">Test failed to run.</p>';
         });
     }
 
@@ -194,7 +191,7 @@
           '<span><span class="client-https-label">HTTPS</span><label class="switch"><input type="checkbox" class="client-https"><span class="switch-track"><span class="switch-thumb"></span></span></label></span>' +
           '<button type="button" class="icon-btn icon-btn-danger remove-client-row-btn" title="Remove this Client">' + removeIconSvg + '</button>' +
         '</div>' +
-        '<div class="add-ms-client-test-result" style="margin:0.3rem 0 0.5rem;"></div>';
+        '<div class="add-ms-client-test-result ds-my-2"></div>';
       wrap.querySelector('.remove-client-row-btn').addEventListener('click', function () { wrap.remove(); });
       return wrap;
     }
@@ -283,13 +280,15 @@
 
     var updateBtn = e.target.closest('.ms-update-firmware-btn');
     if (!updateBtn) return;
-    var confirmed = window.confirm(
-      'This will trigger a REAL firmware update and reboot on "' + updateBtn.dataset.msName + '" right now.\n\n' +
+    var updateText = 'This will trigger a REAL firmware update and reboot on "' + updateBtn.dataset.msName + '" right now.\n\n' +
       "Loxone doesn't expose whether a newer release actually exists over HTTP — this may reinstall the version you're already running. Check Loxone Config directly first if you want to be sure.\n\n" +
       'Every device it controls (lighting, heating, gates, alarms, everything) will briefly stop responding while it restarts. This cannot be undone once started.\n\n' +
-      'Continue?'
-    );
-    if (!confirmed) return;
+      'Continue?';
+    // Same ask as the Update button in miniservers-tabulator.js: the shared dialog (ds.js), native confirm without it.
+    if (window.lsDialog) { window.lsDialog.confirm({ text: updateText, onConfirm: function () { runFirmwareUpdate(updateBtn); } }); return; }
+    if (window.confirm(updateText)) runFirmwareUpdate(updateBtn);
+  });
+  function runFirmwareUpdate(updateBtn) {
     var msId2 = updateBtn.dataset.msId;
     var resultEl2 = document.querySelector('[data-ms-update-result-for="' + msId2 + '"]');
     updateBtn.disabled = true;
@@ -302,7 +301,7 @@
       .catch(function () { resultEl2.textContent = 'Update triggered — connection ended (expected if the Miniserver is now rebooting).'; });
       // Deliberately left disabled after a real trigger — re-enabling would invite a second,
       // separate update command on a Miniserver that may currently be mid-reboot.
-  });
+  }
 </script>
 
 <script>
