@@ -21,8 +21,8 @@
   <h2 style="margin-top:0;"><%= t('Group addresses') %></h2>
   <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('Direction: "read" publishes bus values to MQTT; "write" lets MQTT write to the bus through the /set topic; "both" does both. Imported addresses start as "read". Read on start asks the bus for the value when the gateway connects (max 10 requests per second).') %></p>
   <datalist id="knx-dpts"><% dptOptions.forEach(o => { %><option value="<%= o.id %>"><%= o.name %></option><% }) %></datalist>
-  <div class="btn-row" style="align-items:center; margin-bottom:0.6rem;">
-    <input type="text" id="knx-addr-search" autocomplete="off" spellcheck="false" style="flex:1; min-width:12rem; max-width:24rem;" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search group addresses') %>">
+  <div class="btn-row ds-table-search-row">
+    <input type="search" id="knx-addr-search" class="ds-table-search" autocomplete="off" spellcheck="false" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search group addresses') %>">
     <span class="hint" id="knx-addr-count" aria-live="polite"></span>
   </div>
   <div style="overflow-x:auto;">
@@ -89,9 +89,9 @@
 <div class="card">
   <h2 style="margin-top:0;"><%= t('Bus monitor') %></h2>
   <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('The last 1000 telegrams, kept in memory only (gone after a restart). Unknown addresses are shown in raw hex; use Add to put them in the table above.') %></p>
-  <div class="btn-row" style="align-items:center;">
+  <div class="btn-row">
     <button type="button" class="btn-soft" id="knx-mon-pause"><%= t('Pause') %></button><button type="button" class="btn-soft" id="knx-mon-clear"><%= t('Clear') %></button>
-    <input type="text" id="knx-mon-search" autocomplete="off" spellcheck="false" style="flex:1; min-width:12rem; max-width:24rem;" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search the bus monitor') %>">
+    <input type="search" id="knx-mon-search" class="ds-table-search" autocomplete="off" spellcheck="false" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search the bus monitor') %>">
     <span class="hint" id="knx-mon-count" aria-live="polite"></span>
   </div>
   <div style="overflow-x:auto; max-height:26rem; overflow-y:auto; margin-top:0.6rem;">

@@ -17961,6 +17961,34 @@
   ]
  },
  {
+  "key": "The keyring has more than one tunnel: {0}. Choose one of those as the individual address, or enter the tunnel user ID.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The keyring has no tunnel {0}. Tunnels in this keyring: {1}. Choose one of those as the individual address, or enter the tunnel user ID.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The keyring has no tunnels. Check that this is the keyring of the gateway's ETS project, or enter the tunnel user ID.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
+  "key": "The keyring has no user ID for this tunnel. Choose a tunnel of the keyring as the individual address, or enter the tunnel user ID.",
+  "module": "core",
+  "where": [
+   "src/knxHelpers.js"
+  ]
+ },
+ {
   "key": "The keyring password is wrong, or the file is not an ETS keyring (.knxkeys).",
   "module": "core",
   "where": [

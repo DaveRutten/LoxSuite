@@ -412,9 +412,10 @@ const describeTunnels = (tunnels) => (tunnels || []).map((t) => (t.userId != nul
 function keyringTunnelAdvice(address, tunnels) {
   if (!Array.isArray(tunnels)) return 'The keyring has no user ID for this tunnel. Choose a tunnel of the keyring as the individual address, or enter the tunnel user ID.';
   if (!tunnels.length) {
-    return `The keyring has no tunnels${address ? `, so not ${address} either` : ''}. Check that this is the keyring of the gateway's ETS project, or enter the tunnel user ID.`;
+    return "The keyring has no tunnels. Check that this is the keyring of the gateway's ETS project, or enter the tunnel user ID.";
   }
-  return `The keyring has no tunnel ${address || 'for this connection'}. Tunnels in this keyring: ${describeTunnels(tunnels)}. Choose one of those as the individual address, or enter the tunnel user ID.`;
+  if (!address) return `The keyring has more than one tunnel: ${describeTunnels(tunnels)}. Choose one of those as the individual address, or enter the tunnel user ID.`;
+  return `The keyring has no tunnel ${address}. Tunnels in this keyring: ${describeTunnels(tunnels)}. Choose one of those as the individual address, or enter the tunnel user ID.`;
 }
 
 // A connection error -> { message, hint } where the hint tells what to try. `ctx` ({ mode, secure, address, tunnels })

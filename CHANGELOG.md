@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.70.1-alpha.1] - 2026-12-16
+
+### Fixed
+- **KNX Secure tunnelling with a keyring**: a tunnel user ID entered next to a keyring is now passed on. Before, it
+  was dropped, and a gateway whose individual address was not a tunnel of the keyring failed with "requires
+  tunnelUserId when a keyring is provided". The settings page lists the tunnels in the stored keyring (address and
+  user ID; the tunnel passwords are never shown). Saving or testing with an address that is not one of them, and
+  without a tunnel user ID, is refused with a message that names the keyring's tunnels. With the address left empty
+  and a single tunnel in the keyring, that tunnel is used. The same guidance appears when the gateway itself refuses
+  the connection for this reason.
+
+### Added
+- **Search in KNX group addresses and the bus monitor**: a search field above each table. Every word must occur in
+  the address, name, datapoint type, direction or topic (in the bus monitor also sender, type and value), with a
+  "shown of total" count. New telegrams follow the filter, and ticked addresses keep their tick while hidden.
+
 ## [0.70.0-alpha.1] - 2026-12-16
 
 ### Added
