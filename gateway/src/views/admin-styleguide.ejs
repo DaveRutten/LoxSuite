@@ -5,31 +5,40 @@
 <%
   // Every token and component of the design system (public/ds.css, src/ds.js), with made-up sample data only.
   const colours = [
-    ['Brand', 'brand'], ['Brand soft', 'brand-soft'], ['Surface 0 (page)', 'surface-0'], ['Surface 1 (card)', 'surface-1'], ['Surface 2', 'surface-2'], ['Surface 3 (menu)', 'surface-3'],
-    ['Text', 'text'], ['Muted text', 'text-muted'], ['Border', 'border'],
-    ['Success', 'success'], ['Warning', 'warning'], ['Danger', 'danger'], ['Info', 'info'], ['Test', 'test'],
+    [t('Brand'), 'brand'], [t('Brand soft'), 'brand-soft'], [t('Surface 0 (page)'), 'surface-0'], [t('Surface 1 (card)'), 'surface-1'], [t('Surface 2'), 'surface-2'], [t('Surface 3 (menu)'), 'surface-3'],
+    [t('Text'), 'text'], [t('Muted text'), 'text-muted'], [t('Border'), 'border'],
+    [t('Success'), 'success'], [t('Warning'), 'warning'], [t('Danger'), 'danger'], [t('Info'), 'info'], [t('Test'), 'test'],
   ];
-  const buttonColours = [['Add', 'btn-add'], ['Change / save', 'btn-change'], ['Delete', 'btn-delete'], ['Test', 'btn-test'], ['Neutral / view', 'btn-neutral']];
-  const domains = [['Energy (amber)', 'domain-energy'], ['Loxone (green)', 'domain-loxone'], ['MQTT (blue)', 'domain-mqtt'], ['Car (purple)', 'domain-car']];
-  const swatch = (label, key) => `<div class="ds-swatch"><div class="ds-swatch-chip ds-bg-${key}"></div><strong>${label}</strong><code>--ds-${key}</code></div>`;
+  const buttonColours = [[t('Add'), 'btn-add'], [t('Change / save'), 'btn-change'], [t('Delete'), 'btn-delete'], [t('Test'), 'btn-test'], [t('Neutral / view'), 'btn-neutral']];
+  const domains = [[t('Energy (amber)'), 'domain-energy'], [t('Loxone (green)'), 'domain-loxone'], [t('MQTT (blue)'), 'domain-mqtt'], [t('Car (purple)'), 'domain-car']];
+  const swatch = (label, key) => `<div class="ds-swatch"><div class="ds-swatch-chip ds-bg-${key}"></div><strong>${esc(label)}</strong><code>--ds-${key}</code></div>`;
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 %>
 
 <%- include('partials/ds/page-header', { intro: t('The colours, type and components every page is built from. The page follows the light/dark switch in your account menu, so check both. All data here is made up.') }) %>
 
 <section class="ds-sg-section">
   <h2><%= t('Colours') %></h2>
-  <div class="ds-sg-grid"><% colours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
-  <h3 class="ds-mt-4"><%= t('Button roles') %></h3>
-  <div class="ds-sg-grid"><% buttonColours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
-  <h3 class="ds-mt-4"><%= t('Domain colours (not applied yet)') %></h3>
-  <div class="ds-sg-grid"><% domains.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+  <p class="ds-muted"><%= t('Both themes side by side, whatever theme this page is in.') %></p>
+  <div class="ds-sg-themes">
+    <% [['light', t('Light')], ['dark', t('Dark')]].forEach(th => { %>
+      <div class="ds-theme-preview" data-theme="<%= th[0] %>">
+        <h3><%= th[1] %></h3>
+        <div class="ds-sg-grid"><% colours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+        <h3 class="ds-mt-4"><%= t('Button roles') %></h3>
+        <div class="ds-sg-grid"><% buttonColours.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+        <h3 class="ds-mt-4"><%= t('Domain colours (not applied yet)') %></h3>
+        <div class="ds-sg-grid"><% domains.forEach(c => { %><%- swatch(c[0], c[1]) %><% }) %></div>
+      </div>
+    <% }) %>
+  </div>
 </section>
 
 <section class="ds-sg-section">
   <h2><%= t('Type scale') %></h2>
   <div class="ds-stack ds-stack-sm">
-    <% [['1', '0.834rem (12 px, the minimum)'], ['2', '0.9rem'], ['3', '1rem (body)'], ['4', '1.125rem'], ['5', '1.4rem'], ['6', '1.75rem']].forEach(s => { %>
-      <div class="ds-cluster"><span class="ds-fs-<%= s[0] %>">Sample text 0123</span> <code class="ds-sg-token">--ds-fs-<%= s[0] %> · <%= s[1] %></code></div>
+    <% [['1', t('0.834rem (12 px, the minimum)')], ['2', '0.9rem'], ['3', t('1rem (body)')], ['4', '1.125rem'], ['5', '1.4rem'], ['6', '1.75rem']].forEach(s => { %>
+      <div class="ds-cluster"><span class="ds-fs-<%= s[0] %>"><%= t('Sample text 0123') %></span> <code class="ds-sg-token">--ds-fs-<%= s[0] %> · <%= s[1] %></code></div>
     <% }) %>
   </div>
 </section>
@@ -54,48 +63,66 @@
   <% ['filled', 'outlined', 'text'].forEach(v => { %>
     <div class="ds-cluster ds-mt-3">
       <span class="ds-sg-token ds-w-sm"><%= v %></span>
-      <%- button({ label: 'Add user', role: 'add', variant: v, icon: 'plus' }) %>
-      <%- button({ label: 'Save', role: 'change', variant: v, icon: 'edit' }) %>
-      <%- button({ label: 'Delete', role: 'delete', variant: v, icon: 'trash' }) %>
-      <%- button({ label: 'Test', role: 'test', variant: v, icon: 'refresh' }) %>
-      <%- button({ label: 'Open', role: 'neutral', variant: v, icon: 'list' }) %>
-      <%- button({ label: 'Disabled', role: 'add', variant: v, attrs: { disabled: true } }) %>
+      <%- button({ label: t('Add user'), role: 'add', variant: v, icon: 'plus' }) %>
+      <%- button({ label: t('Save'), role: 'change', variant: v, icon: 'edit' }) %>
+      <%- button({ label: t('Delete'), role: 'delete', variant: v, icon: 'trash' }) %>
+      <%- button({ label: t('Test'), role: 'test', variant: v, icon: 'refresh' }) %>
+      <%- button({ label: t('Open'), role: 'neutral', variant: v, icon: 'list' }) %>
+      <%- button({ label: t('Disabled'), role: 'add', variant: v, attrs: { disabled: true } }) %>
     </div>
   <% }) %>
-  <div class="form-grid ds-mt-4"><%- button({ label: 'In a grid it keeps its own width', role: 'add', variant: 'filled' }) %></div>
+  <div class="form-grid ds-mt-4"><%- button({ label: t('In a grid it keeps its own width'), role: 'add', variant: 'filled' }) %></div>
 </section>
 
 <section class="ds-sg-section">
   <h2><%= t('Fields') %></h2>
   <form class="form-grid" onsubmit="return false">
-    <%- field({ name: 'sg_username', label: 'Username', value: 'demo-device', hint: 'Letters and numbers only.' }) %>
-    <%- field({ type: 'password', name: 'sg_password', label: 'Password', required: true }) %>
-    <%- field({ type: 'select', name: 'sg_role', label: 'Role', value: 'client', options: ['client', 'sensor', 'admin'] }) %>
-    <%- field({ name: 'sg_topic', label: 'Topic filter', value: 'shelly/#/', error: 'A topic filter may not end with a slash.' }) %>
-    <%- field({ type: 'textarea', name: 'sg_note', label: 'Note', rows: 2 }) %>
-    <%- field({ type: 'checkbox', name: 'sg_on', label: 'Can edit', checked: true }) %>
+    <%- field({ name: 'sg_username', label: t('Username'), value: 'demo-device', hint: t('Letters and numbers only.') }) %>
+    <%- field({ type: 'password', name: 'sg_password', label: t('Password'), required: true }) %>
+    <%- field({ type: 'select', name: 'sg_role', label: t('Role'), value: 'client', options: ['client', 'sensor', 'admin'] }) %>
+    <%- field({ name: 'sg_topic', label: t('Topic filter'), value: 'shelly/#/', error: t('A topic filter may not end with a slash.') }) %>
+    <%- field({ type: 'textarea', name: 'sg_note', label: t('Note'), rows: 2 }) %>
+    <%- field({ type: 'checkbox', name: 'sg_on', label: t('Can edit'), checked: true }) %>
+    <%- field({ type: 'toggle', name: 'sg_toggle', label: t('Turned on'), hint: t('The shared on/off switch, with its label and hint linked.'), checked: true }) %>
+    <%- field({ name: 'sg_prefix', label: t('Prefix'), value: 'shellies/demo', hintHtml: t('Filled in, this creates (or reuses) a role scoped to just {topic} and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.', { topic: '<code>&lt;prefix&gt;/#</code>' }) }) %>
   </form>
-  <div class="ds-mt-4"><%- field({ name: 'sg_inline', label: 'Inline label:', layout: 'inline', width: 'md', value: 'Living room' }) %></div>
+  <div class="ds-mt-4"><%- field({ name: 'sg_inline', label: t('Inline label:'), layout: 'inline', width: 'md', value: 'Living room' }) %></div>
 </section>
 
 <section class="ds-sg-section">
   <h2><%= t('Tabs, badges and status dots') %></h2>
-  <%- tabs({ label: 'Example tabs', items: [{ label: 'Overview', href: '#sg-tabs', active: true }, { label: 'Devices', href: '#sg-tabs' }, { label: 'Log', href: '#sg-tabs' }] }) %>
+  <%- tabs({ label: t('Example tabs'), items: [{ label: t('Overview'), href: '#sg-tabs', active: true }, { label: t('Devices'), href: '#sg-tabs' }, { label: t('Log'), href: '#sg-tabs' }] }) %>
   <div class="ds-cluster ds-mt-3" id="sg-tabs">
-    <% ['neutral', 'success', 'warning', 'danger', 'info', 'test', 'brand'].forEach(x => { %><%- badge({ label: x, tone: x }) %><% }) %>
+    <% [['neutral', t('Neutral')], ['success', t('Success')], ['warning', t('Warning')], ['danger', t('Danger')], ['info', t('Info')], ['test', t('Test')], ['brand', t('Brand')]].forEach(x => { %><%- badge({ label: x[1], tone: x[0] }) %><% }) %>
   </div>
   <div class="ds-cluster ds-cluster-lg ds-mt-3">
-    <% [['done', 'Connected'], ['current', 'Setting up'], ['skipped', 'Skipped'], ['error', 'Failed'], ['idle', 'Waiting']].forEach(x => { %><%- statusDot({ tone: x[0], label: x[1] }) %><% }) %>
+    <% [['done', t('Connected')], ['current', t('Setting up')], ['skipped', t('Skipped')], ['error', t('Failed')], ['idle', t('Waiting')]].forEach(x => { %><%- statusDot({ tone: x[0], label: x[1] }) %><% }) %>
+  </div>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Chips and messages') %></h2>
+  <div class="ds-cluster">
+    <%- chip({ label: t('All devices'), selected: true }) %>
+    <%- chip({ label: t('Sensors') }) %>
+    <%- chip({ label: t('Lights'), href: '#sg-tabs' }) %>
+    <%- chip({ label: t('Selected link'), href: '#sg-tabs', selected: true }) %>
+  </div>
+  <div class="ds-stack ds-stack-sm ds-mt-3">
+    <p class="ds-flash ds-flash-success"><%= t('Saved.') %></p>
+    <p class="ds-flash ds-flash-danger"><%= t('Not saved: the sample name is already in use.') %></p>
+    <p class="ds-flash ds-flash-info"><%= t('Sample note: this page shows sample data only.') %></p>
+    <p class="ds-flash ds-flash-warning"><%= t('Sample warning: the broker has not been seen for an hour.') %></p>
   </div>
 </section>
 
 <section class="ds-sg-section">
   <h2><%= t('Page header, card and empty state') %></h2>
-  <%- include('partials/ds/page-header', { title: 'Sample page', intro: 'One sentence about what this page is for.', actions: button({ label: 'Add device', role: 'add', variant: 'filled', icon: 'plus' }) + button({ label: 'Export', role: 'neutral', icon: 'download' }) }) %>
+  <%- include('partials/ds/page-header', { title: t('Sample page'), intro: t('One sentence about what this page is for.'), actions: button({ label: t('Add device'), role: 'add', variant: 'filled', icon: 'plus' }) + button({ label: t('Export'), role: 'neutral', icon: 'download' }) }) %>
   <div class="ds-grid-cards">
-    <%- include('partials/ds/card', { title: 'Sample card', body: '<p class="ds-m-0 ds-muted">Cards hold one topic. Elevation 1.</p>' }) %>
-    <%- include('partials/ds/card', { title: 'Active card', on: true, body: '<p class="ds-m-0 ds-muted">Accent border, as for a module that is on.</p>' }) %>
-    <div class="ds-card"><%- include('partials/ds/empty-state', { title: 'No devices yet', text: 'Add your first device to see it here.', action: { label: 'Add device', href: '#sg-tabs' } }) %></div>
+    <%- include('partials/ds/card', { title: t('Sample card'), body: '<p class="ds-m-0 ds-muted">' + t('Cards hold one topic. Elevation 1.') + '</p>' }) %>
+    <%- include('partials/ds/card', { title: t('Active card'), on: true, body: '<p class="ds-m-0 ds-muted">' + t('Accent border, as for a module that is on.') + '</p>' }) %>
+    <div class="ds-card"><%- include('partials/ds/empty-state', { title: t('No devices yet'), text: t('Add your first device to see it here.'), action: { label: t('Add device'), href: '#sg-tabs' } }) %></div>
   </div>
 </section>
 
@@ -103,10 +130,10 @@
   <h2><%= t('Snackbar and dialog') %></h2>
   <p class="ds-muted"><%= t('Saved and error messages appear as a snackbar; success hides itself, an error stays until closed. A button or form with data-confirm asks in the shared dialog.') %></p>
   <div class="ds-cluster">
-    <%- button({ label: 'Show saved', role: 'add', attrs: { id: 'sg-snack-ok' } }) %>
-    <%- button({ label: 'Show error', role: 'delete', attrs: { id: 'sg-snack-err' } }) %>
-    <%- button({ label: 'Show with undo', role: 'neutral', attrs: { id: 'sg-snack-undo' } }) %>
-    <%- button({ label: 'Ask to confirm', role: 'delete', icon: 'trash', attrs: { 'data-confirm': 'Delete this sample item? Nothing is really deleted.' } }) %>
+    <%- button({ label: t('Show saved'), role: 'add', attrs: { id: 'sg-snack-ok' } }) %>
+    <%- button({ label: t('Show error'), role: 'delete', attrs: { id: 'sg-snack-err' } }) %>
+    <%- button({ label: t('Show with undo'), role: 'neutral', attrs: { id: 'sg-snack-undo' } }) %>
+    <%- button({ label: t('Ask to confirm'), role: 'delete', icon: 'trash', attrs: { 'data-confirm': t('Delete this sample item? Nothing is really deleted.') } }) %>
   </div>
 </section>
 

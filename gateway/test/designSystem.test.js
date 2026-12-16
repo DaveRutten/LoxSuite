@@ -1,13 +1,15 @@
 // Guards the design system (public/ds.css, public/ds.js, src/ds.js): the helpers always link label and control,
 // escape text and never stretch a button; the migrated pages stay free of inline styles; no view gains inline
 // styles (baseline in test/fixtures/inline-style-baseline.json); ds.css keeps balanced braces and sizes type
-// only through tokens; (the style guide route itself is rendered in httpSmoke.test.js).
-// To lower the baseline after migrating a view: node -e with the same counting as inlineCounts() below, rewrite the JSON.
+// only through tokens; the dialog and snackbar contract of public/ds.js; (the style guide route itself is rendered in
+// httpSmoke.test.js). To lower the baseline after migrating a view: node ../dev/inline-styles.js --write (from gateway/;
+// the counting there is the same as inlineCounts() below).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ds = require('../src/ds');
+const dsClient = require('../public/ds.js');   // in Node only the pure helpers are exported, see the guard at its top
 
 const ROOT = path.join(__dirname, '..');
 const VIEWS = path.join(ROOT, 'src', 'views');
@@ -52,13 +54,42 @@ test('button: role and variant classes, legacy class kept, never full width, lin
   const b = ds.button({ label: 'Save <it>', role: 'change', variant: 'filled', type: 'submit', icon: 'edit' });
   assert.match(b, /^<button type="submit" class="ds-btn ds-btn-change ds-btn-filled btn-edit"/);
   assert.ok(b.includes('&lt;it&gt;') && !b.includes('<it>'));
-  for (const role of ['add', 'change', 'delete', 'test', 'neutral', 'primary']) {
+  for (const role of Object.keys(ds.ROLES)) {
     assert.ok(!/block|full|stretch|w-100|width/.test(ds.button({ label: 'x', role })), role);
   }
   assert.match(ds.button({ label: 'Open', href: '/x?a=1&b=2' }), /^<a class="ds-btn[^"]*" href="\/x\?a=1&amp;b=2"/);
   assert.match(ds.button({ label: 'x', role: 'nonsense', variant: 'nonsense' }), /ds-btn-neutral ds-btn-outlined/);
   const css = fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8');
   assert.match(css, /\.ds-btn \{[^}]*width: auto/);
+});
+
+test('field: type toggle renders the shared switch with a linked label and hint', () => {
+  const h = ds.field({ type: 'toggle', name: 'use_https', id: 'add-ms-https', label: 'HTTPS', hint: 'Self-signed is fine.', checked: true });
+  assert.match(h, /^<div class="ds-field ds-field-toggle">/);
+  assert.match(h, /<label for="add-ms-https">HTTPS<\/label>/);
+  assert.match(h, /<label class="switch"><input type="checkbox" aria-describedby="add-ms-https-hint" name="use_https" value="1" id="add-ms-https" checked>/);
+  assert.match(h, /<p class="ds-field-hint" id="add-ms-https-hint">Self-signed is fine\.<\/p>/);
+  assert.match(ds.field({ type: 'toggle', name: 'x', label: 'X' }), /<input type="checkbox" name="x" value="1" id="f-x">/);
+  assert.ok(!/aria-describedby/.test(ds.field({ type: 'toggle', name: 'x', label: 'X' })));
+  assert.ok(!/<script/.test(ds.field({ type: 'toggle', name: '"><script>', label: 'X', value: '"><script>' })), 'name and value are escaped');
+});
+
+test('field: width and attrs.class give ONE merged class attribute; hintHtml is not escaped, hint is', () => {
+  const h = ds.field({ name: 'x', label: 'X', width: 'sm', attrs: { class: 'mono', 'data-a': '1' } });
+  assert.equal((h.match(/\bclass="/g) || []).length, 2, 'one on the div, one on the input');
+  assert.match(h, /<input[^>]* class="ds-w-sm mono"/);
+  assert.match(ds.field({ name: 'x', label: 'X', attrs: { class: 'mono' } }), /<input[^>]* class="mono"/);
+  assert.ok(!/class="[^"]*"[^>]*class="ds-w/.test(h));
+  const hh = ds.field({ name: 'x', label: 'X', hintHtml: 'use <code>a/#</code>', hint: 'ignored' });
+  assert.match(hh, /<p class="ds-field-hint" id="f-x-hint">use <code>a\/#<\/code><\/p>/);
+  assert.match(hh, /aria-describedby="f-x-hint"/);
+  assert.ok(ds.field({ name: 'x', label: 'X', hint: '<code>' }).includes('&lt;code&gt;'));
+});
+
+test('chip: link or toggle button, selected state is exposed to assistive technology, escaping', () => {
+  assert.match(ds.chip({ label: 'A <b>', selected: true }), /^<button type="button" class="ds-chip ds-chip-selected" aria-pressed="true">A &lt;b&gt;<\/button>$/);
+  assert.match(ds.chip({ label: 'A' }), /aria-pressed="false"/);
+  assert.match(ds.chip({ label: 'A', href: '/x?a=1&b=2', selected: true }), /^<a class="ds-chip ds-chip-selected" href="\/x\?a=1&amp;b=2" aria-current="true">A<\/a>$/);
 });
 
 test('tabs, badge and statusDot', () => {
@@ -118,4 +149,104 @@ test('head.ejs loads ds.css after style.css and ds.js; the style guide is admin 
   assert.ok(head.indexOf('/ds.css') > head.indexOf('/style.css'));
   assert.match(head, /\/ds\.js\?v=/);
   assert.match(fs.readFileSync(path.join(ROOT, 'src', 'server.js'), 'utf8'), /'\/admin\/styleguide', requireAuth, requireAdmin/);
+});
+
+// ---- the role map and the dialog ----
+
+test('there is one role map: src/ds.js ROLES; the dialog partial renders with button() and hands the map over', () => {
+  assert.deepEqual(Object.keys(ds.ROLES), ['add', 'change', 'delete', 'test', 'neutral'], 'no "primary" alias');
+  const partial = fs.readFileSync(path.join(VIEWS, 'partials', 'ds', 'dialog.ejs'), 'utf8');
+  assert.match(partial, /data-roles="<%= JSON\.stringify\(dsRoles\) %>"/);
+  assert.equal((partial.match(/<%- button\(/g) || []).length, 2);
+  assert.ok(!/class="[^"]*\b(danger|btn-soft|btn-edit)\b/.test(partial), 'no hard-coded legacy classes in the partial');
+  const client = fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8');
+  assert.ok(!/btn-edit|btn-soft|btn-test|btn-danger/.test(client.replace(/\/\/.*$/gm, '')), 'public/ds.js keeps no copy of the legacy classes');
+  assert.ok(!/function buildDialog|d\.innerHTML/.test(client), 'no second copy of the dialog markup');
+  assert.match(require('node:fs').readFileSync(path.join(ROOT, 'src', 'server.js'), 'utf8'), /dsRoles: \{ roles: ds\.ROLES, aliases: ds\.ROLE_ALIASES \}/);
+});
+
+test('dialog role: ds-btn-<role> first, legacy class as fallback, anything unknown is NEUTRAL (never delete)', () => {
+  const map = { roles: ds.ROLES, aliases: ds.ROLE_ALIASES };
+  const role = (cls) => dsClient.roleFromClasses(cls, map);
+  // what button() really emits
+  for (const r of Object.keys(ds.ROLES)) assert.equal(role(/class="([^"]+)"/.exec(ds.button({ label: 'x', role: r }))[1]), r);
+  assert.equal(role('ds-btn ds-btn-delete ds-btn-filled'), 'delete', 'ds-btn class without a legacy class');
+  assert.equal(role('btn-soft ds-btn-delete'), 'delete', 'the ds-btn class wins over a legacy class');
+  // hand-written legacy buttons across the views
+  assert.equal(role('danger'), 'delete');
+  assert.equal(role('icon-btn icon-btn-danger'), 'delete');
+  assert.equal(role('btn-edit'), 'change');
+  assert.equal(role('primary'), 'add');
+  assert.equal(role('btn-soft'), 'neutral');
+  // no evidence: neutral, not red
+  assert.equal(role(''), 'neutral');
+  assert.equal(role(undefined), 'neutral');
+  assert.equal(role('icon-btn some-other-class'), 'neutral');
+  assert.equal(role('ds-btn-nonsense'), 'neutral');
+  assert.equal(dsClient.roleFromClasses('danger', {}), 'neutral', 'without the map nothing is known');
+});
+
+test('every form[data-confirm] that deletes carries a delete class on its submit button (so the dialog stays red)', () => {
+  const map = { roles: ds.ROLES, aliases: ds.ROLE_ALIASES };
+  const wants = []; // views whose destructive-looking trigger would now be neutral
+  for (const f of walk(VIEWS)) {
+    const src = fs.readFileSync(f, 'utf8');
+    const re = /<form\b[^>]*data-confirm=[^>]*>([\s\S]*?)<\/form>/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const b = /<button\b[^>]*class="([^"]*)"/.exec(m[1]) || /button\(\{[^}]*role: '(\w+)'/.exec(m[1]);
+      if (!b) continue;
+      const role = dsClient.roleFromClasses(b[1].includes(' ') || !ds.ROLES[b[1]] ? b[1] : `ds-btn-${b[1]}`, map);
+      if (/Delete|Remove|Revoke|Clear/.test(m[1]) && role === 'neutral') wants.push(path.relative(VIEWS, f));
+    }
+  }
+  assert.deepEqual(wants, []);
+});
+
+// ---- the snackbar ----
+
+test('snackbar takeover keeps the server-rendered line (no JS: it stays) and only adds ds-taken', () => {
+  const client = fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8');
+  const take = client.slice(client.indexOf('function takeOver()'), client.indexOf('// ---- Dialog'));
+  assert.match(take, /classList\.add\('ds-taken'\)/);
+  assert.ok(!/\.remove\(|removeChild|\.innerHTML\s*=|textContent\s*=/.test(take), 'the original line is never removed or changed');
+  assert.match(take, /cloneNode\(true\)/, 'the snackbar shows a copy');
+  assert.match(fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8'), /\.ds-taken \{ display: none !important; \}/);
+  // the pilot views render the line in the markup, with the .ds-flash classes the takeover looks for
+  for (const v of ['mqttUsers.ejs', 'miniservers.ejs', 'dashboards.ejs', 'admin-modules.ejs']) {
+    const src = fs.readFileSync(path.join(VIEWS, v), 'utf8');
+    assert.match(src, /class="ds-flash ds-flash-danger"/, v);
+    assert.ok(!/<p class="error">/.test(src), `${v} still uses the legacy error line`);
+  }
+});
+
+test('snackbar: nodes are appended from a copy, never with while (nodes.length), and info/warning flashes stay inline', () => {
+  const client = fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8');
+  assert.ok(!/while\s*\(\s*[\w.]*nodes[\w.]*\.length/.test(client), 'no while (nodes.length) loop');
+  assert.match(client, /Array\.prototype\.slice\.call\(opts\.nodes\)\.forEach/);
+  assert.match(client, /Array\.prototype\.slice\.call\(clone\.childNodes\)/);
+  const take = client.slice(client.indexOf('function takeOver()'), client.indexOf('// ---- Dialog'));
+  assert.ok(!/ds-flash-info|ds-flash-warning/.test(take.replace(/\/\/.*$/gm, '')), 'standing messages are not turned into snackbars');
+});
+
+test('confirm text from a data-confirm attribute is not translated a second time; script text is', () => {
+  const client = fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8');
+  assert.equal((client.match(/translated: true, role:/g) || []).length, 2, 'form and button data-confirm paths');
+  assert.match(client, /opts\.translated \? String\(opts\.text \|\| ''\) : T\(opts\.text \|\| ''\)/);
+});
+
+// ---- the colour preview panels ----
+
+test('the style guide colour panels (ds.css) copy the style.css palette exactly', () => {
+  const vars = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const styleCss = fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8');
+  const dsCss = fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8');
+  const take = (css, open) => { const i = css.indexOf(open); assert.ok(i >= 0, open); return css.slice(i + open.length, css.indexOf('}', i)); };
+  for (const theme of ['light', 'dark']) {
+    const real = { ...vars(take(styleCss, `:root[data-theme="${theme}"] {`)), ...vars(take(dsCss, `:root[data-theme="${theme}"] {`)) };
+    const copy = vars(take(dsCss, `.ds-theme-preview[data-theme="${theme}"] {`));
+    const names = Object.keys(copy).filter((n) => !/^--(surface-3)$/.test(n) && !/^--ds-(?!info|domain)/.test(n));
+    assert.ok(names.length > 15, 'the panel declares the palette');
+    for (const n of names) if (real[n] !== undefined) assert.equal(copy[n], real[n], `${theme}: ${n} drifted from style.css/ds.css`);
+  }
 });

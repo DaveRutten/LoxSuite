@@ -3,6 +3,7 @@
 // has to. Texts are passed in already translated (label: t('Username')), the same way icon() and
 // toggleSwitch() are used; nothing in this file needs t(). Documentation: docs/design-system.md.
 const { icon } = require('./icons');
+const { toggleSwitch } = require('./toggleSwitch');
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24,19 +25,26 @@ function hash(s) { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.
 
 // A form field: label, control, hint and error as one unit. The label is always tied to the control
 // (for = id) and hint and error are announced through aria-describedby; aria-invalid when there is an error.
-// type: text (default), password, number, email, url, tel, search, date, datetime-local, textarea, select, checkbox.
+// type: text (default), password, number, email, url, tel, search, date, datetime-local, textarea, select, checkbox,
+// toggle (the shared on/off switch from toggleSwitch.js; same name/value/checked contract as a checkbox).
+// hint is plain text (escaped). hintHtml is for a hint that needs markup such as <code>: it is NOT escaped, so only
+// pass HTML the view builds itself from t() texts and literals, never anything a user or the database supplied.
 // options (select): ['a', 'b'] or [{ value, label, selected, disabled }]; value marks the selected one.
 // layout: 'stack' (default), 'inline' (label next to the control, for a one-line form). width: 'sm' | 'md' | 'lg'.
 function field(o = {}) {
   const type = o.type || 'text';
   const name = o.name || '';
   const id = slug(o.id) || (name ? `f-${slug(name)}` : `f-${hash(o.label || type)}`);
-  const hintId = o.hint ? `${id}-hint` : null;
+  const hasHint = !!(o.hint || o.hintHtml);
+  const hintId = hasHint ? `${id}-hint` : null;
   const errId = o.error ? `${id}-error` : null;
   const described = [hintId, errId].filter(Boolean).join(' ');
+  // width and attrs.class end up in ONE class attribute (a second class attribute would be ignored by the browser)
+  const { class: extraClass, ...otherAttrs } = o.attrs || {};
+  const classes = [o.width ? `ds-w-${esc(slug(o.width))}` : '', extraClass ? esc(extraClass) : ''].filter(Boolean).join(' ');
+  const aria = `${described ? ` aria-describedby="${described}"` : ''}${o.error ? ' aria-invalid="true"' : ''}`;
   const common = ` id="${id}"${name ? ` name="${esc(name)}"` : ''}${o.required ? ' required' : ''}${o.disabled ? ' disabled' : ''}`
-    + `${described ? ` aria-describedby="${described}"` : ''}${o.error ? ' aria-invalid="true"' : ''}`
-    + `${o.width ? ` class="ds-w-${esc(slug(o.width))}"` : ''}${attrs(o.attrs)}`;
+    + `${aria}${classes ? ` class="${classes}"` : ''}${attrs(otherAttrs)}`;
   let control;
   if (type === 'textarea') {
     control = `<textarea${common}${o.rows ? ` rows="${Number(o.rows) || 3}"` : ''}${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}>${esc(o.value)}</textarea>`;
@@ -51,22 +59,31 @@ function field(o = {}) {
     control = `<select${common}>${opts}</select>`;
   } else if (type === 'checkbox') {
     control = `<input type="checkbox"${common} value="${esc(o.value == null ? '1' : o.value)}"${o.checked ? ' checked' : ''}>`;
+  } else if (type === 'toggle') {
+    // toggleSwitch() owns the switch markup (one look everywhere) but writes name and value raw, so they are
+    // escaped here; id, aria and extra attributes are added to its <input> so label and hint stay linked to it.
+    const sw = toggleSwitch(esc(name), !!o.checked, { id, value: esc(o.value == null ? '1' : o.value), disabled: !!o.disabled });
+    control = sw.replace('<input type="checkbox"', `<input type="checkbox"${aria}${classes ? ` class="${classes}"` : ''}${attrs(otherAttrs)}`);
   } else {
     control = `<input type="${esc(slug(type))}"${common}${o.value != null && o.value !== '' ? ` value="${esc(o.value)}"` : ''}${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}>`;
   }
   const label = `<label for="${id}"${o.hideLabel ? ' class="ds-sr-only"' : ''}>${esc(o.label)}${o.required ? '<span class="ds-field-required" aria-hidden="true">*</span>' : ''}</label>`;
-  const hint = o.hint ? `<p class="ds-field-hint" id="${hintId}">${esc(o.hint)}</p>` : '';
+  const hint = hasHint ? `<p class="ds-field-hint" id="${hintId}">${o.hintHtml ? o.hintHtml : esc(o.hint)}</p>` : '';
   const error = o.error ? `<p class="ds-field-error" id="${errId}">${esc(o.error)}</p>` : '';
-  const cls = ['ds-field', type === 'checkbox' ? 'ds-field-check' : '', o.layout === 'inline' ? 'ds-field-inline' : ''].filter(Boolean).join(' ');
+  const cls = ['ds-field', type === 'checkbox' ? 'ds-field-check' : '', type === 'toggle' ? 'ds-field-toggle' : '', o.layout === 'inline' ? 'ds-field-inline' : ''].filter(Boolean).join(' ');
   // a checkbox reads "[ ] label": control first, label after it (CSS order keeps the markup the same either way)
   return `<div class="${cls}">${type === 'checkbox' ? control + label : label + control}${hint}${error}</div>`;
 }
 
 // Button roles follow the house colour convention: add = green, change/save = yellow, delete = red,
-// test = purple, neutral = grey (view, open, cancel), primary = green. Rule: switching on/off and
-// "continue" use add (green) or neutral, never change (yellow). The legacy class is emitted as well, so the
-// existing table, row-actions and confirm code that looks for it keeps working.
-const ROLES = { add: 'primary', change: 'btn-edit', delete: 'danger', test: 'btn-test', neutral: 'btn-soft', primary: 'primary' };
+// test = purple, neutral = grey (view, open, cancel). Rule: switching on/off and "continue" use add (green) or
+// neutral, never change (yellow). The legacy class is emitted as well, so the existing table, row-actions and
+// confirm code that looks for it keeps working.
+// This is THE role map: partials/ds/dialog.ejs renders its buttons with button() and hands this map to
+// public/ds.js (data-roles on the <dialog>), so the browser never keeps a second copy.
+const ROLES = { add: 'primary', change: 'btn-edit', delete: 'danger', test: 'btn-test', neutral: 'btn-soft' };
+// Legacy classes that mean a role without being its ROLES class (icon-only danger buttons); only the dialog uses this.
+const ROLE_ALIASES = { 'icon-btn-danger': 'delete' };
 const VARIANTS = ['filled', 'outlined', 'text'];
 
 // A button, or a link that looks like one (href). Never stretches: no block or full-width class exists.
@@ -87,6 +104,14 @@ function tabs(o = {}) {
   return `<nav class="ds-tabs"${o.label ? ` aria-label="${esc(o.label)}"` : ''}>${items}</nav>`;
 }
 
+// A filter/choice chip: a link (href) or a toggle button. selected marks the current choice for assistive
+// technology as well as visually (aria-current on a link, aria-pressed on a button). attrs for data-* hooks.
+function chip(o = {}) {
+  const cls = `ds-chip${o.selected ? ' ds-chip-selected' : ''}`;
+  if (o.href) return `<a class="${cls}" href="${esc(o.href)}"${o.selected ? ' aria-current="true"' : ''}${attrs(o.attrs)}>${esc(o.label)}</a>`;
+  return `<button type="button" class="${cls}" aria-pressed="${o.selected ? 'true' : 'false'}"${attrs(o.attrs)}>${esc(o.label)}</button>`;
+}
+
 // A small label. tone: neutral (default), success, warning, danger, info, test, brand.
 const TONES = ['neutral', 'success', 'warning', 'danger', 'info', 'test', 'brand'];
 function badge(o = {}) {
@@ -103,4 +128,4 @@ function statusDot(o = {}) {
   return `<span class="ds-status"${current}><span class="ds-dot ds-dot-${tone}" aria-hidden="true"></span>${o.label ? `<span>${esc(o.label)}</span>` : ''}</span>`;
 }
 
-module.exports = { field, button, tabs, badge, statusDot, esc, attrs };
+module.exports = { field, button, chip, tabs, badge, statusDot, esc, attrs, ROLES, ROLE_ALIASES };

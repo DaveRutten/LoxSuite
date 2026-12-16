@@ -309,7 +309,8 @@
     var updateText = 'This will trigger a REAL firmware update and reboot on "' + v.name + '" right now.\n\n' +
       'Loxone doesn’t expose whether a newer release actually exists over HTTP — this may reinstall the version you’re already running. Check Loxone Config directly first if you want to be sure.\n\n' +
       'Every device it controls will briefly stop responding while it restarts. This cannot be undone once started.\n\nContinue?';
-    updateBtn.setAttribute('data-confirm', updateText);
+    // data-confirm text is shown as-is by the dialog (a view translates it server-side), so translate this JS text here.
+    updateBtn.setAttribute('data-confirm', window.lsT ? window.lsT(updateText) : updateText);
 
     updateBtn.addEventListener('click', function () {
       // Without ds.js the native confirm is the fallback.

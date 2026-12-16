@@ -45,7 +45,7 @@
      grey = neutral/view. Rule: switching something on or off, and "continue", use green (add) or
      neutral, never yellow; yellow is only for changing or saving existing data. */
   --ds-btn-add: var(--accent); --ds-btn-change: var(--warning); --ds-btn-delete: var(--danger);
-  --ds-btn-test: var(--purple); --ds-btn-neutral: var(--text-muted); --ds-btn-primary: var(--accent);
+  --ds-btn-test: var(--purple); --ds-btn-neutral: var(--text-muted);
 
   /* type scale, 6 steps. html is 90 %, so 1rem = 14.4 px and the smallest step 0.834rem = 12 px (the minimum). */
   --ds-fs-1: 0.834rem; --ds-fs-2: 0.9rem; --ds-fs-3: 1rem; --ds-fs-4: 1.125rem; --ds-fs-5: 1.4rem; --ds-fs-6: 1.75rem;
@@ -126,6 +126,8 @@
 .ds-field-inline { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--ds-sp-2); }
 .ds-field-inline > label { color: var(--ds-text-muted); font-weight: 400; }
 .ds-field-inline > input, .ds-field-inline > select { width: auto; }
+/* a toggle field: label, the switch (does not stretch across the column), then hint */
+.ds-field-toggle > .switch { align-self: flex-start; }
 
 /* ---- 4. Button: role (colour) x variant (filled, outlined, text). Never stretches. -------------------
    style.css styles buttons by class (.primary, .btn-edit ...) and by high-specificity selectors; the
@@ -133,7 +135,7 @@
    !important only to win over those legacy selectors; drop it when style.css buttons are migrated. */
 
 .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-sp-1); width: auto; flex: none; justify-self: start; align-self: flex-start; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.ds-btn-add, .ds-btn-primary { --b: var(--ds-btn-add); }
+.ds-btn-add { --b: var(--ds-btn-add); }
 .ds-btn-change { --b: var(--ds-btn-change); }
 .ds-btn-delete { --b: var(--ds-btn-delete); }
 .ds-btn-test { --b: var(--ds-btn-test); }
@@ -166,6 +168,13 @@ form.ds-inline { display: inline-flex; margin: 0; }
 .ds-badge-info { background: var(--ds-info-soft); color: var(--ds-info); }
 .ds-badge-test { background: var(--ds-test-soft); color: var(--ds-test); }
 .ds-badge-brand { background: var(--ds-brand-soft); color: var(--ds-brand); }
+
+/* A chip: a filter or choice, a link or a toggle button. The selected one is tinted and bold, so it is not
+   told by colour alone. */
+.ds-chip { display: inline-flex; align-items: center; gap: var(--ds-sp-1); padding: 0.2rem 0.75rem; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-pill); background: var(--ds-surface-1); color: var(--ds-text); font-size: var(--ds-fs-2); line-height: 1.4; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease); }
+.ds-chip:hover { border-color: var(--ds-brand); }
+.ds-chip:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+.ds-chip-selected { background: var(--ds-brand-soft); border-color: var(--ds-brand); color: var(--ds-brand); font-weight: 600; }
 
 /* The dot is also the wizard stepper bullet: done, current, skipped, error, idle. Colour is never the only
    signal: a done dot has a check, an error dot an exclamation mark, a skipped dot a dash. */
@@ -228,6 +237,35 @@ dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out
 
 /* ---- 10. Style guide page (Administration > Style guide) ------------------------------------------------ */
 
+/* Colour preview panels: light and dark side by side. style.css only defines its palette on :root, so a panel can
+   not just switch theme; it redeclares the palette (copied from style.css) and then the --ds- aliases, so the swatches
+   inside resolve against the panel and not against the page. test/designSystem.test.js fails when a value here
+   drifts from style.css or the info/domain values above. Only the style guide uses this. */
+.ds-theme-preview {
+  --ds-brand: var(--accent); --ds-brand-soft: var(--accent-soft);
+  --ds-surface-0: var(--bg); --ds-surface-1: var(--surface); --ds-surface-2: var(--surface-alt); --ds-surface-3: var(--surface-3);
+  --ds-text: var(--text); --ds-text-muted: var(--text-muted); --ds-border: var(--border);
+  --ds-success: var(--success); --ds-warning: var(--warning); --ds-danger: var(--danger); --ds-test: var(--purple);
+  --ds-btn-add: var(--accent); --ds-btn-change: var(--warning); --ds-btn-delete: var(--danger); --ds-btn-test: var(--purple); --ds-btn-neutral: var(--text-muted);
+  padding: var(--ds-sp-3); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); background: var(--ds-surface-0); color: var(--ds-text);
+}
+.ds-theme-preview[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141719; --surface: #1c2023; --surface-alt: #22272a; --border: #31373a; --text: #eaeeeb; --text-muted: #a3aba6;
+  --accent: #74C365; --accent-soft: #1f3119; --danger: #ef6a6a; --success: #3fc98a; --warning: #f2b632; --purple: #a78bfa;
+  --surface-3: color-mix(in srgb, var(--surface) 90%, #ffffff);
+  --ds-info: #5aa0f0; --ds-domain-energy: #c98500; --ds-domain-loxone: #74C365; --ds-domain-mqtt: #4db3e0; --ds-domain-car: #9b8cf0;
+}
+.ds-theme-preview[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f4f2; --surface: #ffffff; --surface-alt: #f6f8f6; --border: #dde2dd; --text: #1e2326; --text-muted: #5e676a;
+  --accent: #5CA83F; --accent-soft: #E5F2DF; --danger: #d64545; --success: #1f9d63; --warning: #b45309; --purple: #7c3aed;
+  --surface-3: var(--surface);
+  --ds-info: #2563b8; --ds-domain-energy: #eda100; --ds-domain-loxone: #5CA83F; --ds-domain-mqtt: #0e7fb0; --ds-domain-car: #6d5bd0;
+}
+.ds-sg-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--ds-sp-3); }
+.ds-sg-themes h3 { margin-top: 0; }
+
 .ds-sg-section { margin-top: var(--ds-sp-5); }
 .ds-sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--ds-sp-3); }
 .ds-swatch { display: flex; flex-direction: column; gap: var(--ds-sp-1); font-size: var(--ds-fs-1); }
@@ -262,10 +300,20 @@ dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out
 .ds-cluster-bottom { align-items: flex-end; }
 .ds-plain-list > li { margin: 0.15rem 0; }
 .ds-sub { font-size: var(--ds-fs-1); margin-top: var(--ds-sp-2); margin-bottom: 0; }
-/* The saved / error line that routes render after a redirect; ds.js turns it into a snackbar, without JS it stays. */
-.ds-flash { margin: 0 0 var(--ds-sp-4); font-size: var(--ds-fs-2); }
-.ds-flash-success { color: var(--ds-success); }
-.ds-flash-danger { padding: 0.6rem 0.9rem; border-radius: var(--ds-radius-sm); background: var(--ds-danger-soft); color: var(--ds-danger); }
+/* The message line: the saved / error line that routes render after a redirect (ds.js turns it into a snackbar,
+   without JS it stays), and the inline info and warning message.
+   success and danger are results (taken over by ds.js); info and warning are standing messages and stay inline.
+   Each has a symbol, so colour is not the only signal. */
+.ds-flash { --f: var(--ds-text-muted); margin: 0 0 var(--ds-sp-4); font-size: var(--ds-fs-2); color: var(--f); }
+.ds-flash::before { margin-right: 0.5em; font-weight: 700; content: "\2139"; }
+.ds-flash-success { --f: var(--ds-success); }
+.ds-flash-success::before { content: "\2713"; }
+.ds-flash-danger, .ds-flash-info, .ds-flash-warning { padding: 0.6rem 0.9rem; border-radius: var(--ds-radius-sm); background: color-mix(in srgb, var(--f) 12%, var(--ds-surface-1)); }
+.ds-flash-danger { --f: var(--ds-danger); background: var(--ds-danger-soft); }
+.ds-flash-danger::before { content: "!"; }
+.ds-flash-info { --f: var(--ds-info); background: var(--ds-info-soft); }
+.ds-flash-warning { --f: var(--ds-warning); background: var(--ds-warning-soft); }
+.ds-flash-warning::before { content: "\26A0"; }
 .ds-self-center { align-self: center; }
 .ds-rule { width: 100%; margin: var(--ds-sp-1) 0; border: 0; border-top: 1px solid var(--ds-border); }
 /* visible to screen readers only (a label that a table cell does not need to show) */

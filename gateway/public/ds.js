@@ -4,11 +4,44 @@
 //  2. Dialog: form[data-confirm] and button[data-confirm] ask in one shared <dialog> (partials/ds/dialog.ejs).
 //     The text is set with textContent, never as HTML. Without <dialog> support it falls back to confirm().
 //     window.lsDialog.confirm() for scripts.
+// The colour of the dialog's OK button follows the trigger: red only for a destructive trigger. The role map
+// (role -> legacy class) is NOT kept here: src/ds.js ROLES is the only copy, handed over by partials/ds/dialog.ejs
+// in data-roles on the <dialog>.
 (function () {
   'use strict';
 
+  // Role of a trigger from its class list. The ds-btn-<role> class that button() emits wins; a legacy class
+  // (primary, btn-edit, danger ...) is the fallback for hand-written buttons. An unknown trigger is NEUTRAL, never
+  // delete: a red OK button must mean "destructive", so it needs positive evidence. map = { roles, aliases }.
+  function roleFromClasses(className, map) {
+    var classes = String(className || '').split(/\s+/);
+    var roles = (map && map.roles) || {};
+    var aliases = (map && map.aliases) || {};
+    var i;
+    for (i = 0; i < classes.length; i++) {
+      var m = /^ds-btn-(\w+)$/.exec(classes[i]);
+      if (m && Object.prototype.hasOwnProperty.call(roles, m[1])) return m[1];
+    }
+    for (i = 0; i < classes.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(aliases, classes[i])) return aliases[classes[i]];
+      for (var role in roles) if (Object.prototype.hasOwnProperty.call(roles, role) && roles[role] === classes[i]) return role;
+    }
+    return 'neutral';
+  }
+
+  // Not in a browser (the unit test requires this file): export the pure part only.
+  if (typeof document === 'undefined') {
+    if (typeof module === 'object' && module.exports) module.exports = { roleFromClasses: roleFromClasses };
+    return;
+  }
+
   var T = function (s) { return typeof window.lsT === 'function' ? window.lsT(s) : s; };
   var dialogEl = null;
+
+  function roleMap() {
+    var d = document.getElementById('ds-dialog');
+    try { return JSON.parse((d && d.getAttribute('data-roles')) || '{}'); } catch (err) { return {}; }
+  }
 
   function labels() {
     var d = document.getElementById('ds-dialog');
@@ -39,7 +72,8 @@
     if (tone === 'danger' || tone === 'warning') el.setAttribute('role', 'alert');
     var text = document.createElement('span');
     text.className = 'ds-snackbar-text';
-    if (opts.nodes) { Array.prototype.forEach.call(opts.nodes, function (n) { text.appendChild(n); }); } else text.textContent = T(opts.text || '');
+    // iterate a COPY: appendChild moves a node out of a live NodeList, which would make forEach skip every second one
+    if (opts.nodes) { Array.prototype.slice.call(opts.nodes).forEach(function (n) { text.appendChild(n); }); } else text.textContent = T(opts.text || '');
     el.appendChild(text);
     var timer = null;
     function close() { if (timer) clearTimeout(timer); if (el.parentNode) el.parentNode.removeChild(el); }
@@ -64,8 +98,10 @@
   window.lsSnackbar = { show: showSnackbar };
 
   // Takes over the message line a page rendered after a redirect (?saved=, ?error=, ?changed=, ?wiped=).
-  // Success: <p class="hint" style="color: var(--success)"> (or .ds-flash-success), error: <p class="error">
-  // (or .ds-flash-danger), direct children of <main>. The original stays in the DOM but is hidden.
+  // Migrated pages render <p class="ds-flash ds-flash-success"> or <p class="ds-flash ds-flash-danger">, direct
+  // children of <main>. The original stays in the server-rendered HTML (no JS: it just stays visible); this only adds
+  // the ds-taken class, which hides it once the snackbar shows the same text. ds-flash-info and ds-flash-warning are
+  // standing messages, not results, so they are never taken over.
   function takeOver() {
     // .ds-flash is always a result message (also when a route renders it straight after a POST, without a
     // redirect); the legacy p.error / p.hint lines only count after a ?saved=-style redirect, because the
@@ -76,8 +112,12 @@
     var found = [];
     Array.prototype.forEach.call(main.children, function (c) {
       var tone = null;
-      if (c.classList.contains('ds-flash')) tone = c.classList.contains('ds-flash-danger') ? 'danger' : 'success';
-      else if (!redirected) return;
+      if (c.classList.contains('ds-flash')) {
+        if (c.classList.contains('ds-flash-danger')) tone = 'danger';
+        else if (c.classList.contains('ds-flash-success')) tone = 'success';
+      } else if (!redirected) return;
+      // Fallback for pages that are not migrated to .ds-flash yet: they mark success with an inline colour and an
+      // error with p.error. Remove these two branches when the last such page is migrated.
       else if (c.tagName === 'P' && c.classList.contains('error')) tone = 'danger';
       else if (c.tagName === 'P' && c.classList.contains('hint') && /--success/.test(c.getAttribute('style') || '')) tone = 'success';
       if (tone && (c.textContent || '').replace(/\s+/g, '')) found.push({ el: c, tone: tone });
@@ -95,27 +135,19 @@
 
   // ---- Dialog ----------------------------------------------------------------------------------------
 
-  function buildDialog() {
-    var d = document.createElement('dialog');
-    d.id = 'ds-dialog';
-    d.className = 'ds-dialog';
-    d.setAttribute('aria-labelledby', 'ds-dialog-text');
-    d.innerHTML = '<p class="ds-dialog-text" id="ds-dialog-text"></p><div class="ds-dialog-actions">'
-      + '<button type="button" class="ds-btn ds-btn-neutral ds-btn-text btn-soft" data-ds-cancel></button>'
-      + '<button type="button" class="ds-btn ds-btn-delete ds-btn-filled" data-ds-ok></button></div>';
-    document.body.appendChild(d);
-    return d;
-  }
-
-  // opts: { text, confirmLabel, role: 'delete' (default) | 'add' | 'change' | 'neutral', onConfirm }
+  // opts: { text, translated, confirmLabel, role: 'neutral' (default) | 'add' | 'change' | 'delete' | 'test', onConfirm }
+  // text from a script is English and goes through T(); text that a view already translated (a data-confirm
+  // attribute) is passed with translated: true so it is not translated a second time.
   function confirmDialog(opts) {
     opts = opts || {};
-    var text = T(opts.text || '');
-    if (!window.HTMLDialogElement || typeof HTMLDialogElement.prototype.showModal !== 'function') {
+    var text = opts.translated ? String(opts.text || '') : T(opts.text || '');
+    var d = dialogEl || document.getElementById('ds-dialog');
+    // head.ejs renders the dialog on every page, so no copy of its markup is kept here; without it (or without
+    // <dialog> support) the native confirm is the fallback.
+    if (!d || !window.HTMLDialogElement || typeof HTMLDialogElement.prototype.showModal !== 'function') {
       if (window.confirm(text) && opts.onConfirm) opts.onConfirm();
       return;
     }
-    var d = dialogEl || document.getElementById('ds-dialog') || buildDialog();
     dialogEl = d;
     var lab = labels();
     var ok = d.querySelector('[data-ds-ok]');
@@ -123,8 +155,9 @@
     d.querySelector('.ds-dialog-text').textContent = text;
     ok.textContent = opts.confirmLabel || lab.confirm;
     cancel.textContent = lab.cancel;
-    var role = opts.role || 'delete';
-    ok.className = 'ds-btn ds-btn-' + role + ' ds-btn-filled ' + ({ delete: 'danger', add: 'primary', change: 'btn-edit', neutral: 'btn-soft' }[role] || 'danger');
+    var roles = roleMap().roles || {};
+    var role = Object.prototype.hasOwnProperty.call(roles, opts.role) ? opts.role : 'neutral';
+    ok.className = 'ds-btn ds-btn-' + role + ' ds-btn-filled ' + (roles[role] || '');
     function done(confirmed) {
       ok.onclick = cancel.onclick = null;
       d.onclose = null;
@@ -157,12 +190,13 @@
   }
 
   function roleOf(el) {
-    if (!el) return 'delete';
-    var c = el.className || '';
-    if (/\b(primary|ds-btn-add)\b/.test(c)) return 'add';
-    if (/\b(btn-edit|ds-btn-change)\b/.test(c)) return 'change';
-    if (/\b(btn-soft|ds-btn-neutral)\b/.test(c)) return 'neutral';
-    return 'delete';
+    return el ? roleFromClasses(el.className, roleMap()) : 'neutral';
+  }
+
+  // The trigger of a form: the button that submitted it, or (a script called form.submit()/requestSubmit() without
+  // one) the form's own submit button. Unknown stays neutral.
+  function formTrigger(form, submitter) {
+    return submitter || form.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
   }
 
   document.addEventListener('submit', function (e) {
@@ -172,7 +206,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var submitter = e.submitter || null;
-    confirmDialog({ text: form.getAttribute('data-confirm'), role: roleOf(submitter), onConfirm: function () { proceedForm(form, submitter); } });
+    confirmDialog({ text: form.getAttribute('data-confirm'), translated: true, role: roleOf(formTrigger(form, submitter)), onConfirm: function () { proceedForm(form, submitter); } });
   }, true);
 
   // a button (or link) with its own data-confirm; a form's own submit button is left to the form rule above
@@ -182,7 +216,7 @@
     if (el.__dsOk) { el.__dsOk = false; return; }
     e.preventDefault();
     e.stopImmediatePropagation();
-    confirmDialog({ text: el.getAttribute('data-confirm'), role: roleOf(el), onConfirm: function () { el.__dsOk = true; el.click(); } });
+    confirmDialog({ text: el.getAttribute('data-confirm'), translated: true, role: roleOf(el), onConfirm: function () { el.__dsOk = true; el.click(); } });
   }, true);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', takeOver);

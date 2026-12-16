@@ -215,9 +215,9 @@ async function main() {
   app.locals.thresholdField = chartFieldHelpers.thresholdField;
   app.locals.annotationField = chartFieldHelpers.annotationField;
   app.locals.rangeField = chartFieldHelpers.rangeField;
-  // Design system helpers (src/ds.js): field(), button(), tabs(), badge(), statusDot().
+  // Design system helpers (src/ds.js): field(), button(), chip(), tabs(), badge(), statusDot(); dsRoles is the role map the dialog partial hands to public/ds.js.
   const ds = require('./ds');
-  Object.assign(app.locals, { field: ds.field, button: ds.button, tabs: ds.tabs, badge: ds.badge, statusDot: ds.statusDot });
+  Object.assign(app.locals, { field: ds.field, button: ds.button, chip: ds.chip, tabs: ds.tabs, badge: ds.badge, statusDot: ds.statusDot, dsRoles: { roles: ds.ROLES, aliases: ds.ROLE_ALIASES } });
   // Exposed as a global for the client-side chart (public/monitor-chart.js) — everything
   // server-rendered uses formatDateTime() directly and never needs this.
   app.use((req, res, next) => { res.locals.displayTimezone = getDisplayTimezone(); next(); });

@@ -3,7 +3,7 @@
 <%- include('partials/tabs-mqtt-broker', { active: 'mqtt-users' }) %>
 
 <% if (error) { %>
-  <p class="error"><%= error %></p>
+  <p class="ds-flash ds-flash-danger"><%= error %></p>
 <% } %>
 <% if (testResult) { %>
   <p class="ds-flash <%= testResult.ok ? 'ds-flash-success' : 'ds-flash-danger' %>">
@@ -29,8 +29,8 @@
         <%- field({ type: 'password', name: 'password', id: 'add-mqtt-password', label: t('Password'), required: true }) %>
         <%- field({ type: 'select', name: 'rolename', id: 'add-mqtt-role', label: t('Role'), value: 'client', options: roles }) %>
         <% if (autoScopeDeviceRoles) { %>
-        <%- field({ name: 'device_topic_prefix', id: 'add-mqtt-prefix', label: t('Device topic prefix') + ' ' + t('(optional)'), placeholder: t('shellies/shellydimmer-Toilet'),
-                    hint: t('Filled in, this creates (or reuses) a role scoped to just') + ' <prefix>/# ' + t('and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.') }) %>
+        <%- field({ name: 'device_topic_prefix', id: 'add-mqtt-prefix', label: t('Device topic prefix (optional)'), placeholder: t('shellies/shellydimmer-Toilet'),
+                    hintHtml: t('Filled in, this creates (or reuses) a role scoped to just {topic} and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.', { topic: '<code>&lt;prefix&gt;/#</code>' }) }) %>
         <% } %>
         <%- button({ label: t('Add'), role: 'add', variant: 'filled', icon: 'plus', type: 'submit' }) %>
       </div>
@@ -113,7 +113,7 @@
                     <tr>
                       <td><%= acl.acltype %></td>
                       <td><code><%= acl.topic %></code></td>
-                      <td><%- badge({ label: acl.allow ? 'Allow' : 'Deny', tone: acl.allow ? 'success' : 'danger' }) %></td>
+                      <td><%- badge({ label: acl.allow ? t('Allow') : t('Deny'), tone: acl.allow ? 'success' : 'danger' }) %></td>
                       <td><%= acl.fromRole %></td>
                     </tr>
                   <% }) %>
@@ -138,7 +138,7 @@
                     <tr>
                       <td><%= acl.acltype %></td>
                       <td><code><%= acl.topic %></code></td>
-                      <td><%- badge({ label: acl.allow ? 'Allow' : 'Deny', tone: acl.allow ? 'success' : 'danger' }) %></td>
+                      <td><%- badge({ label: acl.allow ? t('Allow') : t('Deny'), tone: acl.allow ? 'success' : 'danger' }) %></td>
                       <td>
                         <% if (canEdit('mqtt_users')) { %>
                         <div class="row-actions">

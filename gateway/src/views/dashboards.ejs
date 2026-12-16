@@ -7,14 +7,14 @@
 </p>
 
 <% if (error) { %>
-  <p class="error"><%= error %></p>
+  <p class="ds-flash ds-flash-danger"><%= error %></p>
 <% } %>
 
 <%
-  // One favourite toggle for both tables (the label and title are the same English text as before).
-  const favButton = (d) => button({ label: d.isFavorited ? 'Remove from favorite' : 'Add to favorite', role: 'neutral', variant: 'text', type: 'submit', icon: 'star',
+  // One favourite toggle for both tables (label and title are translated here, with the same texts as before).
+  const favButton = (d) => button({ label: d.isFavorited ? t('Remove from favorite') : t('Add to favorite'), role: 'neutral', variant: 'text', type: 'submit', icon: 'star',
     class: 'favorite-toggle-btn' + (d.isFavorited ? ' is-favorited' : ''),
-    attrs: { title: d.isFavorited ? 'Remove from favorite (Monitor → Favorite Dashboards)' : 'Add to favorite (Monitor → Favorite Dashboards)' } });
+    attrs: { title: d.isFavorited ? t('Remove from favorite (Monitor → Favorite Dashboards)') : t('Add to favorite (Monitor → Favorite Dashboards)') } });
 %>
 
 <details class="add-panel" id="add-dashboard">
@@ -68,7 +68,7 @@
                   <% shares[d.id].forEach(s => { %>
                     <div class="ds-cluster ds-fs-2">
                       <span class="ds-flex-1"><%= s.name %></span>
-                      <%- badge({ label: s.canEdit ? 'Editor' : 'Viewer', tone: s.canEdit ? 'success' : 'neutral' }) %>
+                      <%- badge({ label: s.canEdit ? t('Editor') : t('Viewer'), tone: s.canEdit ? 'success' : 'neutral' }) %>
                       <form class="inline" method="post" action="/dashboards/<%= d.id %>/share/<%= s.userId %>/remove">
                         <button type="submit" class="icon-btn icon-btn-danger" title="<%= t('Remove') %>" aria-label="<%= t('Remove') %>"><%- icon('trash') %></button>
                       </form>
@@ -93,7 +93,7 @@
                               attrs: { multiple: true, size: Math.max(2, Math.min(5, candidateUsers.length)) } }) %>
                   <div class="ds-stack ds-stack-sm ds-self-center">
                     <%- field({ type: 'checkbox', name: 'can_edit', value: 'on', id: 'dash-share-edit-' + d.id, label: t('Can edit') }) %>
-                    <%- button({ label: t('Add') + ' (Ctrl/Cmd-click for multiple)', role: 'add', icon: 'plus', type: 'submit' }) %>
+                    <%- button({ label: t('Add (Ctrl/Cmd-click for multiple)'), role: 'add', icon: 'plus', type: 'submit' }) %>
                   </div>
                 </form>
               <% } else { %>
@@ -107,7 +107,7 @@
                     <% roleShares[d.id].forEach(rs => { %>
                       <div class="ds-cluster ds-fs-2">
                         <span class="ds-flex-1"><%= rs.name %></span>
-                        <%- badge({ label: rs.canEdit ? 'Editor' : 'Viewer', tone: rs.canEdit ? 'success' : 'neutral' }) %>
+                        <%- badge({ label: rs.canEdit ? t('Editor') : t('Viewer'), tone: rs.canEdit ? 'success' : 'neutral' }) %>
                         <form class="inline" method="post" action="/dashboards/<%= d.id %>/share-role/<%= rs.roleId %>/remove">
                           <button type="submit" class="icon-btn icon-btn-danger" title="<%= t('Remove') %>" aria-label="<%= t('Remove') %>"><%- icon('trash') %></button>
                         </form>
@@ -153,7 +153,7 @@
             </td>
             <td><%= d.ownerName %></td>
             <td><%= d.panelCount %></td>
-            <td><%- badge({ label: d.canEdit ? 'Editor' : 'Viewer', tone: d.canEdit ? 'success' : 'neutral' }) %></td>
+            <td><%- badge({ label: d.canEdit ? t('Editor') : t('Viewer'), tone: d.canEdit ? 'success' : 'neutral' }) %></td>
             <td>
               <div class="row-actions">
                 <%- button({ label: t('Open'), role: 'neutral', variant: 'text', icon: 'list', href: '/dashboards/' + d.id, class: 'inline' }) %>

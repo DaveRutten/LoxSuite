@@ -1,7 +1,7 @@
 <%- include('partials/head', { pageTitle: 'Miniservers', active: 'miniservers' }) %>
 
 <% if (error) { %>
-  <p class="error"><%= error %></p>
+  <p class="ds-flash ds-flash-danger"><%= error %></p>
 <% } %>
 
 <% if (canEdit('miniservers')) { %>
@@ -15,11 +15,7 @@
       <div class="form-grid ds-mt-3">
         <%- field({ name: 'host', id: 'add-ms-host', label: t('Host / IP'), required: true }) %>
         <%- field({ type: 'number', name: 'http_port', id: 'add-ms-port', label: t('HTTP port'), value: '80', required: true }) %>
-        <div class="ds-field">
-          <label for="add-ms-https"><%= t('HTTPS') %></label>
-          <%- toggleSwitch('use_https', false, { id: 'add-ms-https' }) %>
-          <p class="ds-field-hint"><%= t('Self-signed certificates are allowed.') %></p>
-        </div>
+        <%- field({ type: 'toggle', name: 'use_https', id: 'add-ms-https', label: t('HTTPS'), hint: t('Self-signed certificates are allowed.') }) %>
       </div>
       <div class="form-grid ds-mt-3">
         <%- field({ name: 'username', id: 'add-ms-username', label: t('Username'), required: true }) %>
@@ -39,10 +35,7 @@
 
       <h2 class="en-h ds-mt-5"><%- enIcon('server', 'var(--accent)') %><%= t('Gateway Client setup (optional)') %></h2>
       <div class="form-grid">
-        <div class="ds-field">
-          <label for="add-ms-is-gateway"><%= t('This Miniserver is a Gateway') %></label>
-          <%- toggleSwitch('is_gateway', false, { id: 'add-ms-is-gateway' }) %>
-        </div>
+        <%- field({ type: 'toggle', name: 'is_gateway', id: 'add-ms-is-gateway', label: t('This Miniserver is a Gateway') }) %>
       </div>
       <p class="hint ds-mt-2">
         <%= t('Turn this on if this Miniserver is a') %>
@@ -112,6 +105,9 @@
 
 <script>
   (function () {
+    // Texts this script shows, translated by the server (t()) so they do not depend on the browser-side translator.
+    var S = <%- JSON.stringify({ fill: t('Fill in Host, Username and Password first.'), testing: t('Testing…'), noExternal: t('External: not configured') }) %>;
+
     // Renders one row of the breakdown as an icon (check/cross) + label + timing/error, matching
     // the checkmark/cross feedback style the rest of the check* group asked for here.
     function renderLine(label, result) {
@@ -141,10 +137,12 @@
     function runAddFormTest(host, http_port, username, password, use_https, external_url, resultEl) {
       var payload = { host: host, http_port: http_port, username: username, password: password, use_https: use_https, external_url: external_url };
       if (!payload.host || !payload.username || !payload.password) {
-        resultEl.innerHTML = '<p class="hint ds-m-0 ds-text-danger">Fill in Host, Username and Password first.</p>';
+        resultEl.innerHTML = '<p class="hint ds-m-0 ds-text-danger"></p>';
+        resultEl.firstChild.textContent = S.fill;
         return;
       }
-      resultEl.innerHTML = '<p class="hint ds-m-0">Testing&hellip;</p>';
+      resultEl.innerHTML = '<p class="hint ds-m-0"></p>';
+      resultEl.firstChild.textContent = S.testing;
       // Content-Type: application/json exempts this from the CSRF form-token check server-side
       // (see middleware/csrf.js), same as the per-row test above.
       fetch('/miniservers/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -156,7 +154,7 @@
           }
           var html = '<div class="ds-cluster ds-cluster-lg">';
           html += renderLine('Local', data.local);
-          html += data.external ? renderLine('External', data.external) : '<div class="hint ds-m-0">External: not configured</div>';
+          html += data.external ? renderLine('External', data.external) : '<div class="hint ds-m-0">' + S.noExternal + '</div>';
           html += renderLine('Loxone API', data.api);
           html += renderLine('Logbook reachable', data.logbook);
           html += '</div>';
@@ -285,7 +283,7 @@
       'Every device it controls (lighting, heating, gates, alarms, everything) will briefly stop responding while it restarts. This cannot be undone once started.\n\n' +
       'Continue?';
     // Same ask as the Update button in miniservers-tabulator.js: the shared dialog (ds.js), native confirm without it.
-    if (window.lsDialog) { window.lsDialog.confirm({ text: updateText, onConfirm: function () { runFirmwareUpdate(updateBtn); } }); return; }
+    if (window.lsDialog) { window.lsDialog.confirm({ text: updateText, role: 'change', onConfirm: function () { runFirmwareUpdate(updateBtn); } }); return; }
     if (window.confirm(updateText)) runFirmwareUpdate(updateBtn);
   });
   function runFirmwareUpdate(updateBtn) {

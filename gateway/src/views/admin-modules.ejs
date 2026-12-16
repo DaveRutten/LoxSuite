@@ -7,7 +7,7 @@
   <p class="ds-flash ds-flash-success"><%= t('Saved') %>: <%= changed.map(c => { const [k, v] = c.split(':'); return t(labelOf[k] || k) + ' ' + (v === '1' ? t('on') : t('off')); }).join(', ') %>.</p>
 <% } %>
 
-<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (error) { %><p class="ds-flash ds-flash-danger"><%= error %></p><% } %>
 <% if (wiped) { %><p class="ds-flash ds-flash-success"><%= t('Wiped') %> &mdash; <%= wiped %>.</p><% } %>
 
 <%- include('partials/ds/page-header', { intro: t('Switch parts of LoxSuite on or off for this installation. A module that is off disappears from the menu and its background work stops; its data is kept, so switching it on again brings everything back. A module that needs another one switches that one on too; switching a module off also switches off what depends on it.') }) %>
