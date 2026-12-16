@@ -122,7 +122,7 @@ const PAGES = [
   '/', '/miniservers', '/miniservers/data.json', '/monitor', '/monitor/series.json?ids=', '/monitor/current.json?ids=',
   '/mappings/mqtt-to-loxone', '/mappings/mqtt-to-loxone/data.json', '/mappings/loxone-to-mqtt', '/mappings/loxone-to-mqtt/data.json',
   '/mappings/known-topics.json', '/mappings/commands', '/transformations', '/logs/mqtt', '/logs/loxone', '/logs/loxone-commands', '/logs/system', '/logs/notifications',
-  '/dashboards', '/settings', '/settings/broker', '/settings/live-data-state-names', '/admin', '/admin/general', '/admin/modules', '/admin/styleguide', '/admin/languages', '/admin/users', '/admin/roles',
+  '/dashboards', '/settings', '/settings/broker', '/settings/live-data-state-names', '/admin', '/admin/general', '/admin/modules', '/admin/styleguide', '/admin/styleguide/preview', '/admin/languages', '/admin/users', '/admin/roles',
   '/admin/security', '/admin/mcp', '/admin/backup', '/admin/notifications', '/admin/tech-report', '/live-data', '/hardware', '/incoming/messages', '/incoming/clients',
   '/mqtt-users', '/mqtt-roles', '/profile', '/setup', '/help',
 ];
@@ -158,6 +158,17 @@ test('the style guide renders tokens and components for an admin, and needs a lo
   const html = await (await fetch(`${BASE}/admin/styleguide`, { headers: { Cookie: cookie } })).text();
   for (const s of ['Style guide', '--ds-brand', '--ds-fs-1', 'ds-btn-filled', 'ds-field', 'ds-dot-done', 'ds-tabs', 'id="ds-dialog"', '/ds.css?v=', '/ds.js?v=']) assert.ok(html.includes(s), s);
   assert.ok(!html.includes('[object Promise]'));
+});
+
+test('the colour preview renders for an admin (editor, both panels, theme control, bell header) and needs a login', async () => {
+  const anon = await fetch(`${BASE}/admin/styleguide/preview`, { redirect: 'manual' });
+  assert.equal(anon.status, 302);
+  const cookie = await loginAndGetCookie();
+  const html = await (await fetch(`${BASE}/admin/styleguide/preview`, { headers: { Cookie: cookie } })).text();
+  for (const s of ['Colour preview', 'id="cp-panel-light"', 'id="cp-panel-dark"', 'type="color"', 'data-cp-token="--accent"', 'id="cp-copy"', 'id="cp-reset"', '/ds-preview.js?v=', 'role="radiogroup"', 'data-theme-control', 'class="notification-center-head"']) assert.ok(html.includes(s), s);
+  assert.ok(!html.includes('[object Promise]'));
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], 'no duplicate ids (the sample is rendered once per theme)');
 });
 
 test('creating a monitor persists through the async facade', async () => {

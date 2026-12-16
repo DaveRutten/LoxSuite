@@ -4815,6 +4815,13 @@
   ]
  },
  {
+  "key": "Colour preview",
+  "module": "core",
+  "where": [
+   "admin-styleguide-preview"
+  ]
+ },
+ {
   "key": "Colours, type and every component of the interface, with examples.",
   "module": "core",
   "where": [
@@ -5551,7 +5558,8 @@
   "key": "Dark",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "admin-styleguide-preview"
   ]
  },
  {
@@ -6259,20 +6267,6 @@
   "module": "ocpp",
   "where": [
    "ocpp-bridge-edit (script)"
-  ]
- },
- {
-  "key": "ds-btn ds-btn-{0} ds-btn-{1} {2}{3}",
-  "module": "core",
-  "where": [
-   "src/ds.js"
-  ]
- },
- {
-  "key": "ds-btn ds-btn-{0} ds-btn-filled {1}",
-  "module": "core",
-  "where": [
-   "public/ds.js"
   ]
  },
  {
@@ -7162,7 +7156,8 @@
   "key": "Failed",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -9093,13 +9088,6 @@
   ]
  },
  {
-  "key": "jdev/sys/getjwt/{0}/{1}/{2}/{3}/loxsuite{4}",
-  "module": "core",
-  "where": [
-   "src/loxoneWebSocket.js"
-  ]
- },
- {
   "key": "json_path needs transform_arg (the path, e.g. \"temperature\" or \"meters[0].power\").",
   "module": "ai",
   "where": [
@@ -9717,7 +9705,8 @@
   "key": "Light",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "admin-styleguide-preview"
   ]
  },
  {
@@ -9955,13 +9944,6 @@
   "module": "core",
   "where": [
    "src/notifications.js"
-  ]
- },
- {
-  "key": "load.{0}.kwhDay",
-  "module": "charging",
-  "where": [
-   "src/learningDashboard.js"
   ]
  },
  {
@@ -10564,13 +10546,6 @@
   "module": "core",
   "where": [
    "src/systemChecks.js"
-  ]
- },
- {
-  "key": "loxsuite/knx/{0}/{1}",
-  "module": "core",
-  "where": [
-   "knx-gateway-edit (script)"
   ]
  },
  {
@@ -15985,13 +15960,6 @@
   ]
  },
  {
-  "key": "select[data-master]",
-  "module": "energy_manager",
-  "where": [
-   "energy-manager-modules (script)"
-  ]
- },
- {
   "key": "Send a new code",
   "module": "core",
   "where": [
@@ -16237,7 +16205,8 @@
   "key": "Setting up",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -16430,7 +16399,8 @@
   "key": "Skipped",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {
@@ -19879,13 +19849,6 @@
   ]
  },
  {
-  "key": "use strict",
-  "module": "core",
-  "where": [
-   "public/ds.js"
-  ]
- },
- {
   "key": "used for planning",
   "module": "vehicles",
   "where": [
@@ -20266,7 +20229,8 @@
   "key": "Waiting",
   "module": "core",
   "where": [
-   "admin-styleguide"
+   "admin-styleguide",
+   "partials/ds/colour-preview-sample"
   ]
  },
  {

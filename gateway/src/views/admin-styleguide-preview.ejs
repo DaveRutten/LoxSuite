@@ -1,0 +1,75 @@
+<%- include('partials/head', { pageTitle: 'Colour preview', active: 'admin' }) %>
+
+<%- include('partials/tabs-admin', { active: 'styleguide' }) %>
+
+<%
+  // A live colour preview for the design system. One example page (partials/ds/colour-preview-sample.ejs) in a light and a
+  // dark panel (.ds-theme-preview[data-theme], ds.css section 10) next to a token editor. public/ds-preview.js sets the
+  // edited colour as a custom property on the PANEL only, so the real page (header, menu, this editor) never changes.
+  // Nothing is sent to the server; the edits are kept in this browser's localStorage so a reload keeps them.
+  // The tokens are the base colour names of style.css (the --ds- tokens alias them) plus the four extra roles of ds.css.
+  const groups = [
+    [t('Brand and surfaces'), [
+      ['--accent', t('Brand / accent')], ['--bg', t('Surface 0 (page)')], ['--surface', t('Surface 1 (card)')], ['--surface-alt', t('Surface 2')], ['--surface-3', t('Surface 3 (menu)')],
+    ]],
+    [t('Text and border'), [
+      ['--text', t('Text')], ['--text-muted', t('Muted text')], ['--border', t('Border')],
+    ]],
+    [t('Status colours'), [
+      ['--success', t('Success')], ['--warning', t('Warning')], ['--danger', t('Danger')], ['--ds-info', t('Info')], ['--purple', t('Test')],
+    ]],
+    [t('Button roles'), [
+      ['--ds-btn-add', t('Add')], ['--ds-btn-change', t('Change / save')], ['--ds-btn-delete', t('Delete')], ['--ds-btn-test', t('Test')], ['--ds-btn-neutral', t('Neutral / view')],
+    ]],
+  ];
+  const texts = {
+    copied: t('Copied the CSS for {n} changed colours.'),
+    copiedOne: t('Copied the CSS for 1 changed colour.'),
+    nothing: t('Nothing changed yet: pick a colour first.'),
+    copyFailed: t('Could not copy. Select the CSS in the box and copy it yourself.'),
+    reset: t('All colours are back to their original values.'),
+    header: t('LoxSuite colour edits from the colour preview. Paste them after the palette in style.css.'),
+  };
+%>
+
+<%- include('partials/ds/page-header', {
+  intro: t('Change a colour and see it at once on a sample page, in light and dark side by side. Only the two panels change, never this page. Nothing is saved on the server: your edits stay in this browser until you reset them.'),
+  actions: button({ label: t('Back to the style guide'), role: 'neutral', href: '/admin/styleguide' }),
+}) %>
+
+<div class="ds-cp" id="cp" data-texts="<%= JSON.stringify(texts) %>">
+  <section class="ds-card ds-cp-editor" aria-labelledby="cp-editor-title">
+    <h2 class="ds-card-title" id="cp-editor-title"><%= t('Colours') %></h2>
+    <%- segmented({ label: t('Theme being edited'), name: 'cp-edit-theme', value: 'light', options: [{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }], attrs: { id: 'cp-edit-theme' } }) %>
+    <p class="ds-field-hint ds-mt-2"><%= t('Edits apply to the theme chosen here. A star marks a colour you changed.') %></p>
+    <% groups.forEach((g) => { %>
+      <h3 class="ds-cp-group"><%= g[0] %></h3>
+      <% g[1].forEach((tok) => { %>
+        <div class="ds-cp-row" data-cp-row="<%= tok[0] %>">
+          <%- field({ type: 'color', id: 'cp-in' + tok[0], name: 'cp' + tok[0], label: tok[1], layout: 'inline', attrs: { 'data-cp-token': tok[0] } }) %>
+          <code class="ds-cp-hex" data-cp-hex="<%= tok[0] %>"></code>
+        </div>
+      <% }) %>
+    <% }) %>
+    <p class="ds-field-hint ds-mt-3"><%= t('Brand, status and button colours also derive their hover and soft tints from your choice.') %></p>
+    <div class="ds-cluster ds-mt-3">
+      <%- button({ label: t('Copy as CSS'), role: 'add', variant: 'filled', icon: 'copy', attrs: { id: 'cp-copy' } }) %>
+      <%- button({ label: t('Reset'), role: 'neutral', icon: 'refresh', attrs: { id: 'cp-reset' } }) %>
+    </div>
+    <div class="ds-mt-3">
+      <%- field({ type: 'textarea', id: 'cp-css', name: 'cp_css', label: t('Changed colours as CSS'), rows: 6, attrs: { readonly: true, class: 'ds-cp-css', spellcheck: 'false' } }) %>
+    </div>
+  </section>
+
+  <div class="ds-cp-panels">
+    <% [['light', t('Light')], ['dark', t('Dark')]].forEach((th) => { %>
+      <div class="ds-theme-preview ds-cp-panel" data-theme="<%= th[0] %>" id="cp-panel-<%= th[0] %>" data-cp-panel="<%= th[0] %>">
+        <h3><%= th[1] %></h3>
+        <%- include('partials/ds/colour-preview-sample', { theme: th[0] }) %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<script src="/ds-preview.js?v=<%= assetVersion %>" defer></script>
+<%- include('partials/foot') %>

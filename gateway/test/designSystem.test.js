@@ -113,7 +113,7 @@ const inlineCounts = () => {
 };
 
 test('the migrated pages have no inline style attribute', () => {
-  for (const v of ['mqttUsers.ejs', 'miniservers.ejs', 'dashboards.ejs', 'admin-modules.ejs', 'admin-styleguide.ejs']) {
+  for (const v of ['mqttUsers.ejs', 'miniservers.ejs', 'dashboards.ejs', 'admin-modules.ejs', 'admin-styleguide.ejs', 'admin-styleguide-preview.ejs', 'partials/ds/colour-preview-sample.ejs']) {
     assert.ok(!/\bstyle\s*=\s*["']/.test(fs.readFileSync(path.join(VIEWS, v), 'utf8')), `${v} has an inline style`);
   }
 });
@@ -149,6 +149,7 @@ test('head.ejs loads ds.css after style.css and ds.js; the style guide is admin 
   assert.ok(head.indexOf('/ds.css') > head.indexOf('/style.css'));
   assert.match(head, /\/ds\.js\?v=/);
   assert.match(fs.readFileSync(path.join(ROOT, 'src', 'server.js'), 'utf8'), /'\/admin\/styleguide', requireAuth, requireAdmin/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'src', 'server.js'), 'utf8'), /'\/admin\/styleguide\/preview', requireAuth, requireAdmin/, 'the colour preview is admin only too');
 });
 
 // ---- the role map and the dialog ----
@@ -301,4 +302,85 @@ test('every upload screen uses the file field: no bare type="file" input left in
     assert.match(src, /type: 'file'/, `${v}.ejs does not use field({ type: 'file' })`);
   }
   assert.match(fs.readFileSync(path.join(VIEWS, 'admin-styleguide.ejs'), 'utf8'), /type: 'file'/, 'the style guide shows the picker');
+});
+
+// ---- the segmented control, the theme switch, the bell panel and the colour preview ----
+
+test('segmented: a radiogroup with a name, real radio inputs tied to their labels, one checked, escaped', () => {
+  const h = ds.segmented({ label: 'Theme <b>', name: 'account-theme', value: 'dark', options: [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, 'system'], attrs: { 'data-theme-control': true } });
+  assert.match(h, /^<div class="ds-segmented" role="radiogroup" aria-label="Theme &lt;b&gt;" data-theme-control>/);
+  const radios = h.match(/<input type="radio"[^>]*>/g);
+  assert.equal(radios.length, 3);
+  for (const r of radios) assert.match(r, /name="account-theme"/);
+  assert.equal(radios.filter((r) => /\bchecked\b/.test(r)).length, 1);
+  assert.match(radios[1], /value="dark" checked/);
+  for (const r of radios) {
+    const id = r.match(/ id="([^"]+)"/)[1];
+    assert.match(h, new RegExp(`<label class="ds-segmented-opt" for="${id}">`), 'label for == radio id');
+  }
+  assert.doesNotMatch(h, /<b>/);
+  assert.equal(ds.segmented({ label: 'x', name: 'n', options: ['a'] }), ds.segmented({ label: 'x', name: 'n', options: ['a'] }), 'stable ids');
+  assert.doesNotMatch(ds.segmented({ label: 'x', name: 'n', options: ['a'] }), /checked/, 'no value, nothing checked');
+});
+
+test('segmented css: radio hidden by opacity (never display:none), focus ring on the segment, selected is bold too', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8');
+  const rule = css.match(/\.ds-segmented-opt > input \{([^}]*)\}/);
+  assert.ok(rule && /opacity: 0/.test(rule[1]) && !/display\s*:\s*none/.test(rule[1]));
+  assert.match(css, /\.ds-segmented-opt > input:focus-visible \+ span\s*\{[^}]*outline/);
+  assert.match(css, /\.ds-segmented-opt > input:checked \+ span\s*\{[^}]*font-weight: 600/);
+});
+
+test('field color: a native colour input with a linked label', () => {
+  const h = ds.field({ type: 'color', name: 'c', id: 'cc', label: 'Brand', value: '#5ca83f' });
+  assert.match(h, /<label for="cc">Brand<\/label>/);
+  assert.match(h, /<input type="color" id="cc" name="c"[^>]* value="#5ca83f">/);
+});
+
+test('head.ejs: the account menu has the Light / Dark / System control and the bell actions come before the list', () => {
+  const head = fs.readFileSync(path.join(VIEWS, 'partials', 'head.ejs'), 'utf8');
+  const menu = head.slice(head.indexOf('id="account-menu-panel"'));
+  assert.match(menu, /segmented\(\{.*name: 'account-theme'.*'data-theme-control'/, 'segmented theme control in the account menu');
+  assert.ok(menu.indexOf("t('Light')") > 0 && menu.indexOf("t('Dark')") > 0 && menu.indexOf("t('System')") > 0);
+  assert.ok(menu.indexOf('segmented(') > menu.indexOf("t('App & push')") && menu.indexOf('segmented(') < menu.indexOf('/logout'), 'next to Profile and App & push, above Log out');
+  assert.match(head, /id="theme-toggle"/, 'the sidebar toggle stays');
+  const bell = head.slice(head.indexOf('id="notification-center-panel"'), head.indexOf('class="account-menu"'));
+  const at = (needle) => bell.indexOf(needle);
+  assert.ok(at('id="notification-center-mark-read"') > 0 && at('id="notification-center-mark-read"') < at('id="notification-center-list"'), 'Read is above the list');
+  assert.ok(at('id="notification-center-dismiss-all"') > 0 && at('id="notification-center-dismiss-all"') < at('id="notification-center-list"'), 'Clear is above the list');
+  assert.ok(at('id="notification-center-view-all"') > at('id="notification-center-list"'), 'View all stays below the list');
+  assert.doesNotMatch(bell.slice(at('class="notification-center-footer"')), /mark-read|dismiss-all/, 'the footer no longer holds the actions');
+});
+
+test('theme: ds.js uses the one stored preference (localStorage theme), System removes the attribute, the OS change is followed', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8');
+  assert.match(js, /THEME_KEY = 'theme'/);
+  assert.match(js, /removeAttribute\('data-theme'\)/);
+  assert.match(js, /matchMedia\('\(prefers-color-scheme: dark\)'\)/);
+  assert.match(js, /darkQuery\.addEventListener\('change'/);
+  const foot = fs.readFileSync(path.join(VIEWS, 'partials', 'foot.ejs'), 'utf8');
+  assert.match(foot, /window\.lsTheme\.set\(next\)/, 'the sidebar toggle goes through the same setter');
+  const head = fs.readFileSync(path.join(VIEWS, 'partials', 'head.ejs'), 'utf8');
+  assert.match(head, /localStorage\.getItem\('theme'\)/, 'applied before first paint, same key');
+});
+
+test('the colour preview page: both themes, every token has a colour input, edits go to the panels only', () => {
+  const view = fs.readFileSync(path.join(VIEWS, 'admin-styleguide-preview.ejs'), 'utf8');
+  assert.match(view, /data-theme="<%= th\[0\] %>"/);
+  assert.match(view, /type: 'color'/);
+  for (const tok of ['--accent', '--bg', '--surface', '--surface-alt', '--surface-3', '--text', '--text-muted', '--border', '--success', '--warning', '--danger', '--ds-info', '--purple', '--ds-btn-add', '--ds-btn-change', '--ds-btn-delete', '--ds-btn-test', '--ds-btn-neutral']) {
+    assert.ok(view.includes(`'${tok}'`), `${tok} is editable`);
+  }
+  const js = fs.readFileSync(path.join(ROOT, 'public', 'ds-preview.js'), 'utf8');
+  assert.match(js, /el\.style\.setProperty/);
+  assert.doesNotMatch(js, /documentElement\.style/, 'never touches the real page chrome');
+  assert.match(js, /localStorage/);
+  assert.match(js, /lsSnackbar/);
+  // every token the editor sets must be declared on the panels, or the edit would resolve against the page theme
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8');
+  for (const theme of ['light', 'dark']) {
+    const i = css.indexOf(`.ds-theme-preview[data-theme="${theme}"] {`);
+    const block = css.slice(i, css.indexOf('}', i));
+    for (const n of ['--accent', '--accent-hover', '--accent-soft', '--danger-soft', '--success-soft', '--warning-soft', '--purple-soft', '--on-fill', '--ds-info-soft', '--bg', '--surface', '--surface-alt', '--surface-3', '--text', '--text-muted', '--border']) assert.ok(block.includes(n + ':'), `${theme} panel declares ${n}`);
+  }
 });

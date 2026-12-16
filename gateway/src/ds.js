@@ -25,7 +25,7 @@ function hash(s) { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.
 
 // A form field: label, control, hint and error as one unit. The label is always tied to the control
 // (for = id) and hint and error are announced through aria-describedby; aria-invalid when there is an error.
-// type: text (default), password, number, email, url, tel, search, date, datetime-local, textarea, select, checkbox,
+// type: text (default), password, number, email, url, tel, search, date, datetime-local, color, textarea, select, checkbox,
 // toggle (the shared on/off switch from toggleSwitch.js; same name/value/checked contract as a checkbox).
 // hint is plain text (escaped). hintHtml is for a hint that needs markup such as <code>: it is NOT escaped, so only
 // pass HTML the view builds itself from t() texts and literals, never anything a user or the database supplied.
@@ -155,4 +155,23 @@ function statusDot(o = {}) {
   return `<span class="ds-status"${current}><span class="ds-dot ds-dot-${tone}" aria-hidden="true"></span>${o.label ? `<span>${esc(o.label)}</span>` : ''}</span>`;
 }
 
-module.exports = { field, button, chip, tabs, badge, statusDot, esc, attrs, ROLES, ROLE_ALIASES };
+// A segmented control: a short either/or choice shown as one joined bar (theme: Light / Dark / System). Real radio
+// inputs inside a role="radiogroup", so the browser gives it arrow-key navigation, one tab stop and form
+// submission for free; the radio itself is visually hidden and the selected segment is drawn from :checked.
+// o: label (accessible name of the group, required), name, value (the selected option), options
+// ['a', 'b'] or [{ value, label, disabled }], id (prefix for the radio ids), attrs (on the group, e.g. data-*).
+// Pass labels already translated. The radio ids are derived from the prefix and the value, so they stay stable.
+function segmented(o = {}) {
+  const name = o.name || 'segmented';
+  const prefix = slug(o.id) || `seg-${slug(name) || hash(o.label || name)}`;
+  const sel = o.value == null ? null : String(o.value);
+  const opts = (o.options || []).map((opt, i) => {
+    const x = typeof opt === 'object' && opt !== null ? opt : { value: opt, label: opt };
+    const id = `${prefix}-${slug(x.value) || i}`;
+    const label = x.label == null ? x.value : x.label;
+    return `<label class="ds-segmented-opt" for="${id}"><input type="radio" id="${id}" name="${esc(name)}" value="${esc(x.value)}"${sel !== null && String(x.value) === sel ? ' checked' : ''}${x.disabled ? ' disabled' : ''}><span>${esc(label)}</span></label>`;
+  }).join('');
+  return `<div class="ds-segmented" role="radiogroup" aria-label="${esc(o.label)}"${attrs(o.attrs)}>${opts}</div>`;
+}
+
+module.exports = { field, button, chip, tabs, badge, statusDot, segmented, esc, attrs, ROLES, ROLE_ALIASES };

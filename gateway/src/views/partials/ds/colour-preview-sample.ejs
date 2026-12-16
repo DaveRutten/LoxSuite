@@ -1,0 +1,89 @@
+<%
+  // One example page for the colour preview (admin-styleguide-preview.ejs): a mini header with nav and bell, cards, a
+  // form with every button role, a small table, the four message tones, chips, badges, status dots and a mock of the
+  // notification bell panel. Made-up data only. It is included once per theme, so every id carries the theme
+  // (a duplicate id would break label-for). Everything is built from ds- components and tokens: the panel it sits in
+  // (.ds-theme-preview[data-theme]) decides the colours.
+  // locals: theme ('light' | 'dark').
+  const p = `cp-${theme}`;
+%>
+<div class="ds-cp-bar">
+  <span class="ds-cp-brand"><span class="ds-cp-brand-mark" aria-hidden="true"></span><%= t('LoxSuite') %></span>
+  <%- tabs({ label: t('Example tabs'), items: [{ label: t('Overview'), href: '#' + p, active: true }, { label: t('Devices'), href: '#' + p }, { label: t('Log'), href: '#' + p }] }) %>
+  <span class="ds-cp-bell" aria-hidden="true"><%- icon('bell') %><span class="ds-cp-bell-count">2</span></span>
+  <span class="ds-cp-avatar" aria-hidden="true">D</span>
+</div>
+
+<div class="ds-grid-cards">
+  <div class="ds-card">
+    <h3 class="ds-card-title"><%= t('Sample card') %></h3>
+    <p class="ds-muted ds-mt-0"><%= t('Cards hold one topic. Elevation 1.') %></p>
+    <div class="ds-cluster">
+      <%- badge({ label: t('Neutral') }) %><%- badge({ label: t('Success'), tone: 'success' }) %><%- badge({ label: t('Warning'), tone: 'warning' }) %><%- badge({ label: t('Danger'), tone: 'danger' }) %>
+      <%- badge({ label: t('Info'), tone: 'info' }) %><%- badge({ label: t('Test'), tone: 'test' }) %><%- badge({ label: t('Brand'), tone: 'brand' }) %>
+    </div>
+    <div class="ds-cluster ds-cluster-lg ds-mt-3">
+      <% [['done', t('Connected')], ['current', t('Setting up')], ['skipped', t('Skipped')], ['error', t('Failed')], ['idle', t('Waiting')]].forEach((x) => { %><%- statusDot({ tone: x[0], label: x[1] }) %><% }) %>
+    </div>
+    <div class="ds-cluster ds-mt-3">
+      <%- chip({ label: t('All devices'), selected: true }) %><%- chip({ label: t('Sensors') }) %><%- chip({ label: t('Lights') }) %>
+    </div>
+  </div>
+  <div class="ds-card ds-card-on">
+    <h3 class="ds-card-title"><%= t('Active card') %></h3>
+    <p class="ds-muted ds-mt-0"><%= t('Accent border, as for a module that is on.') %></p>
+    <div class="ds-stack ds-stack-sm">
+      <p class="ds-flash ds-flash-success ds-m-0"><%= t('Saved.') %></p>
+      <p class="ds-flash ds-flash-danger ds-m-0"><%= t('Not saved: the sample name is already in use.') %></p>
+      <p class="ds-flash ds-flash-info ds-m-0"><%= t('Sample note: this page shows sample data only.') %></p>
+      <p class="ds-flash ds-flash-warning ds-m-0"><%= t('Sample warning: the broker has not been seen for an hour.') %></p>
+    </div>
+  </div>
+</div>
+
+<div class="ds-card">
+  <h3 class="ds-card-title"><%= t('Form') %></h3>
+  <div class="ds-grid-fields">
+    <%- field({ id: p + '-name', name: p + '_name', label: t('Username'), value: 'demo-device', hint: t('Letters and numbers only.') }) %>
+    <%- field({ type: 'select', id: p + '-role', name: p + '_role', label: t('Role'), value: 'client', options: ['client', 'sensor', 'admin'] }) %>
+    <%- field({ id: p + '-topic', name: p + '_topic', label: t('Topic filter'), value: 'shelly/#/', error: t('A topic filter may not end with a slash.') }) %>
+    <%- field({ type: 'textarea', id: p + '-note', name: p + '_note', label: t('Note'), rows: 2 }) %>
+    <%- field({ type: 'checkbox', id: p + '-edit', name: p + '_edit', label: t('Can edit'), checked: true }) %>
+    <%- field({ type: 'toggle', id: p + '-on', name: p + '_on', label: t('Turned on'), checked: true }) %>
+  </div>
+  <% ['filled', 'outlined'].forEach((v) => { %>
+    <div class="ds-cluster ds-mt-3">
+      <%- button({ label: t('Add user'), role: 'add', variant: v, icon: 'plus' }) %>
+      <%- button({ label: t('Save'), role: 'change', variant: v, icon: 'edit' }) %>
+      <%- button({ label: t('Delete'), role: 'delete', variant: v, icon: 'trash' }) %>
+      <%- button({ label: t('Test'), role: 'test', variant: v, icon: 'refresh' }) %>
+      <%- button({ label: t('Open'), role: 'neutral', variant: v, icon: 'list' }) %>
+    </div>
+  <% }) %>
+</div>
+
+<div class="ds-card">
+  <h3 class="ds-card-title"><%= t('Table') %></h3>
+  <table class="ds-cp-table">
+    <thead><tr><th scope="col"><%= t('Device') %></th><th scope="col"><%= t('Status') %></th><th scope="col" class="ds-num"><%= t('Power') %></th></tr></thead>
+    <tbody>
+      <tr><td><%= t('Living room plug') %></td><td><%- badge({ label: t('on'), tone: 'success' }) %></td><td class="ds-num">42 W</td></tr>
+      <tr><td><%= t('Heat pump') %></td><td><%- badge({ label: t('Warning'), tone: 'warning' }) %></td><td class="ds-num">1.2 kW</td></tr>
+      <tr><td><%= t('Garage sensor') %></td><td><%- badge({ label: t('Failed'), tone: 'danger' }) %></td><td class="ds-num">&ndash;</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="ds-cp-menu">
+  <div class="ds-cp-menu-head">
+    <strong><%= t('Notifications') %></strong>
+    <span class="ds-cluster">
+      <%- button({ label: t('Read'), role: 'neutral', icon: 'check' }) %>
+      <%- button({ label: t('Clear'), role: 'neutral' }) %>
+    </span>
+  </div>
+  <div class="ds-cp-item ds-cp-item-critical ds-cp-item-unread"><span class="ds-cp-item-title"><%= t('Heat pump stopped') %></span><span class="ds-cp-item-text"><%= t('No data for 10 minutes.') %></span></div>
+  <div class="ds-cp-item ds-cp-item-warning ds-cp-item-unread"><span class="ds-cp-item-title"><%= t('Battery low') %></span><span class="ds-cp-item-text"><%= t('Garage sensor is at 12 %.') %></span></div>
+  <div class="ds-cp-item"><span class="ds-cp-item-title"><%= t('Backup finished') %></span><span class="ds-cp-item-text"><%= t('The nightly backup succeeded.') %></span></div>
+  <div class="ds-cp-menu-foot"><a href="#<%= p %>"><%= t('View all') %></a></div>
+</div>

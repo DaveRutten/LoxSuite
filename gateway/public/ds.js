@@ -4,6 +4,8 @@
 //  2. Dialog: form[data-confirm] and button[data-confirm] ask in one shared <dialog> (partials/ds/dialog.ejs).
 //     The text is set with textContent, never as HTML. Without <dialog> support it falls back to confirm().
 //     window.lsDialog.confirm() for scripts.
+//  3. Theme: the Light / Dark / System preference (account menu control and the sidebar #theme-toggle). One stored
+//     value, localStorage 'theme': 'light' or 'dark'; no key = System (follow the OS). window.lsTheme for scripts.
 // The colour of the dialog's OK button follows the trigger: red only for a destructive trigger. The role map
 // (role -> legacy class) is NOT kept here: src/ds.js ROLES is the only copy, handed over by partials/ds/dialog.ejs
 // in data-roles on the <dialog>.
@@ -57,6 +59,47 @@
     var inputs = e.target && e.target.querySelectorAll ? e.target.querySelectorAll('.ds-file-input') : [];
     setTimeout(function () { for (var i = 0; i < inputs.length; i++) updateFileName(inputs[i]); }, 0);
   });
+
+  // ---- Theme -------------------------------------------------------------------------------------------
+  // The preference is localStorage 'theme' ('light' | 'dark'; absent = System), applied before first paint by
+  // head.ejs and changed here. Every control that shows it (the segmented control in the account menu, any
+  // [data-theme-control] group such as the one on the style guide) is a group of radios named by the page; they are
+  // kept in sync from the one stored value, so the sidebar toggle and the controls can never disagree. System removes
+  // the data-theme attribute, so style.css's prefers-color-scheme rules apply and follow the OS live.
+  var THEME_KEY = 'theme';
+  var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function storedTheme() {
+    try { var v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'system'; } catch (err) { return 'system'; }
+  }
+  // what is shown right now: the explicit choice, or the OS preference for System
+  function effectiveTheme() {
+    var a = document.documentElement.getAttribute('data-theme');
+    return a === 'light' || a === 'dark' ? a : (darkQuery && darkQuery.matches ? 'dark' : 'light');
+  }
+  function paintTheme(mode) {
+    if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+    else document.documentElement.removeAttribute('data-theme');
+    var radios = document.querySelectorAll('[data-theme-control] input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === mode;
+    document.dispatchEvent(new CustomEvent('lox:themechange', { detail: { mode: mode, theme: effectiveTheme() } }));
+  }
+  function setTheme(mode) {
+    if (mode !== 'light' && mode !== 'dark') mode = 'system';
+    try { if (mode === 'system') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, mode); } catch (err) { /* blocked storage: applies to this page only */ }
+    paintTheme(mode);
+  }
+  window.lsTheme = { get: storedTheme, effective: effectiveTheme, set: setTheme };
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.type === 'radio' && t.closest && t.closest('[data-theme-control]') && t.checked) setTheme(t.value);
+  });
+  // another tab changed it
+  window.addEventListener('storage', function (e) { if (e.key === THEME_KEY || e.key === null) paintTheme(storedTheme()); });
+  // the OS switched (System mode): the CSS already follows; tell the page so anything that shows the theme can update
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', function () { if (storedTheme() === 'system') paintTheme('system'); });
+  // initial state of the controls (the markup renders System as checked)
+  function initThemeControls() { var mode = storedTheme(); var radios = document.querySelectorAll('[data-theme-control] input[type="radio"]'); for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === mode; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initThemeControls); else initThemeControls();
 
   var T = function (s) { return typeof window.lsT === 'function' ? window.lsT(s) : s; };
   var dialogEl = null;

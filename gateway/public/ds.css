@@ -126,6 +126,8 @@
 .ds-field-inline { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--ds-sp-2); }
 .ds-field-inline > label { color: var(--ds-text-muted); font-weight: 400; }
 .ds-field-inline > input, .ds-field-inline > select { width: auto; }
+/* type "color": a native swatch button, not a full-width text-like box */
+.ds-field.ds-field > input[type="color"] { width: 3rem; max-width: 100%; height: 2.1rem; padding: 2px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); background: var(--ds-surface-1); cursor: pointer; }
 /* a toggle field: label, the switch (does not stretch across the column), then hint */
 .ds-field-toggle > .switch { align-self: flex-start; }
 
@@ -240,9 +242,13 @@ dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out
 /* Colour preview panels: light and dark side by side. style.css only defines its palette on :root, so a panel can
    not just switch theme; it redeclares the palette (copied from style.css) and then the --ds- aliases, so the swatches
    inside resolve against the panel and not against the page. test/designSystem.test.js fails when a value here
-   drifts from style.css or the info/domain values above. Only the style guide uses this. */
+   drifts from style.css or the info/domain values above. Only the style guide and its colour preview page use this.
+   It must cover every colour token the preview edits or derives (accent and its hover/soft, the four soft status
+   colours, on-fill), or an edit would resolve against the page theme instead of the panel. */
 .ds-theme-preview {
-  --ds-brand: var(--accent); --ds-brand-soft: var(--accent-soft);
+  --ds-brand: var(--accent); --ds-brand-hover: var(--accent-hover); --ds-brand-soft: var(--accent-soft);
+  --ds-success-soft: var(--success-soft); --ds-warning-soft: var(--warning-soft); --ds-danger-soft: var(--danger-soft); --ds-test-soft: var(--purple-soft);
+  --ds-on-fill: var(--on-fill);
   --ds-surface-0: var(--bg); --ds-surface-1: var(--surface); --ds-surface-2: var(--surface-alt); --ds-surface-3: var(--surface-3);
   --ds-text: var(--text); --ds-text-muted: var(--text-muted); --ds-border: var(--border);
   --ds-success: var(--success); --ds-warning: var(--warning); --ds-danger: var(--danger); --ds-test: var(--purple);
@@ -252,16 +258,18 @@ dialog.ds-dialog[open] { animation: ds-dialog-in var(--ds-dur) var(--ds-ease-out
 .ds-theme-preview[data-theme="dark"] {
   color-scheme: dark;
   --bg: #141719; --surface: #1c2023; --surface-alt: #22272a; --border: #31373a; --text: #eaeeeb; --text-muted: #a3aba6;
-  --accent: #74C365; --accent-soft: #1f3119; --danger: #ef6a6a; --success: #3fc98a; --warning: #f2b632; --purple: #a78bfa;
+  --accent: #74C365; --accent-hover: #8ED17E; --accent-soft: #1f3119; --danger: #ef6a6a; --success: #3fc98a; --warning: #f2b632; --purple: #a78bfa;
+  --danger-soft: #3a1f22; --success-soft: #16302a; --warning-soft: #3a2e12; --purple-soft: #2c2350; --on-fill: #0d120f;
   --surface-3: color-mix(in srgb, var(--surface) 90%, #ffffff);
-  --ds-info: #5aa0f0; --ds-domain-energy: #c98500; --ds-domain-loxone: #74C365; --ds-domain-mqtt: #4db3e0; --ds-domain-car: #9b8cf0;
+  --ds-info: #5aa0f0; --ds-info-soft: #17283d; --ds-domain-energy: #c98500; --ds-domain-loxone: #74C365; --ds-domain-mqtt: #4db3e0; --ds-domain-car: #9b8cf0;
 }
 .ds-theme-preview[data-theme="light"] {
   color-scheme: light;
   --bg: #f2f4f2; --surface: #ffffff; --surface-alt: #f6f8f6; --border: #dde2dd; --text: #1e2326; --text-muted: #5e676a;
-  --accent: #5CA83F; --accent-soft: #E5F2DF; --danger: #d64545; --success: #1f9d63; --warning: #b45309; --purple: #7c3aed;
+  --accent: #5CA83F; --accent-hover: #4C8F34; --accent-soft: #E5F2DF; --danger: #d64545; --success: #1f9d63; --warning: #b45309; --purple: #7c3aed;
+  --danger-soft: #fbeaea; --success-soft: #e8f7ef; --warning-soft: #fdf1de; --purple-soft: #f1eafd; --on-fill: #ffffff;
   --surface-3: var(--surface);
-  --ds-info: #2563b8; --ds-domain-energy: #eda100; --ds-domain-loxone: #5CA83F; --ds-domain-mqtt: #0e7fb0; --ds-domain-car: #6d5bd0;
+  --ds-info: #2563b8; --ds-info-soft: #e6effa; --ds-domain-energy: #eda100; --ds-domain-loxone: #5CA83F; --ds-domain-mqtt: #0e7fb0; --ds-domain-car: #6d5bd0;
 }
 .ds-sg-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--ds-sp-3); }
 /* sub-headings inside a theme panel get room above them; only the panel title sits flush at the top */
@@ -370,3 +378,74 @@ html.ds-js .ds-file-input:disabled + .ds-file-btn { opacity: 0.55; cursor: not-a
 .ds-file-row-center > .ds-btn { align-self: center; }
 /* a code / JSON paste box (textarea) */
 .ds-code-input { width: 100%; font-family: 'SF Mono', Consolas, monospace; }
+
+/* ---- 14. Segmented control (helper segmented(), theme switch in the account menu) -------------------------
+   Real radio inputs in a role="radiogroup": one tab stop, arrow keys, and the selected segment is drawn from
+   :checked. The radio is stretched over its label at opacity 0 (clickable and focusable, never display:none);
+   the focus ring is drawn on the segment. Selected = filled surface AND bold, so colour is not the only signal. */
+.ds-segmented { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ds-text) 6%, var(--ds-surface-0)); }
+.ds-segmented-opt { position: relative; display: flex; flex: 1 1 auto; margin: 0; cursor: pointer; }
+.ds-segmented-opt > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ds-segmented-opt > span { flex: 1 1 auto; padding: 0.3rem 0.8rem; border-radius: var(--ds-radius-sm); color: var(--ds-text-muted); font-size: var(--ds-fs-2); font-weight: 500; text-align: center; white-space: nowrap; transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease); }
+.ds-segmented-opt:hover > span { color: var(--ds-text); }
+.ds-segmented-opt > input:checked + span { background: var(--ds-surface-1); color: var(--ds-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.ds-segmented-opt > input:focus-visible + span { outline: 2px solid var(--ds-brand); outline-offset: 1px; }
+.ds-segmented-opt > input:disabled + span { opacity: 0.55; cursor: not-allowed; }
+
+/* ---- 15. Account menu theme row and notification bell header ------------------------------------------------ */
+
+.account-menu-theme { display: flex; flex-direction: column; gap: var(--ds-sp-1); padding: var(--ds-sp-2) 0.7rem; }
+.account-menu-theme-label { font-size: var(--ds-fs-1); color: var(--ds-text-muted); }
+.account-menu-theme .ds-segmented { display: flex; }
+/* The bell panel: Read and Clear in a header row with the title, View all alone at the bottom. The header sticks to the
+   top while the list scrolls (the panel scrolls, not the list); the negative margin cancels the panel's own padding so
+   the sticky row sits flush with its edge and covers the items scrolling underneath. Selectors carry two classes to beat
+   .account-menu-panel button (style.css), which would make the buttons full width. */
+.notification-center-panel .notification-center-head { position: sticky; top: -0.4rem; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--ds-sp-2); margin: -0.4rem -0.4rem 0; padding: var(--ds-sp-2) 0.9rem var(--ds-sp-2); background: var(--ds-surface-3); border-bottom: 1px solid var(--ds-border); border-radius: 10px 10px 0 0; }
+.notification-center-title { font-size: var(--ds-fs-2); font-weight: 600; color: var(--ds-text); }
+.notification-center-head-actions { display: flex; gap: var(--ds-sp-2); }
+.notification-center-panel .notification-center-head button { width: auto; margin-right: 0; padding: 0.3rem 0.5rem; }
+
+/* ---- 16. Colour preview page (Administration > Style guide > Colour preview, public/ds-preview.js) ----------
+   Two themed panels (the .ds-theme-preview scoping from section 10) with one example page each, next to a token
+   editor. The script only sets custom properties on the panels with element.style.setProperty, so the real page
+   chrome never changes. */
+.ds-cp { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: var(--ds-sp-4); align-items: start; }
+@media (max-width: 1100px) { .ds-cp { grid-template-columns: minmax(0, 1fr); } }
+.ds-cp-editor { position: sticky; top: var(--ds-sp-3); max-height: calc(100vh - 2rem); overflow-y: auto; }
+@media (max-width: 1100px) { .ds-cp-editor { position: static; max-height: none; } }
+.ds-cp-group { margin: var(--ds-sp-4) 0 var(--ds-sp-2); font-size: var(--ds-fs-2); color: var(--ds-text-muted); }
+.ds-cp-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-sp-2); padding: var(--ds-sp-1) 0; }
+.ds-cp-row > .ds-field { flex: 1 1 auto; }
+.ds-cp-hex { flex: none; font-size: var(--ds-fs-1); color: var(--ds-text-muted); background: none; border: 0; padding: 0; }
+/* a changed token: bold hex and a star, so the change is not told by colour alone */
+.ds-cp-changed .ds-cp-hex { color: var(--ds-text); font-weight: 700; }
+.ds-cp-changed .ds-cp-hex::after { content: " *"; }
+.ds-cp-css { width: 100%; min-height: 8rem; font-family: 'SF Mono', Consolas, monospace; font-size: var(--ds-fs-1); }
+.ds-cp-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: var(--ds-sp-3); min-width: 0; }
+.ds-cp-panel { display: flex; flex-direction: column; gap: var(--ds-sp-4); min-width: 0; }
+.ds-cp-panel h3 { margin: 0; font-size: var(--ds-fs-3); color: var(--ds-text); }
+.ds-cp-panel-active { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+/* the mini header: brand, nav, bell, avatar */
+.ds-cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-3); padding: var(--ds-sp-2) var(--ds-sp-3); background: var(--ds-surface-1); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); box-shadow: var(--ds-elev-1); }
+.ds-cp-brand { display: inline-flex; align-items: center; gap: var(--ds-sp-2); font-weight: 700; color: var(--ds-text); }
+.ds-cp-brand-mark { width: 1.2rem; height: 1.2rem; border-radius: var(--ds-radius-sm); background: var(--ds-brand); }
+.ds-cp-bar .ds-tabs { margin: 0 auto 0 0; }
+.ds-cp-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-pill); background: var(--ds-surface-1); color: var(--ds-text-muted); }
+.ds-cp-bell-count { position: absolute; top: -0.35rem; right: -0.35rem; min-width: 1.1rem; padding: 0 0.25rem; border-radius: var(--ds-radius-pill); background: var(--ds-danger); color: var(--ds-on-fill); font-size: var(--ds-fs-1); font-weight: 700; line-height: 1.1rem; text-align: center; }
+.ds-cp-avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: var(--ds-radius-pill); background: var(--ds-brand-soft); color: var(--ds-brand); font-weight: 700; }
+/* the bell panel mock: title and actions on top, items, View all at the bottom */
+.ds-cp-menu { max-width: 26rem; background: var(--ds-surface-3); border: 1px solid var(--ds-border); border-radius: 10px; box-shadow: var(--ds-elev-3); overflow: hidden; }
+.ds-cp-menu-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-sp-2); padding: var(--ds-sp-2) var(--ds-sp-3); border-bottom: 1px solid var(--ds-border); }
+.ds-cp-menu-foot { padding: var(--ds-sp-2) var(--ds-sp-3); border-top: 1px solid var(--ds-border); font-size: var(--ds-fs-2); }
+.ds-cp-menu-foot a { color: var(--ds-brand); }
+.ds-cp-item { --i: var(--ds-info); padding: var(--ds-sp-2) var(--ds-sp-3); border-left: 3px solid var(--i); }
+.ds-cp-item-critical { --i: var(--ds-danger); }
+.ds-cp-item-warning { --i: var(--ds-warning); }
+.ds-cp-item-unread { background: var(--ds-brand-soft); }
+.ds-cp-item-title { display: block; font-size: var(--ds-fs-2); font-weight: 600; color: var(--ds-text); }
+.ds-cp-item-text { display: block; font-size: var(--ds-fs-1); color: var(--ds-text-muted); }
+.ds-cp-table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-2); }
+.ds-cp-table th, .ds-cp-table td { padding: var(--ds-sp-2); border-bottom: 1px solid var(--ds-border); text-align: left; color: var(--ds-text); }
+.ds-cp-table th { color: var(--ds-text-muted); font-weight: 600; font-size: var(--ds-fs-1); }
+.ds-cp-table tbody tr:nth-child(even) { background: var(--ds-surface-2); }

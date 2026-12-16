@@ -313,14 +313,18 @@
               <% } %>
             </button>
             <div id="notification-center-panel" class="account-menu-panel notification-center-panel" hidden>
+              <%# Read and Clear sit at the top, in a header row with the panel title, so they stay reachable (sticky) when the list scrolls; "View all" stays at the bottom. The ids and the disabled logic are wired in foot.ejs. %>
+              <div class="notification-center-head">
+                <span class="notification-center-title"><%= t('Notifications') %></span>
+                <span class="notification-center-head-actions">
+                  <button type="button" id="notification-center-mark-read" class="btn-soft" title="<%= t('Mark all read') %>" <%= recentNotifications.some((n) => n.unread) ? '' : 'disabled' %>><span aria-hidden="true">✓</span> <%= t('Read') %></button>
+                  <button type="button" id="notification-center-dismiss-all" class="btn-soft" title="<%= t('Remove all notifications from this list') %>" <%= recentNotifications.length === 0 ? 'disabled' : '' %>><%= t('Clear') %></button>
+                </span>
+              </div>
               <div id="notification-center-list"><%- include('notification-center-items', { recentNotifications }) %></div>
               <div class="account-menu-divider"></div>
               <div class="notification-center-footer">
                 <a href="/notifications" id="notification-center-view-all"><%= t('View all') %></a>
-                <span class="notification-center-footer-actions">
-                  <button type="button" id="notification-center-mark-read" class="btn-soft" title="<%= t('Mark all read') %>" <%= recentNotifications.some((n) => n.unread) ? '' : 'disabled' %>><span aria-hidden="true">✓</span> <%= t('Read') %></button>
-                  <button type="button" id="notification-center-dismiss-all" class="btn-soft" title="<%= t('Remove all notifications from this list') %>" <%= recentNotifications.length === 0 ? 'disabled' : '' %>><%= t('Clear') %></button>
-                </span>
               </div>
             </div>
           </div>
@@ -336,6 +340,11 @@
             <div id="account-menu-panel" class="account-menu-panel" hidden>
               <a href="/profile" class="<%= active === 'profile' ? 'active' : '' %>"><%= t('Profile') %></a>
               <a href="/app" class="<%= active === 'app' ? 'active' : '' %>"><%= t('App & push') %></a>
+              <%# Theme: the same preference as #theme-toggle in the sidebar (localStorage 'theme'; "System" = no key, follows the OS). public/ds.js keeps both in sync. %>
+              <div class="account-menu-theme">
+                <span class="account-menu-theme-label"><%= t('Theme') %></span>
+                <%- segmented({ label: t('Theme'), name: 'account-theme', value: 'system', options: [{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }], attrs: { 'data-theme-control': true } }) %>
+              </div>
               <% /* Administration: General, Settings, Energy & charging, Users, ... as tabs (see
                      partials/tabs-admin.ejs). Someone without admin rights still gets here for the
                      tabs they may use: Settings (edit) and Energy & charging (Smart charging). */

@@ -20,6 +20,7 @@
 <section class="ds-sg-section">
   <h2><%= t('Colours') %></h2>
   <p class="ds-muted"><%= t('Both themes side by side, whatever theme this page is in.') %></p>
+  <p><%- button({ label: t('Open the live colour preview'), role: 'add', variant: 'filled', icon: 'edit', href: '/admin/styleguide/preview' }) %> <span class="ds-muted ds-fs-1"><%= t('Change a colour and see it on a sample page, in light and dark.') %></span></p>
   <div class="ds-sg-themes">
     <% [['light', t('Light')], ['dark', t('Dark')]].forEach(th => { %>
       <div class="ds-theme-preview" data-theme="<%= th[0] %>">
@@ -101,6 +102,12 @@
       <%- button({ label: t('Download example'), role: 'neutral', icon: 'download' }) %>
     </div>
   </form>
+</section>
+
+<section class="ds-sg-section">
+  <h2><%= t('Segmented control') %></h2>
+  <p class="ds-muted"><%= t('A short either/or choice as one joined bar, made of real radio buttons: one tab stop, arrow keys move the choice. This one is the same theme setting as the account menu and the sidebar switch, so changing it here changes the whole page.') %></p>
+  <%- segmented({ label: t('Theme'), name: 'sg-theme', value: 'system', options: [{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }], attrs: { 'data-theme-control': true } }) %>
 </section>
 
 <section class="ds-sg-section">
