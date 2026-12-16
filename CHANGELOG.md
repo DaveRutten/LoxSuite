@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Loxone hardware notifications are bundled per Miniserver**: a Loxone update changes the firmware of the
+  Miniserver's Tree, Air and Audio devices in the same poll, and each device sent its own notification (about 19
+  within seconds). Now one notification per Miniserver per poll lists them ("Miniserver Villa: 19 devices have new
+  firmware", the devices with their old and new version in the message); a single device still gets its own
+  notification, linked to that device. The same goes for devices that go offline or come back online together,
+  for example everything behind a failing Tree Extension. The Loxone log keeps one line per device.
+
 ## [0.68.0-alpha.1] - 2026-11-24
 
 ### Changed
