@@ -811,7 +811,7 @@ async function checkBatteryWeak(miniserver, item) {
     const cfg = JSON.parse(rule.config || '{}');
     if (cfg.miniserver_id && Number(cfg.miniserver_id) !== miniserver.id) continue;
 
-    const label = item.name || item.type || item.deviceKey;
+    const label = hardwareLabel(item);
     await fireRule(rule, {
       title: `${label}: battery weak`,
       message: `"${label}" on "${miniserver.name}" reports a weak battery${item.battery != null ? ` (${item.battery}%)` : ''}.`,
@@ -840,6 +840,7 @@ async function checkBatteryWeak(miniserver, item) {
 // template written for the single form keeps working.
 const HARDWARE_LIST_MAX = 30;
 
+// A hardware device as notifications and the Loxone log name it (loxoneHardware.js uses it too).
 function hardwareLabel(item) {
   return item.name || item.type || item.deviceKey;
 }
@@ -1157,8 +1158,6 @@ module.exports = {
   checkBatteryWeak,
   checkDeviceFirmwareChanged,
   checkDeviceOffline,
-  deviceFirmwareEvent,
-  deviceStatusEvent,
   checkVehicleSourceStatus,
   checkEnergyMeterStatus,
   fireCarEvent,
@@ -1176,6 +1175,9 @@ module.exports = {
   // than only indirectly through the DB-driven check*/fireRule functions above.
   compareThreshold,
   operatorLabel,
+  hardwareLabel,
+  deviceFirmwareEvent,
+  deviceStatusEvent,
   extractAppriseError,
   getNotificationTemplates,
   saveNotificationTemplates,

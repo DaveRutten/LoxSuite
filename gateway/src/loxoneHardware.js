@@ -1,7 +1,7 @@
 const { XMLParser } = require('fast-xml-parser');
 const db = require('./db');
 const { fetchMiniserver } = require('./loxone');
-const { checkBatteryWeak, checkDeviceFirmwareChanged, checkDeviceOffline } = require('./notifications');
+const { checkBatteryWeak, checkDeviceFirmwareChanged, checkDeviceOffline, hardwareLabel } = require('./notifications');
 const { getStructure } = require('./loxoneStructure');
 const { ensureConnection, getLiveValue } = require('./loxoneWebSocket');
 
@@ -349,13 +349,9 @@ const insertLogLine = db.prepare(
   'INSERT INTO log_entries (source, source_id, source_label, line, recorded_at) VALUES (?, ?, ?, ?, ?)'
 );
 
-function hardwareLogLabel(item) {
-  return item.name || item.type || item.deviceKey;
-}
-
 // Pure: what changed between the previous poll's stored rows (Map device_key → row) and this
-// poll's items, grouped per kind so pollMiniserver can notify once per kind instead of once per
-// device. Transition-only, same reasoning as checkFirmwareChanged's own !miniserver.firmware_version
+// poll's items, grouped per kind so pollMiniserver can send one firmware and one offline/online
+// notification per poll instead of one per device (battery_weak still goes per device). Transition-only, same reasoning as checkFirmwareChanged's own !miniserver.firmware_version
 // guard — a device seen for the first time ever (no previous row) has nothing to have "changed"
 // from, so it never shows up here.
 function hardwareTransitions(items, previous) {
@@ -473,19 +469,22 @@ async function pollMiniserver(miniserver) {
     const transitions = hardwareTransitions(items, previous);
     const log = (line) => insertLogLine.run('loxone', miniserver.id, miniserver.name, line, now);
     for (const { item, previousVersion } of transitions.firmware) {
-      await log(`Hardware: "${hardwareLogLabel(item)}" firmware changed from ${previousVersion} to ${item.version}.`);
+      await log(`Hardware: "${hardwareLabel(item)}" firmware changed from ${previousVersion} to ${item.version}.`);
     }
     for (const item of transitions.batteryWeak) {
-      await log(`Hardware: "${hardwareLogLabel(item)}" battery weak${item.battery != null ? ` (${item.battery}%)` : ''}.`);
+      await log(`Hardware: "${hardwareLabel(item)}" battery weak${item.battery != null ? ` (${item.battery}%)` : ''}.`);
       if (!skipNotify) await checkBatteryWeak(miniserver, item);
     }
     for (const item of [...transitions.offline, ...transitions.online]) {
-      await log(`Hardware: "${hardwareLogLabel(item)}" is now ${item.online ? 'online' : 'offline'}.`);
+      await log(`Hardware: "${hardwareLabel(item)}" is now ${item.online ? 'online' : 'offline'}.`);
     }
     if (!skipNotify) {
-      await checkDeviceFirmwareChanged(miniserver, transitions.firmware);
-      await checkDeviceOffline(miniserver, transitions.offline, false);
-      await checkDeviceOffline(miniserver, transitions.online, true);
+      // Each on its own: one failing must not swallow the others (the stored rows are already
+      // overwritten, so a lost notification never comes back on the next poll).
+      const notify = (p) => p.catch((err) => console.error(`Hardware notification failed for miniserver ${miniserver.id} (${miniserver.name}):`, err.message));
+      await notify(checkDeviceFirmwareChanged(miniserver, transitions.firmware));
+      await notify(checkDeviceOffline(miniserver, transitions.offline, false));
+      await notify(checkDeviceOffline(miniserver, transitions.online, true));
     }
   } catch (err) {
     console.error(`Failed to fetch Loxone hardware status for miniserver ${miniserver.id} (${miniserver.name}):`, err.message);

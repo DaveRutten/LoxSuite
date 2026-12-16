@@ -10,7 +10,8 @@ All notable changes to this project are documented in this file.
   within seconds). Now one notification per Miniserver per poll lists them ("Miniserver Villa: 19 devices have new
   firmware", the devices with their old and new version in the message); a single device still gets its own
   notification, linked to that device. The same goes for devices that go offline or come back online together,
-  for example everything behind a failing Tree Extension. The Loxone log keeps one line per device.
+  for example everything behind a failing Tree Extension. The Loxone log keeps one line per device. A custom
+  message template for these notifications can show the list with `{{Devices}}`.
 
 ## [0.68.0-alpha.1] - 2026-11-24
 

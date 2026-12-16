@@ -259,6 +259,13 @@
   ]
  },
  {
+  "key": "… and {0} more",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
   "key": "· {0} for this session",
   "module": "charging",
   "where": [

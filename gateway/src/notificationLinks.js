@@ -23,8 +23,8 @@ function notificationSourceLink(eventType, sourceId, canView, sourceRef) {
   }
   if ((eventType === 'battery_weak' || eventType === 'device_firmware_changed' || eventType === 'device_offline') && canView('hardware')) {
     // source_ref carries the device's stable device_key (migration 015) so the link lands on that
-    // one device and highlights it; without it (events recorded before 015) fall back to the
-    // Miniserver-scoped list, the old behaviour.
+    // one device and highlights it; without it (a summary of several devices from one poll, or an
+    // event recorded before 015) fall back to the Miniserver-scoped list.
     const base = `/hardware?miniserver_id=${sourceId}`;
     return sourceRef ? `${base}&device=${encodeURIComponent(sourceRef)}` : base;
   }
