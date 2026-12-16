@@ -975,6 +975,27 @@
   ]
  },
  {
+  "key": "{0} devices on \"{1}\" are now offline.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "{0} devices on \"{1}\" are now online.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "{0} devices on \"{1}\" have new firmware.",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
   "key": "{0} Diagnostics",
   "module": "core",
   "where": [
@@ -1376,6 +1397,27 @@
   "module": "charging",
   "where": [
    "planner (script)"
+  ]
+ },
+ {
+  "key": "{0}: {1} devices back online",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "{0}: {1} devices have new firmware",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
+  ]
+ },
+ {
+  "key": "{0}: {1} devices offline",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
   ]
  },
  {
@@ -4776,6 +4818,13 @@
   "module": "mqtt",
   "where": [
    "mappings-commands (script)"
+  ]
+ },
+ {
+  "key": "Devices",
+  "module": "core",
+  "where": [
+   "src/notifications.js"
   ]
  },
  {

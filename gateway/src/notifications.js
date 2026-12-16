@@ -830,21 +830,41 @@ async function checkBatteryWeak(miniserver, item) {
   }
 }
 
-// Called by loxoneHardware.js's poller whenever a device's own reported firmware Version differs
-// from what was stored for it on the previous poll — the per-device equivalent of
-// checkFirmwareChanged above (which only ever compares the Miniserver's OWN firmware string), same
-// "detects CHANGED, not that a newer one is available" honesty. cfg.severity defaults to 'info' —
-// a firmware bump is usually just informational, but configurable since not every install agrees.
-async function checkDeviceFirmwareChanged(miniserver, item, previousVersion) {
-  for (const rule of await getRulesByTrigger('device_firmware_changed')) {
-    const cfg = JSON.parse(rule.config || '{}');
-    if (cfg.miniserver_id && Number(cfg.miniserver_id) !== miniserver.id) continue;
+// Hardware notifications (device_firmware_changed, device_offline) arrive per poll per Miniserver
+// as a list, not one call per device: a Loxone update changes the firmware of the Miniserver's
+// whole Tree/Air/Audio family in the same poll (seen 2026-12-16: ~19 separate alerts within 4 s),
+// and one failing Tree Extension takes every device behind it offline at once. One device keeps
+// the usual single notification (linked to that device); several become ONE summary with the list
+// in its "Devices" field, linked to the Miniserver's hardware list. The summary still fills the
+// single notification's own fields (Device, Previous/New version, Status), so a custom message
+// template written for the single form keeps working.
+const HARDWARE_LIST_MAX = 30;
 
-    const label = item.name || item.type || item.deviceKey;
-    await fireRule(rule, {
+function hardwareLabel(item) {
+  return item.name || item.type || item.deviceKey;
+}
+
+// Pure: one line per device, sorted by name, cut off after HARDWARE_LIST_MAX lines with a count
+// of the rest — a chat message has a length limit, and a list that long is read as "all of them".
+function hardwareList(entries) {
+  const lines = [...entries].sort((a, b) => a.label.localeCompare(b.label)).map((e) => e.line);
+  if (lines.length <= HARDWARE_LIST_MAX) return lines.join('\n');
+  return [...lines.slice(0, HARDWARE_LIST_MAX), `… and ${lines.length - HARDWARE_LIST_MAX} more`].join('\n');
+}
+
+function distinctList(values) {
+  return [...new Set(values.filter((v) => v != null && v !== ''))].join(', ');
+}
+
+// Pure: the event for one poll's firmware changes on one Miniserver. changes: [{ item, previousVersion }].
+function deviceFirmwareEvent(miniserver, changes, severity) {
+  if (changes.length === 1) {
+    const { item, previousVersion } = changes[0];
+    const label = hardwareLabel(item);
+    return {
       title: `${label}: firmware changed`,
       message: `"${label}" on "${miniserver.name}" firmware changed from ${previousVersion} to ${item.version}.`,
-      severity: cfg.severity || 'info',
+      severity,
       fields: [
         { label: 'Device', value: label },
         { label: 'Miniserver', value: miniserver.name },
@@ -854,37 +874,106 @@ async function checkDeviceFirmwareChanged(miniserver, item, previousVersion) {
       sourceId: miniserver.id,
       sourceLabel: label,
       sourceRef: item.deviceKey,
-      timestamp: new Date().toISOString(),
-    });
+    };
   }
+  const n = changes.length;
+  return {
+    title: `${miniserver.name}: ${n} devices have new firmware`,
+    message: `${n} devices on "${miniserver.name}" have new firmware.`,
+    severity,
+    fields: [
+      { label: 'Device', value: `${n} devices` },
+      { label: 'Miniserver', value: miniserver.name },
+      { label: 'Previous version', value: distinctList(changes.map((c) => c.previousVersion)) },
+      { label: 'New version', value: distinctList(changes.map((c) => c.item.version)) },
+      {
+        label: 'Devices',
+        value: hardwareList(changes.map((c) => {
+          const label = hardwareLabel(c.item);
+          return { label, line: `${label}: ${c.previousVersion} → ${c.item.version}` };
+        })),
+      },
+    ],
+    sourceId: miniserver.id,
+    sourceLabel: miniserver.name,
+    sourceRef: null,
+  };
 }
 
-// Called by loxoneHardware.js's poller whenever a device's own Online flag flips, either
-// direction — the per-device equivalent of checkMiniserverStatus above, for the hardware attached
-// TO a Miniserver rather than the Miniserver itself. cfg.severity configures the OFFLINE
-// direction's severity only (defaults to 'warning'); coming back online is always reported as
-// 'info' regardless — an unconfigurable second severity for the recovery half would be one control
-// nobody's asked for, mirroring monitor_threshold's own asymmetric treatment of breach vs. recover.
-async function checkDeviceOffline(miniserver, item, isOnline) {
-  for (const rule of await getRulesByTrigger('device_offline')) {
-    const cfg = JSON.parse(rule.config || '{}');
-    if (cfg.miniserver_id && Number(cfg.miniserver_id) !== miniserver.id) continue;
-
-    const label = item.name || item.type || item.deviceKey;
-    await fireRule(rule, {
-      title: `${label}: ${isOnline ? 'online' : 'offline'}`,
-      message: `"${label}" on "${miniserver.name}" is now ${isOnline ? 'online' : 'offline'}.`,
-      severity: isOnline ? 'info' : (cfg.severity || 'warning'),
+// Pure: the event for one poll's devices that went offline (isOnline false) or came back online
+// (true) on one Miniserver. offlineSeverity applies to the offline direction only; coming back
+// online is always 'info' (see checkDeviceOffline).
+function deviceStatusEvent(miniserver, items, isOnline, offlineSeverity) {
+  const status = isOnline ? 'online' : 'offline';
+  const severity = isOnline ? 'info' : offlineSeverity;
+  if (items.length === 1) {
+    const item = items[0];
+    const label = hardwareLabel(item);
+    return {
+      title: `${label}: ${status}`,
+      message: `"${label}" on "${miniserver.name}" is now ${status}.`,
+      severity,
       fields: [
         { label: 'Device', value: label },
         { label: 'Miniserver', value: miniserver.name },
-        { label: 'Status', value: isOnline ? 'online' : 'offline' },
+        { label: 'Status', value: status },
       ],
       sourceId: miniserver.id,
       sourceLabel: label,
       sourceRef: item.deviceKey,
-      timestamp: new Date().toISOString(),
-    });
+    };
+  }
+  const n = items.length;
+  // Whole sentences per direction (not one with the status filled in), so each translates as one.
+  return {
+    title: isOnline ? `${miniserver.name}: ${n} devices back online` : `${miniserver.name}: ${n} devices offline`,
+    message: isOnline ? `${n} devices on "${miniserver.name}" are now online.` : `${n} devices on "${miniserver.name}" are now offline.`,
+    severity,
+    fields: [
+      { label: 'Device', value: `${n} devices` },
+      { label: 'Miniserver', value: miniserver.name },
+      { label: 'Status', value: status },
+      {
+        label: 'Devices',
+        value: hardwareList(items.map((item) => {
+          const label = hardwareLabel(item);
+          return { label, line: item.place ? `${label} (${item.place})` : label };
+        })),
+      },
+    ],
+    sourceId: miniserver.id,
+    sourceLabel: miniserver.name,
+    sourceRef: null,
+  };
+}
+
+// Called by loxoneHardware.js's poller once per poll with every device whose own reported firmware
+// Version differs from what was stored for it on the previous poll — the per-device equivalent of
+// checkFirmwareChanged above (which only ever compares the Miniserver's OWN firmware string), same
+// "detects CHANGED, not that a newer one is available" honesty. cfg.severity defaults to 'info' —
+// a firmware bump is usually just informational, but configurable since not every install agrees.
+async function checkDeviceFirmwareChanged(miniserver, changes) {
+  if (!changes.length) return;
+  for (const rule of await getRulesByTrigger('device_firmware_changed')) {
+    const cfg = JSON.parse(rule.config || '{}');
+    if (cfg.miniserver_id && Number(cfg.miniserver_id) !== miniserver.id) continue;
+    await fireRule(rule, { ...deviceFirmwareEvent(miniserver, changes, cfg.severity || 'info'), timestamp: new Date().toISOString() });
+  }
+}
+
+// Called by loxoneHardware.js's poller once per poll per direction, with every device whose own
+// Online flag flipped that way — the per-device equivalent of checkMiniserverStatus above, for the
+// hardware attached TO a Miniserver rather than the Miniserver itself. cfg.severity configures the
+// OFFLINE direction's severity only (defaults to 'warning'); coming back online is always reported
+// as 'info' regardless — an unconfigurable second severity for the recovery half would be one
+// control nobody's asked for, mirroring monitor_threshold's own asymmetric treatment of breach vs.
+// recover.
+async function checkDeviceOffline(miniserver, items, isOnline) {
+  if (!items.length) return;
+  for (const rule of await getRulesByTrigger('device_offline')) {
+    const cfg = JSON.parse(rule.config || '{}');
+    if (cfg.miniserver_id && Number(cfg.miniserver_id) !== miniserver.id) continue;
+    await fireRule(rule, { ...deviceStatusEvent(miniserver, items, isOnline, cfg.severity || 'warning'), timestamp: new Date().toISOString() });
   }
 }
 
@@ -1068,6 +1157,8 @@ module.exports = {
   checkBatteryWeak,
   checkDeviceFirmwareChanged,
   checkDeviceOffline,
+  deviceFirmwareEvent,
+  deviceStatusEvent,
   checkVehicleSourceStatus,
   checkEnergyMeterStatus,
   fireCarEvent,
