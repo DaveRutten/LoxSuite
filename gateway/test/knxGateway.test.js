@@ -199,6 +199,8 @@ test('the KNX pages render (page chrome stubbed), and never show a stored secret
   assert.match(edit, /Lamp &lt;b&gt;/); // escaped
   assert.match(edit, /3 added/);
   assert.match(edit, /knx_write/);
+  assert.match(edit, /id="knx-addr-search"[^>]*placeholder="Search address, name, DPT…"[^>]*aria-label="Search group addresses"/);
+  assert.match(edit, /id="knx-mon-search"[^>]*aria-label="Search the bus monitor"/);
   assert.ok(!/enc:v1|SECRET/.test(edit + list));
   assert.ok(!/name="tunnel_password"/.test(edit), 'the gateway page no longer holds the settings form');
   assert.match(edit, /href="\/knx\/1\/settings"/);
@@ -211,6 +213,10 @@ test('the KNX pages render (page chrome stubbed), and never show a stored secret
   assert.match(settings, /id="edit-knx-test-btn"/);
   assert.match(settings, /formaction="\/knx\/1\/delete"/);
   assert.match(settings, /placeholder="stored"/);
+  assert.ok(!/Tunnels in this keyring/.test(settings), 'no tunnels line without a readable keyring');
+  const withTunnels = await ejs.renderFile(path.join(views, 'knx-gateway-settings.ejs'), locals({ gw: { ...gw, keyring_tunnels: '1.1.255 (user 2)' }, statusTopic: 'x', error: null, saved: false }), { views: [views], includer });
+  assert.match(withTunnels, /A keyring is stored \(house\.knxkeys\)\./);
+  assert.match(withTunnels, /Tunnels in this keyring: 1\.1\.255 \(user 2\)/);
   assert.match(settings, /only a preference/, 'help text under the individual address');
   assert.match(settings, /also removes the stored secure settings/, 'hint that a changed address clears the secrets');
   assert.ok(!/name="tunnel_password"[^>]*value=/.test(settings));
@@ -709,4 +715,56 @@ test('checkKnxGatewayStatus: ok on every connect is filtered, only a recovery af
 after(async () => {
   try { require('../src/knx')._setDeps(null); } catch { /* ignore */ }
   await db.close();
+});
+
+// ---------------------------------------------------------------- keyring tunnels (0.69.3)
+
+const TUNNEL_KEYRING = `<?xml version="1.0" encoding="utf-8"?>
+<Keyring Project="Test" xmlns="http://knx.org/xml/keyring/1">
+  <Interface IndividualAddress="1.1.255" Type="Tunneling" Host="1.1.0" UserID="2" Password="SECRET-ONE" />
+</Keyring>`;
+const TWO_TUNNEL_KEYRING = TUNNEL_KEYRING.replace('</Keyring>', '  <Interface Type="Tunneling" IndividualAddress="1.1.254" UserID="3" Password="SECRET-TWO" />\n</Keyring>');
+const keyringFile = (xml) => ({ buffer: Buffer.from(xml), originalname: 'house.knxkeys' });
+
+test('gateway form: an empty address takes the only tunnel of the keyring', () => {
+  const { parseGatewayForm } = require('../src/routes/knx')._test;
+  const one = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '' }, keyringFile(TUNNEL_KEYRING), null);
+  assert.equal(one.values.physical_address, '1.1.255');
+  const two = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '' }, keyringFile(TWO_TUNNEL_KEYRING), null);
+  assert.equal(two.values.physical_address, null, 'two tunnels: no guess');
+  const typed = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.255' }, keyringFile(TWO_TUNNEL_KEYRING), null);
+  assert.equal(typed.values.physical_address, '1.1.255');
+});
+
+test('gateway form: an address that is not a tunnel of the keyring is refused, unless a tunnel user ID is given', () => {
+  const { parseGatewayForm } = require('../src/routes/knx')._test;
+  const { encrypt, decrypt } = require('../src/secretCrypto');
+  const bad = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.254' }, keyringFile(TUNNEL_KEYRING), null);
+  assert.equal(bad.error, 'The keyring has no tunnel 1.1.254. Tunnels in this keyring: 1.1.255 (user 2). Choose one of those as the individual address, or enter the tunnel user ID.');
+  assert.ok(!/SECRET/.test(bad.error));
+  // a typed user ID
+  const typedId = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.254', tunnel_user_id: '2' }, keyringFile(TUNNEL_KEYRING), null);
+  assert.equal(typedId.error, undefined);
+  assert.equal(decrypt(typedId.values.tunnel_user_id), '2');
+  // the stored keyring (encrypted) is checked too, and a stored user ID counts
+  const stored = { mode: 'tunnel_tcp', host: 'h', port: 3671, keyring: encrypt(TUNNEL_KEYRING), keyring_name: 'k', keyring_password: encrypt('p'), tunnel_user_id: null };
+  assert.match(parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.254' }, null, stored).error, /Tunnels in this keyring: 1\.1\.255 \(user 2\)/);
+  assert.equal(parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.254' }, null, { ...stored, tunnel_user_id: encrypt('2') }).error, undefined);
+  assert.equal(parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.255' }, null, stored).error, undefined);
+  assert.equal(parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h' }, null, stored).values.physical_address, '1.1.255');
+  // a keyring without tunnels
+  const none = parseGatewayForm({ name: 'A', mode: 'tunnel_tcp', host: 'h', physical_address: '1.1.254' }, keyringFile('<?xml version="1.0"?><Keyring xmlns="http://knx.org/xml/keyring/1"></Keyring>'), null);
+  assert.match(none.error, /no tunnels/);
+  // routing does not use tunnels
+  assert.equal(parseGatewayForm({ name: 'A', mode: 'routing', host: '', physical_address: '1.1.250' }, keyringFile(TUNNEL_KEYRING), null).error, undefined);
+});
+
+test('settings page: the keyring\'s tunnels are listed, without any password', () => {
+  const { storedKeyringTunnels } = require('../src/routes/knx')._test;
+  const { encrypt } = require('../src/secretCrypto');
+  const H = require('../src/knxHelpers');
+  const text = H.describeTunnels(storedKeyringTunnels({ keyring: encrypt(TWO_TUNNEL_KEYRING) }));
+  assert.equal(text, '1.1.255 (user 2), 1.1.254 (user 3)');
+  assert.deepEqual(storedKeyringTunnels({ keyring: null }), []);
+  assert.deepEqual(storedKeyringTunnels({ keyring: 'not encrypted garbage' }), []);
 });

@@ -387,13 +387,46 @@ function timeoutHint({ mode, secure } = {}) {
   return 'The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN; in Docker, bridge networking works for tunnelling but not for routing), and that UDP port 3671 is not blocked.';
 }
 
-// A connection error -> { message, hint } where the hint tells what to try. `ctx` ({ mode, secure }) makes the
-// timeout hint fit the connection type.
+// The tunnels (KNX IP interfaces of type Tunneling) in the text of an ETS keyring (.knxkeys) -> [{ address, userId }].
+// Only the individual address and the user ID: the keyring also holds the tunnel passwords and those must never
+// leak into a page or message. Tolerant on purpose (attribute order, single or double quotes, any whitespace,
+// self-closing or not) because it only has to find which tunnels exist, not validate the file.
+function keyringTunnels(xmlText) {
+  const out = [];
+  for (const tag of String(xmlText || '').matchAll(/<Interface\b([^>]*)>/gi)) {
+    const attrs = {};
+    for (const a of tag[1].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1].toLowerCase()] = a[2] !== undefined ? a[2] : a[3];
+    if (String(attrs.type || '').trim().toLowerCase() !== 'tunneling') continue;
+    const address = normalizeIndividualAddress(attrs.individualaddress);
+    if (!address) continue;
+    out.push({ address, userId: /^\s*\d+\s*$/.test(attrs.userid || '') ? Number(attrs.userid) : null });
+  }
+  return out;
+}
+
+// "1.1.255 (user 2), 1.1.254" for messages and the settings page.
+const describeTunnels = (tunnels) => (tunnels || []).map((t) => (t.userId != null ? `${t.address} (user ${t.userId})` : t.address)).join(', ');
+
+// Guidance for a keyring that cannot supply the user ID of the chosen tunnel. Shared by the save/test check and
+// by the runtime error of knxultimate, so both say the same. `address` = the chosen individual address (may be empty).
+function keyringTunnelAdvice(address, tunnels) {
+  if (!Array.isArray(tunnels)) return 'The keyring has no user ID for this tunnel. Choose a tunnel of the keyring as the individual address, or enter the tunnel user ID.';
+  if (!tunnels.length) {
+    return "The keyring has no tunnels. Check that this is the keyring of the gateway's ETS project, or enter the tunnel user ID.";
+  }
+  if (!address) return `The keyring has more than one tunnel: ${describeTunnels(tunnels)}. Choose one of those as the individual address, or enter the tunnel user ID.`;
+  return `The keyring has no tunnel ${address}. Tunnels in this keyring: ${describeTunnels(tunnels)}. Choose one of those as the individual address, or enter the tunnel user ID.`;
+}
+
+// A connection error -> { message, hint } where the hint tells what to try. `ctx` ({ mode, secure, address, tunnels })
+// makes the timeout hint fit the connection type and lets the missing-tunnel-user-ID hint name the keyring's tunnels.
 function explainError(err, ctx = {}) {
   const message = String(err?.message || err || 'Unknown error');
   const m = message.toLowerCase();
   let hint = null;
-  if (/no more connections|e_no_more|no_more_connections|0x24\b|tunnel.*(busy|full|in use|occupied)|all tunnels/.test(m)) {
+  if (/requires tunneluserid|keyring lacks the interface user id/.test(m)) {
+    hint = keyringTunnelAdvice(ctx.address, ctx.tunnels);
+  } else if (/no more connections|e_no_more|no_more_connections|0x24\b|tunnel.*(busy|full|in use|occupied)|all tunnels/.test(m)) {
     hint = 'All tunnels of this gateway are in use. A KNX IP interface has only a few. Close the connection of another program (ETS, Home Assistant, Loxone, a visualisation) or use a gateway with more tunnels, or a router with routing.';
   } else if (/invalid connection type|e_connection_type|connection_type|0x22\b/.test(m)) {
     // Seen on a real MDT IP router: it answers, but refuses every plain tunnel (UDP and TCP) with E_CONNECTION_TYPE.
@@ -434,4 +467,5 @@ module.exports = {
   parseSetPayload, valueToPayload, decodeValue,
   slugify, slugOk, uniqueSlug, statusTopic, addressTopic, setTopic, readTopic, validateCustomTopic, buildTopicIndex,
   publishesValues, allowsWrite, backoffMs, PacedQueue, RateBudget, RingBuffer, explainError, findDuplicateAddresses, toHex,
+  keyringTunnels, describeTunnels, keyringTunnelAdvice,
 };

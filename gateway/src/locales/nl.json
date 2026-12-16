@@ -5646,6 +5646,11 @@
   "The gateway did not answer. Check the IP address, that LoxSuite can reach it (same network or VLAN) and that TCP port 3671 is not blocked.": "De gateway antwoordde niet. Controleer het IP-adres, of LoxSuite de gateway kan bereiken (zelfde netwerk of VLAN) en dat TCP-poort 3671 niet geblokkeerd is.",
   "Show password": "Wachtwoord tonen",
   "Hide password": "Wachtwoord verbergen",
+  "Tunnels in this keyring:": "Tunnels in deze keyring:",
+  "Search address, name, DPT…": "Zoek op adres, naam, DPT…",
+  "{shown} of {total}": "{shown} van {total}",
+  "Search group addresses": "Zoek in groepsadressen",
+  "Search the bus monitor": "Zoek in de busmonitor",
   "Animations stop when the system asks for reduced motion.": "Animaties stoppen als het systeem verminderde beweging vraagt.",
   "Button roles": "Knoprollen",
   "Buttons": "Knoppen",
@@ -5831,5 +5836,9 @@
   "Text and border": "Tekst en rand",
   "The nightly backup succeeded.": "De nachtelijke back-up is gelukt.",
   "Theme": "Thema",
-  "Theme being edited": "Thema dat je bewerkt"
+  "Theme being edited": "Thema dat je bewerkt",
+  "The keyring has more than one tunnel: {0}. Choose one of those as the individual address, or enter the tunnel user ID.": "De keyring heeft meer dan één tunnel: {0}. Kies er één als fysiek adres, of vul het tunnel-gebruikers-ID in.",
+  "The keyring has no tunnel {0}. Tunnels in this keyring: {1}. Choose one of those as the individual address, or enter the tunnel user ID.": "De keyring heeft geen tunnel {0}. Tunnels in deze keyring: {1}. Kies er één als fysiek adres, of vul het tunnel-gebruikers-ID in.",
+  "The keyring has no tunnels. Check that this is the keyring of the gateway's ETS project, or enter the tunnel user ID.": "De keyring heeft geen tunnels. Controleer of dit de keyring van het ETS-project van deze gateway is, of vul het tunnel-gebruikers-ID in.",
+  "The keyring has no user ID for this tunnel. Choose a tunnel of the keyring as the individual address, or enter the tunnel user ID.": "De keyring heeft geen gebruikers-ID voor deze tunnel. Kies een tunnel uit de keyring als fysiek adres, of vul het tunnel-gebruikers-ID in."
 }

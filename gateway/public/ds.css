@@ -345,6 +345,9 @@ input[type="search"]:focus, input[type="url"]:focus, input[type="tel"]:focus {
   outline: none; border-color: var(--ds-brand); box-shadow: 0 0 0 3px var(--ds-brand-soft);
 }
 input[type="search"]::placeholder { color: var(--ds-text-muted); }
+/* A search box above a table (KNX group addresses, bus monitor): grows in its toolbar row, but not past a readable width. */
+.ds-table-search { flex: 1; min-width: 12rem; max-width: 24rem; }
+.ds-table-search-row { margin-bottom: 0.6rem; }
 :where(.ds-btn, .ds-field, .ds-stack, .ds-cluster, .ds-card, .ds-empty)[hidden] { display: none !important; }
 .ds-bw-1 { border-width: 1px; }
 .ds-text-body { color: var(--ds-text); }

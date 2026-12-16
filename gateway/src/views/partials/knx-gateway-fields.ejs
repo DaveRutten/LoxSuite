@@ -27,6 +27,7 @@
       <label><%= t('Keyring file (.knxkeys)') %></label>
       <input type="file" name="keyring" accept=".knxkeys,.xml">
       <% if (gw.has_keyring) { %><span class="hint"><%= t('A keyring is stored') %><%= gw.keyring_name ? ' (' + gw.keyring_name + ')' : '' %>.</span><% } %>
+      <% if (gw.keyring_tunnels) { %><span class="hint"><%= t('Tunnels in this keyring:') %> <%= gw.keyring_tunnels %></span><% } %>
     </div>
     <div><label><%= t('Keyring password') %></label><input type="password" name="keyring_password" autocomplete="new-password" placeholder="<%= gw.has_keyring_password ? t('stored') : '' %>"></div>
     <div><label><%= t('Tunnel user ID') %></label><input type="text" name="tunnel_user_id" autocomplete="off" placeholder="<%= gw.has_tunnel_user ? t('stored') : '' %>"></div>

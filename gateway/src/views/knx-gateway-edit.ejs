@@ -21,6 +21,10 @@
   <h2 style="margin-top:0;"><%= t('Group addresses') %></h2>
   <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('Direction: "read" publishes bus values to MQTT; "write" lets MQTT write to the bus through the /set topic; "both" does both. Imported addresses start as "read". Read on start asks the bus for the value when the gateway connects (max 10 requests per second).') %></p>
   <datalist id="knx-dpts"><% dptOptions.forEach(o => { %><option value="<%= o.id %>"><%= o.name %></option><% }) %></datalist>
+  <div class="btn-row ds-table-search-row">
+    <input type="search" id="knx-addr-search" class="ds-table-search" autocomplete="off" spellcheck="false" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search group addresses') %>">
+    <span class="hint" id="knx-addr-count" aria-live="polite"></span>
+  </div>
   <div style="overflow-x:auto;">
   <table id="knx-addresses">
     <thead><tr>
@@ -85,7 +89,11 @@
 <div class="card">
   <h2 style="margin-top:0;"><%= t('Bus monitor') %></h2>
   <p class="hint" style="margin:-0.5rem 0 0.7rem;"><%= t('The last 1000 telegrams, kept in memory only (gone after a restart). Unknown addresses are shown in raw hex; use Add to put them in the table above.') %></p>
-  <div class="btn-row"><button type="button" class="btn-soft" id="knx-mon-pause"><%= t('Pause') %></button><button type="button" class="btn-soft" id="knx-mon-clear"><%= t('Clear') %></button></div>
+  <div class="btn-row">
+    <button type="button" class="btn-soft" id="knx-mon-pause"><%= t('Pause') %></button><button type="button" class="btn-soft" id="knx-mon-clear"><%= t('Clear') %></button>
+    <input type="search" id="knx-mon-search" class="ds-table-search" autocomplete="off" spellcheck="false" placeholder="<%= t('Search address, name, DPT…') %>" aria-label="<%= t('Search the bus monitor') %>">
+    <span class="hint" id="knx-mon-count" aria-live="polite"></span>
+  </div>
   <div style="overflow-x:auto; max-height:26rem; overflow-y:auto; margin-top:0.6rem;">
     <table id="knx-monitor"><thead><tr><th><%= t('Time') %></th><th></th><th><%= t('From') %></th><th><%= t('To') %></th><th><%= t('Type') %></th><th><%= t('Value') %></th><th><%= t('Raw') %></th><th></th></tr></thead><tbody></tbody></table>
   </div>
@@ -107,7 +115,7 @@
 (function () {
   var GW = <%- JSON.stringify(gw.id) %>;
   var CAN_EDIT = <%- JSON.stringify(canEdit('knx')) %>;
-  var L = <%- JSON.stringify({ saved: t('Saved'), reload: t('Reload'), confirmDel: t('Delete this address?'), add: t('Add'), none: t('Pick at least one address.'), state: { online: t('Connected'), connecting: t('Connecting…'), offline: t('Offline') }, retry: t('next try'), telegrams: t('Telegrams'), errorLabel: t('Last error'), connectedAs: t('Connected as {address}') }) %>;
+  var L = <%- JSON.stringify({ saved: t('Saved'), reload: t('Reload'), confirmDel: t('Delete this address?'), add: t('Add'), none: t('Pick at least one address.'), state: { online: t('Connected'), connecting: t('Connecting…'), offline: t('Offline') }, retry: t('next try'), telegrams: t('Telegrams'), countOf: t('{shown} of {total}'), errorLabel: t('Last error'), connectedAs: t('Connected as {address}') }) %>;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
 
@@ -146,6 +154,27 @@
     return /^\d+\/\d+\/\d+$/.test(v) ? 'loxsuite/knx/' + SLUG + '/' + v : '';
   }
   var addrTable = document.getElementById('knx-addresses');
+
+  // --- search (client-side). Rows are hidden, never removed, so ticked "create monitor" checkboxes and
+  // edits that are not saved yet survive a filter. The row to add a new address (#knx-new) always stays.
+  function countText(shown, total) { return L.countOf.replace('{shown}', shown).replace('{total}', total); }
+  function terms(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
+  // every word must occur somewhere in the haystack ("1/2 lamp")
+  function matches(hay, words) { for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false; return true; }
+  var addrSearch = document.getElementById('knx-addr-search');
+  function addrHay(tr) {
+    // current field values, so a row that was just edited is found by what it shows
+    var parts = [];
+    tr.querySelectorAll('[data-f=address], [data-f=name], [data-f=dpt], [data-f=direction], [data-f=custom_topic]').forEach(function (el) { parts.push(el.value); });
+    return parts.join(' ').toLowerCase();
+  }
+  function filterAddresses() {
+    var words = terms(addrSearch.value); var rows = document.querySelectorAll('#knx-addresses tr[data-address]'); var shown = 0;
+    rows.forEach(function (tr) { var ok = matches(addrHay(tr), words); tr.style.display = ok ? '' : 'none'; if (ok) shown++; });
+    document.getElementById('knx-addr-count').textContent = rows.length ? countText(shown, rows.length) : '';
+  }
+  addrSearch.addEventListener('input', filterAddresses);
+  filterAddresses();
   addrTable.addEventListener('focusin', function (e) {
     var el = e.target; if (!el.matches || !el.matches('[data-f=custom_topic]') || el.value) return;
     var d = defaultTopic(el.closest('tr')); if (!d) return;
@@ -174,7 +203,7 @@
       }).catch(function () { msg.textContent = 'Error'; });
     } else if (e.target.closest('[data-del]')) {
       if (!confirm(L.confirmDel)) return;
-      post('/knx/' + GW + '/addresses/' + tr.getAttribute('data-id') + '/delete').then(function () { tr.remove(); });
+      post('/knx/' + GW + '/addresses/' + tr.getAttribute('data-id') + '/delete').then(function () { tr.remove(); filterAddresses(); });
     }
   });
   var mb = document.getElementById('knx-monitor-btn');
@@ -193,7 +222,15 @@
   var after = 0; var paused = false; var tb = document.querySelector('#knx-monitor tbody'); var known = {};
   document.querySelectorAll('#knx-addresses tr[data-address]').forEach(function (tr) { known[tr.getAttribute('data-address')] = true; });
   document.getElementById('knx-mon-pause').addEventListener('click', function (e) { paused = !paused; e.currentTarget.textContent = paused ? <%- JSON.stringify(t('Resume')) %> : <%- JSON.stringify(t('Pause')) %>; });
-  document.getElementById('knx-mon-clear').addEventListener('click', function () { tb.innerHTML = ''; });
+  // Bus monitor search: each row carries its searchable text (data-q); new telegrams are filtered as they come in.
+  var monSearch = document.getElementById('knx-mon-search');
+  function filterMonitor() {
+    var words = terms(monSearch.value); var shown = 0;
+    for (var i = 0; i < tb.rows.length; i++) { var tr = tb.rows[i]; var ok = matches(tr.getAttribute('data-q') || '', words); tr.style.display = ok ? '' : 'none'; if (ok) shown++; }
+    document.getElementById('knx-mon-count').textContent = tb.rows.length ? countText(shown, tb.rows.length) : '';
+  }
+  monSearch.addEventListener('input', filterMonitor);
+  document.getElementById('knx-mon-clear').addEventListener('click', function () { tb.innerHTML = ''; filterMonitor(); });
   tb.addEventListener('click', function (e) {
     var b = e.target.closest('[data-add]'); if (!b) return;
     var row = document.getElementById('knx-new'); if (!row) return;
@@ -207,9 +244,10 @@
       d.telegrams.forEach(function (t) {
         after = Math.max(after, t.seq);
         var unknown = !t.known;
-        html = '<tr' + (unknown ? ' style="opacity:0.75"' : '') + '><td>' + esc(new Date(t.ts).toLocaleTimeString()) + '</td><td>' + (t.dir === 'tx' ? '&rarr;' : '&larr;') + '</td><td>' + esc(t.src) + '</td><td><code>' + esc(t.dst) + '</code>' + (t.name ? ' ' + esc(t.name) : '') + '</td><td>' + esc(t.type) + '</td><td>' + esc(t.value != null ? t.value : (t.error ? '(' + t.error + ')' : '')) + '</td><td><code>' + esc(t.raw) + '</code></td><td>' + (unknown && !known[t.dst] && CAN_EDIT ? '<button type="button" class="btn-soft" data-add="' + esc(t.dst) + '">' + esc(L.add) + '</button>' : '') + '</td></tr>' + html;
+        var q = [t.dst, t.name, t.src, t.dpt, t.type, t.dir, t.value, t.error].filter(function (x) { return x != null && x !== ''; }).join(' ').toLowerCase();
+        html = '<tr data-q="' + esc(q) + '"' + (unknown ? ' style="opacity:0.75"' : '') + '><td>' + esc(new Date(t.ts).toLocaleTimeString()) + '</td><td>' + (t.dir === 'tx' ? '&rarr;' : '&larr;') + '</td><td>' + esc(t.src) + '</td><td><code>' + esc(t.dst) + '</code>' + (t.name ? ' ' + esc(t.name) : '') + '</td><td>' + esc(t.type) + '</td><td>' + esc(t.value != null ? t.value : (t.error ? '(' + t.error + ')' : '')) + '</td><td><code>' + esc(t.raw) + '</code></td><td>' + (unknown && !known[t.dst] && CAN_EDIT ? '<button type="button" class="btn-soft" data-add="' + esc(t.dst) + '">' + esc(L.add) + '</button>' : '') + '</td></tr>' + html;
       });
-      if (html) { tb.insertAdjacentHTML('afterbegin', html); while (tb.rows.length > 300) tb.deleteRow(tb.rows.length - 1); }
+      if (html) { tb.insertAdjacentHTML('afterbegin', html); while (tb.rows.length > 300) tb.deleteRow(tb.rows.length - 1); filterMonitor(); }
     }).catch(function () {});
   }
   poll(); setInterval(poll, 2000);

@@ -1125,11 +1125,13 @@ module and is marked **beta** in Administration → Modules.
   clears the stored secrets, so they can't be sent to another host.
 - **Individual address**: for tunnelling the gateway assigns a free tunnel, so the field is a preference (with a
   keyring it selects the tunnel) and the status shows the address actually assigned; for routing it is LoxSuite's
-  own sender address on the bus.
+  own sender address on the bus. With a keyring the settings page lists its tunnels (address and user ID): pick one of
+  those, or leave the field empty when the keyring has a single tunnel; another address needs the tunnel user ID.
 - **Pages**: the overview (*KNX gateways*) works like Miniservers — a table with live status, a **Test** button
   (a short temporary connection, nothing saved) and a collapsible *add gateway* panel; each gateway has a settings
   page (connection, KNX Secure, on/off, remove) and a gateway page with the group addresses and the **bus monitor**
-  (the last 1000 telegrams, in memory only), where an unknown address has an **Add** button (name + DPT).
+  (the last 1000 telegrams, in memory only), where an unknown address has an **Add** button (name + DPT). Both tables
+  have a search field (address, name, DPT, and in the monitor also sender and value).
 - **ETS import**: the group address export of ETS as XML or CSV (with or without a header row; formats 1/1 and 3/1).
   Importing again is a sync: new addresses are added, existing ones updated. The DPT is needed to decode a value;
   addresses without one are counted in the result. Imported addresses start with direction *read*.

@@ -9,7 +9,7 @@ const db = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
 const { requirePermission } = require('../middleware/requirePermission');
 const { verifyMultipartCsrf } = require('../middleware/csrf');
-const { encrypt } = require('../secretCrypto');
+const { encrypt, decrypt } = require('../secretCrypto');
 const { logSystemEvent } = require('../auditLog');
 const knx = require('../knx');
 const H = require('../knxHelpers');
@@ -70,16 +70,42 @@ function parseGatewayForm(body, file, existing) {
   values.keyring_password = typed('keyring_password') ? encrypt(typed('keyring_password')) : keep('keyring_password');
   values.keyring = keep('keyring');
   values.keyring_name = clear ? null : existing?.keyring_name || null;
+  let keyringText = '';
   if (file && file.buffer?.length) {
     const text = file.buffer.toString('utf8').replace(/^﻿/, '');
     if (!/^\s*<\?xml|^\s*<Keyring/i.test(text) || !/keyring/i.test(text.slice(0, 2000))) return { error: 'That file does not look like an ETS keyring (.knxkeys).' };
+    keyringText = text;
     values.keyring = encrypt(text);
     values.keyring_name = String(file.originalname || 'keyring.knxkeys').slice(0, 120);
   }
   if (values.mode === 'tunnel_udp' && (values.keyring || values.tunnel_password)) {
     return { error: 'KNX Secure does not work over UDP. Choose "Tunnelling TCP" (or routing) for a secure gateway.' };
   }
+  const tunnelProblem = checkKeyringTunnel(values, keyringText);
+  if (tunnelProblem) return tunnelProblem;
   return { values };
+}
+
+// Tunnelling over TCP with a keyring: which tunnel of the keyring will be used, and does the keyring know its
+// user ID? Mutates values.physical_address when it was left empty and the keyring has exactly one tunnel.
+// -> null | { error }. `keyringText` is the uploaded keyring; otherwise the stored (encrypted) one is read.
+function checkKeyringTunnel(values, keyringText) {
+  if (values.mode !== 'tunnel_tcp' || !values.keyring) return null;
+  let tunnels;
+  try { tunnels = H.keyringTunnels(keyringText || decrypt(values.keyring)); } catch { return null; } // unreadable: the connection says so
+  if (!values.physical_address) {
+    if (tunnels.length === 1) values.physical_address = tunnels[0].address;
+    return null;
+  }
+  // a typed or stored tunnel user ID makes knxultimate independent of the keyring's own
+  if (values.tunnel_user_id || tunnels.some((t) => t.address === values.physical_address)) return null;
+  return { error: H.keyringTunnelAdvice(values.physical_address, tunnels) };
+}
+
+// The tunnels of the stored keyring for the settings page: [{ address, userId }], never the passwords.
+function storedKeyringTunnels(row) {
+  if (!row.keyring) return [];
+  try { return H.keyringTunnels(decrypt(row.keyring)); } catch { return []; }
 }
 
 function parseAddressBody(body) {
@@ -219,7 +245,7 @@ router.get('/:id/settings', asyncHandler(async (req, res) => {
   const gw = await loadGateway(req, res);
   if (!gw) return undefined;
   return res.render('knx-gateway-settings', {
-    gw: withStatus(gw), statusTopic: H.statusTopic(gw.slug),
+    gw: { ...withStatus(gw), keyring_tunnels: H.describeTunnels(storedKeyringTunnels(gw)) }, statusTopic: H.statusTopic(gw.slug),
     error: req.query.error || null, saved: req.query.saved === '1',
   });
 }));
@@ -410,4 +436,4 @@ router.post('/role', requirePermission('mqtt_roles', 'edit'), asyncHandler(async
 }));
 
 module.exports = router;
-module.exports._test = { parseGatewayForm, parseAddressBody, withStatus, dataRow };
+module.exports._test = { parseGatewayForm, storedKeyringTunnels, parseAddressBody, withStatus, dataRow };

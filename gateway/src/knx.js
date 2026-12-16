@@ -99,7 +99,12 @@ function buildClientOptions(row, { decryptFn = decrypt } = {}) {
   if (row.mode === 'tunnel_tcp') {
     const opts = { ...base, hostProtocol: 'TunnelTCP', ipAddr: row.host, ipPort: port, isSecureKNXEnabled: false };
     if (keyring) {
-      withKeyring(opts, individual ? { tunnelInterfaceIndividualAddress: individual } : {});
+      // A typed tunnel user ID is passed on too: knxultimate needs it when the keyring has no UserID for the chosen
+      // interface (it takes the keyring's own when none is given).
+      withKeyring(opts, {
+        ...(individual ? { tunnelInterfaceIndividualAddress: individual } : {}),
+        ...(tunnelUserId && Number.isFinite(Number(tunnelUserId)) ? { tunnelUserId: Number(tunnelUserId) } : {}),
+      });
     } else if (tunnelPassword) {
       opts.isSecureKNXEnabled = true;
       opts.secureTunnelConfig = { tunnelUserPassword: tunnelPassword };
@@ -111,6 +116,17 @@ function buildClientOptions(row, { decryptFn = decrypt } = {}) {
   // tunnel_udp (also the fallback): there is no secure UDP tunnelling in KNX. knxultimate connects in NAT
   // mode (no own address in the connect request), which is what works from a Docker bridge network.
   return { ...base, hostProtocol: 'TunnelUDP', ipAddr: row.host, ipPort: port, isSecureKNXEnabled: false };
+}
+
+// The error context for H.explainError: besides mode and secure, the chosen address and (only when the error is
+// about the tunnel user ID, so a keyring is not decrypted for nothing) the tunnels the keyring has.
+function errorContext(row, err) {
+  const ctx = { mode: row.mode, secure: !!(row.keyring || row.tunnel_password) };
+  if (row.keyring && /tunneluserid|interface user id/i.test(String(err?.message || err))) {
+    ctx.address = H.normalizeIndividualAddress(row.physical_address) || '';
+    try { ctx.tunnels = H.keyringTunnels(decrypt(row.keyring)); } catch { /* unreadable secret: the hint then lists no tunnels */ }
+  }
+  return ctx;
 }
 
 // ------------------------------------------------------------------ connection test
@@ -152,7 +168,6 @@ async function testConnection(row, opts = {}) {
   }
   testsRunning.add(TEST_KEY);
   const started = Date.now();
-  const ctx = { mode: row.mode, secure: !!(row.keyring || row.tunnel_password) };
   let client = null;
   try {
     let clientOptions;
@@ -172,11 +187,11 @@ async function testConnection(row, opts = {}) {
     return { ok: true, ms: Date.now() - started };
   } catch (err) {
     if (KNX_SPECIFIC_ERROR.test(String(err?.message || err))) {
-      const { message, hint } = H.explainError(err, ctx);
+      const { message, hint } = H.explainError(err, errorContext(row, err));
       return { ok: false, error: message, hint };
     }
     // the hint of a timeout is the one of the runner (TCP vs UDP, busy secure tunnel); other errors get the general one
-    return { ok: false, error: GENERIC_TEST_ERROR, hint: H.explainError(err, ctx).hint || GENERIC_TEST_HINT };
+    return { ok: false, error: GENERIC_TEST_ERROR, hint: H.explainError(err, errorContext(row, err)).hint || GENERIC_TEST_HINT };
   } finally {
     await closeQuietly(client, closeMs);
     testsRunning.delete(TEST_KEY);
@@ -314,7 +329,7 @@ class KnxRunner {
   // Any error or disconnect: go offline (once), drop the client and retry later with backoff.
   onFailure(err) {
     if (this.destroyed) return;
-    const { message, hint } = H.explainError(err, { mode: this.mode, secure: !!(this.row.keyring || this.row.tunnel_password) });
+    const { message, hint } = H.explainError(err, errorContext(this.row, err));
     const wasOnline = this.state === 'online';
     this.lastError = message;
     this.hint = hint;
