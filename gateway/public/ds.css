@@ -342,3 +342,31 @@ input[type="search"]::placeholder { color: var(--ds-text-muted); }
 .ds-text-body { color: var(--ds-text); }
 .ds-line-ok { color: var(--ds-brand); }
 .ds-line-fail { color: var(--ds-danger); }
+
+/* ---- 13. File picker (field type "file", built by src/ds.js, name updated by ds.js) ------------------------
+   The real input stays in the page and keeps keyboard focus; only its look is replaced by a button-sized label
+   and a name span. It is hidden with the usual visually-hidden recipe (never display:none, which would take it
+   out of the tab order and break the browser's "please select a file" message). It sits at the bottom-left of
+   .ds-file so that message points at the button. Only when JS has run (html.ds-js, set in head.ejs and ds.js)
+   is it hidden: without JS the native input stays visible and the custom button and name are hidden, so the
+   upload still works and no "No file chosen" text can go stale. */
+.ds-file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-sp-2); min-width: 0; }
+.ds-file > .ds-file-btn { align-self: center; margin-right: 0; user-select: none; }
+.ds-file-name { min-width: 0; font-size: var(--ds-fs-2); color: var(--ds-text-muted); overflow-wrap: anywhere; }
+.ds-file-has { color: var(--ds-text); }
+html:not(.ds-js) .ds-file-btn, html:not(.ds-js) .ds-file-name { display: none; }
+html.ds-js input[type="file"].ds-file-input {
+  position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); opacity: 0; pointer-events: none;
+}
+/* the ring the browser would draw on the input goes on the button that stands in for it */
+html.ds-js .ds-file-input:focus-visible + .ds-file-btn { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+html.ds-js .ds-file-input:disabled + .ds-file-btn { opacity: 0.55; cursor: not-allowed; }
+/* a picker next to its action button: the bottoms line up (the field may carry a label above the picker), and
+   both are the same height because the label is a .btn-soft just like the buttons */
+.ds-file-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-sp-2) var(--ds-sp-3); }
+.ds-file-row > .ds-btn { align-self: flex-end; }
+.ds-file-row-center { align-items: center; }
+.ds-file-row-center > .ds-btn { align-self: center; }
+/* a code / JSON paste box (textarea) */
+.ds-code-input { width: 100%; font-family: 'SF Mono', Consolas, monospace; }

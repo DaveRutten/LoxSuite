@@ -40,10 +40,11 @@
   <p class="hint" style="margin:0 0 0.6rem;"><%= t('Sessions on a charge card or a public charger, counted in with the costs above. E-Flux has no public API: export your sessions in the E-Flux dashboard (Charging sessions → Export, CSV or Excel) and import the file here — sessions already imported are skipped, so you can import the same period again. Exports of other providers work too when they have a start time and kWh.') %></p>
   <div id="dr-ext-tiles" class="ls-tiles" style="margin-bottom:0.7rem;"></div>
   <% if (canEdit('vehicles')) { %>
-  <div class="btn-row" style="align-items:flex-end; flex-wrap:wrap; gap:0.6rem;">
-    <div><label><%= t('Provider') %></label><input type="text" id="dr-ext-provider" value="E-Flux" style="width:9rem;"></div>
-    <div><label><%= t('Export file') %></label><input type="file" id="dr-ext-file" accept=".csv,.xlsx,text/csv"></div>
-    <button type="button" class="btn-soft" id="dr-ext-import"><%- icon('download') %> <%= t('Import') %></button>
+  <%# Import adds new sessions (existing ones are skipped), so it is an "add" button; it is type=button because a script posts the file %>
+  <div class="ds-file-row">
+    <%- field({ type: 'text', id: 'dr-ext-provider', label: t('Provider'), value: 'E-Flux', width: 'sm' }) %>
+    <%- field({ type: 'file', id: 'dr-ext-file', label: t('Export file'), accept: '.csv,.xlsx,text/csv', chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }) %>
+    <%- button({ label: t('Import'), role: 'add', icon: 'upload', type: 'button', attrs: { id: 'dr-ext-import' } }) %>
   </div>
   <details style="margin-top:0.7rem;"><summary><%= t('Add a session by hand') %></summary>
     <div class="btn-row" style="align-items:flex-end; flex-wrap:wrap; gap:0.6rem; margin-top:0.5rem;">

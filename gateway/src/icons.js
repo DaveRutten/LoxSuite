@@ -16,10 +16,12 @@ const ICONS = {
   // immediately as "tips/hints" at a glance than the generic "?" (help) icon above, which already
   // means something more specific elsewhere (the topbar's own "explain this page" link).
   lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A6 6 0 1 0 8.5 12c.76.76 1.23 1.52 1.41 2.5"/>',
-  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  // upload and download are a matched pair (arrow to/from a baseline, Lucide-style). The old tray-with-arrow
+  // drawing looked cramped and off-centre next to button text at 15px; both new ones are symmetric around x=12.
+  download: '<path d="M12 3v14"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/>',
   chevron: '<polyline points="6 9 12 15 18 9"/>',
   gripVertical: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
-  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  upload: '<path d="m18 9-6-6-6 6"/><path d="M12 3v14"/><path d="M5 21h14"/>',
   filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
   check: '<polyline points="20 6 9 17 4 12"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',

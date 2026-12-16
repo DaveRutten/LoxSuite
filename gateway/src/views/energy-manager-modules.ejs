@@ -138,7 +138,11 @@
 
 <% function importBox(kind) { %>
   <details class="mm-sub"><summary style="cursor:pointer;" class="hint"><%= t('Not found? Backup: import a Loxone template (.LxAddon / .xml)') %></summary>
-    <div class="btn-row" style="margin-top:0.4rem; align-items:center;"><input type="file" accept=".LxAddon,.lxaddon,.xml" data-import-file="<%= kind %>"><button type="button" class="btn-soft" data-import="<%= kind %>"><%= t('Import') %></button></div>
+    <%# Import adds a template type, so "add"; type=button because a script posts the file (it shows a message when none is chosen) %>
+    <div class="ds-file-row ds-file-row-center ds-mt-2">
+      <%- field({ type: 'file', id: 'mm-import-file-' + kind, label: t('Loxone template file'), hideLabel: true, accept: '.LxAddon,.lxaddon,.xml', attrs: { 'data-import-file': kind }, chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }) %>
+      <%- button({ label: t('Import'), role: 'add', icon: 'upload', type: 'button', attrs: { 'data-import': kind, 'data-no-file': t('Choose a file first.') } }) %>
+    </div>
     <p class="hint" data-import-msg="<%= kind %>" style="margin:0.3rem 0 0;"><%= t('An imported type adds the meaning of the values. Add the device in Loxone as well: then it is found here by itself.') %></p>
   </details>
 <% } %>
@@ -878,7 +882,7 @@
   document.querySelectorAll('[data-import]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var kind = btn.getAttribute('data-import'), f = document.querySelector('[data-import-file="' + kind + '"]').files[0], msg = document.querySelector('[data-import-msg="' + kind + '"]');
-      if (!f) return;
+      if (!f) { msg.textContent = btn.getAttribute('data-no-file'); return; }
       var fd = new FormData(); fd.append('_csrf', CSRF); fd.append('file', f);
       fetch('/energy-manager/modules/' + kind + '/import.json', { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
         msg.textContent = j.ok ? (j.label + ' — ' + j.recognised + ' / ' + j.registers + (j.check.ok ? ' ✓' : ' · ' + j.check.missing.concat(j.check.notWritable).join(', '))) : (j.message || 'Error');

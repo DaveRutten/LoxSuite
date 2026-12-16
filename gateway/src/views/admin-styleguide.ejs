@@ -87,6 +87,20 @@
     <%- field({ name: 'sg_prefix', label: t('Prefix'), value: 'shellies/demo', hintHtml: t('Filled in, this creates (or reuses) a role scoped to just {topic} and assigns that instead of the Role picked above. Left blank, the Role above is used as-is.', { topic: '<code>&lt;prefix&gt;/#</code>' }) }) %>
   </form>
   <div class="ds-mt-4"><%- field({ name: 'sg_inline', label: t('Inline label:'), layout: 'inline', width: 'md', value: 'Living room' }) %></div>
+  <h3 class="ds-mt-4"><%= t('File picker') %></h3>
+  <p class="ds-muted"><%= t('The real file input stays keyboard reachable; the button and the name are drawn by the design system. Without JavaScript the native input is shown instead. A picker next to its action button uses ds-file-row so the two line up.') %></p>
+  <% const sgFile = { chooseLabel: t('Choose file'), noFileLabel: t('No file chosen'), filesLabel: t('{n} files') }; %>
+  <form class="ds-stack" onsubmit="return false">
+    <div class="ds-file-row">
+      <%- field({ ...sgFile, type: 'file', id: 'sg-file', name: 'sg_file', label: t('Backup file (.zip)'), accept: '.zip', required: true }) %>
+      <%- button({ label: t('Upload & stage restore'), role: 'change', variant: 'filled', icon: 'upload', type: 'submit' }) %>
+    </div>
+    <%- field({ ...sgFile, type: 'file', id: 'sg-files', name: 'sg_files', label: t('Several files'), multiple: true, hint: t('Choosing more than one shows how many.') }) %>
+    <div class="ds-file-row ds-file-row-center">
+      <%- field({ ...sgFile, type: 'file', id: 'sg-file-bare', name: 'sg_file_bare', label: t('Template file'), hideLabel: true, noName: true, chooseLabel: t('Import template') }) %>
+      <%- button({ label: t('Download example'), role: 'neutral', icon: 'download' }) %>
+    </div>
+  </form>
 </section>
 
 <section class="ds-sg-section">

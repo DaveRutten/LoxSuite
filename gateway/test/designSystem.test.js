@@ -250,3 +250,55 @@ test('the style guide colour panels (ds.css) copy the style.css palette exactly'
     for (const n of names) if (real[n] !== undefined) assert.equal(copy[n], real[n], `${theme}: ${n} drifted from style.css/ds.css`);
   }
 });
+
+// ---- the file picker (field type "file") ----
+
+test('field file: label for == input id, accept/multiple/required pass through, texts are escaped', () => {
+  const h = ds.field({ type: 'file', name: 'file', id: 'up', label: 'Back<up>', accept: '.zip', multiple: true, required: true, hint: 'A <b>hint</b>', chooseLabel: 'Kies "bestand"', noFileLabel: 'Geen <bestand>', attrs: { 'data-x': 'y' } });
+  assert.match(h, /<input type="file"[^>]* id="up"/);
+  assert.match(h, /<label for="up">Back&lt;up&gt;/);
+  assert.match(h, /<label for="up" class="ds-btn[^"]* ds-file-btn">/, 'the button-like label targets the input');
+  assert.match(h, /name="file"/);
+  assert.match(h, /accept="\.zip"/);
+  assert.match(h, /\bmultiple\b/);
+  assert.match(h, /\brequired\b/);
+  assert.match(h, /aria-describedby="up-hint"/);
+  assert.match(h, /data-x="y"/);
+  assert.doesNotMatch(h, /<b>|<bestand>|"bestand"/, 'user texts are escaped');
+  assert.match(h, /Kies &quot;bestand&quot;/);
+  assert.match(h, /data-empty="Geen &lt;bestand&gt;"/);
+  assert.doesNotMatch(h, /<input[^>]*\shidden[\s>]/, 'the input is never hidden with the hidden attribute');
+});
+
+test('field file: defaults, no name span when noName, hideLabel keeps the label for screen readers', () => {
+  const h = ds.field({ type: 'file', name: 'f', label: 'File' });
+  assert.match(h, /Choose file/);
+  assert.match(h, /class="ds-file-name"[^>]*>No file chosen</);
+  assert.match(h, /data-many="\{n\} files"/);
+  const bare = ds.field({ type: 'file', id: 'b', label: 'Import', hideLabel: true, noName: true });
+  assert.doesNotMatch(bare, /ds-file-name/);
+  assert.doesNotMatch(bare, /<label for="b">/);
+  assert.match(ds.field({ type: 'file', id: 'c', label: 'Hidden', hideLabel: true }), /<label for="c" class="ds-sr-only">Hidden<\/label>/);
+});
+
+test('file picker css: the real input is hidden visually only (never display:none), focus ring on the label, no-JS fallback', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'ds.css'), 'utf8');
+  const rules = [...css.matchAll(/([^{}]*\.ds-file-input[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 2);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /display\s*:\s*none/, `display:none on ${sel.trim()}`);
+  assert.match(css, /\.ds-file-input:focus-visible \+ \.ds-file-btn\s*\{[^}]*outline/);
+  // the hiding only applies once JS has marked <html>, so without JS the native input still works
+  assert.match(css, /html\.ds-js input\[type="file"\]\.ds-file-input/);
+  assert.match(css, /html:not\(\.ds-js\) \.ds-file-btn/);
+  assert.match(fs.readFileSync(path.join(VIEWS, 'partials', 'head.ejs'), 'utf8'), /classList\.add\('ds-js'\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'public', 'ds.js'), 'utf8'), /classList\.add\('ds-js'\)/);
+});
+
+test('every upload screen uses the file field: no bare type="file" input left in the views', () => {
+  for (const v of ['knx-gateway-edit', 'admin-backup', 'admin-languages', 'driving', 'energy-manager-modules', 'mappings-commands']) {
+    const src = fs.readFileSync(path.join(VIEWS, `${v}.ejs`), 'utf8');
+    assert.doesNotMatch(src, /<input[^>]*type="file"/, `${v}.ejs still has a bare file input`);
+    assert.match(src, /type: 'file'/, `${v}.ejs does not use field({ type: 'file' })`);
+  }
+  assert.match(fs.readFileSync(path.join(VIEWS, 'admin-styleguide.ejs'), 'utf8'), /type: 'file'/, 'the style guide shows the picker');
+});

@@ -45,6 +45,7 @@ function field(o = {}) {
   const aria = `${described ? ` aria-describedby="${described}"` : ''}${o.error ? ' aria-invalid="true"' : ''}`;
   const common = ` id="${id}"${name ? ` name="${esc(name)}"` : ''}${o.required ? ' required' : ''}${o.disabled ? ' disabled' : ''}`
     + `${aria}${classes ? ` class="${classes}"` : ''}${attrs(otherAttrs)}`;
+  if (type === 'file') return filePicker(o, { id, name, aria, hintId, errId, hasHint, otherAttrs, classes });
   let control;
   if (type === 'textarea') {
     control = `<textarea${common}${o.rows ? ` rows="${Number(o.rows) || 3}"` : ''}${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}>${esc(o.value)}</textarea>`;
@@ -73,6 +74,32 @@ function field(o = {}) {
   const cls = ['ds-field', type === 'checkbox' ? 'ds-field-check' : '', type === 'toggle' ? 'ds-field-toggle' : '', o.layout === 'inline' ? 'ds-field-inline' : ''].filter(Boolean).join(' ');
   // a checkbox reads "[ ] label": control first, label after it (CSS order keeps the markup the same either way)
   return `<div class="${cls}">${type === 'checkbox' ? control + label : label + control}${hint}${error}</div>`;
+}
+
+// type 'file': an accessible file picker. The real <input type="file"> stays in the page (visually hidden but
+// focusable and keyboard operable; CSS never uses display:none on it), a <label for> styled as a neutral ds button
+// opens the browser dialog, and a span shows the chosen name (ds.js updates it on change). Without JS (no `ds-js`
+// class on <html>) CSS shows the native input instead and hides the button and name, so the page still works.
+// The helper never translates: pass chooseLabel / noFileLabel / filesLabel ('{n} files') already translated,
+// the English defaults only cover a caller that forgot. Extra options: accept, multiple, required, noName (button
+// only, for a toolbar), icon (default 'upload'; '' for none). The hint is not part of an aligned row: when the
+// picker sits next to an action button (.ds-file-row) put the hint in the text above the form.
+function filePicker(o, c) {
+  const choose = o.chooseLabel || 'Choose file';
+  const none = o.noFileLabel || 'No file chosen';
+  const many = o.filesLabel || '{n} files';
+  const ic = o.icon === undefined ? 'upload' : o.icon;
+  const input = `<input type="file" class="ds-file-input${c.classes ? ' ' + c.classes : ''}" id="${c.id}"${c.name ? ` name="${esc(c.name)}"` : ''}`
+    + `${o.accept ? ` accept="${esc(o.accept)}"` : ''}${o.multiple ? ' multiple' : ''}${o.required ? ' required' : ''}${o.disabled ? ' disabled' : ''}${c.aria}${attrs(c.otherAttrs)}>`;
+  const btn = `<label for="${c.id}" class="ds-btn ds-btn-neutral ds-btn-outlined btn-soft ds-file-btn">${ic ? icon(ic) + ' ' : ''}${esc(choose)}</label>`;
+  const name = o.noName ? '' : `<span class="ds-file-name" data-empty="${esc(none)}" data-many="${esc(many)}">${esc(none)}</span>`;
+  const label = `<label for="${c.id}"${o.hideLabel ? ' class="ds-sr-only"' : ''}>${esc(o.label)}${o.required ? '<span class="ds-field-required" aria-hidden="true">*</span>' : ''}</label>`;
+  const hint = c.hasHint ? `<p class="ds-field-hint" id="${c.hintId}">${o.hintHtml ? o.hintHtml : esc(o.hint)}</p>` : '';
+  const error = o.error ? `<p class="ds-field-error" id="${c.errId}">${esc(o.error)}</p>` : '';
+  // a button-only picker (noName) already has its own visible text as the label, so a hidden-label field would
+  // only repeat it: the separate label is left out then
+  const showLabel = !(o.noName && o.hideLabel) && o.label;
+  return `<div class="ds-field ds-field-file${o.noName ? ' ds-field-file-bare' : ''}">${showLabel ? label : ''}<div class="ds-file">${input}${btn}${name}</div>${hint}${error}</div>`;
 }
 
 // Button roles follow the house colour convention: add = green, change/save = yellow, delete = red,

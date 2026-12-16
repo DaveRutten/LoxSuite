@@ -35,6 +35,29 @@
     return;
   }
 
+  // Marks that JS runs, so the file picker (ds.css section 13) may hide the native input. head.ejs sets the same class
+  // before first paint; this line covers a page that does not use head.ejs.
+  document.documentElement.classList.add('ds-js');
+
+  // File picker: show the chosen file name (or "{n} files") in the span next to the button. One delegated listener
+  // for every picker on the page; the texts come from data attributes the server already translated.
+  function updateFileName(input) {
+    var box = input.closest ? input.closest('.ds-file') : null;
+    var out = box && box.querySelector('.ds-file-name');
+    if (!out) return;
+    var n = input.files ? input.files.length : 0;
+    out.textContent = n === 0 ? (out.getAttribute('data-empty') || '') : n === 1 ? input.files[0].name : (out.getAttribute('data-many') || '{n}').replace('{n}', n);
+    out.classList.toggle('ds-file-has', n > 0);
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('ds-file-input')) updateFileName(e.target);
+  });
+  // form.reset() clears the files without a change event; look again once the reset has happened
+  document.addEventListener('reset', function (e) {
+    var inputs = e.target && e.target.querySelectorAll ? e.target.querySelectorAll('.ds-file-input') : [];
+    setTimeout(function () { for (var i = 0; i < inputs.length; i++) updateFileName(inputs[i]); }, 0);
+  });
+
   var T = function (s) { return typeof window.lsT === 'function' ? window.lsT(s) : s; };
   var dialogEl = null;
 
